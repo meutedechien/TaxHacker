@@ -161,7 +161,7 @@ export function ServerListCard({ servers, onEditServer, isPending }: ServerListC
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => handleDeleteServer(server.id)} className="text-destructive">
                     <Trash2 className="w-4 h-4 mr-2" />
-                    Delete
+                    Supprimer
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>

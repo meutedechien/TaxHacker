@@ -20,7 +20,6 @@ export function IconifyIcon({ icon, color, size = 20 }: { icon?: string | null; 
 export function IconPicker({
   value,
   color,
-  suggestion,
   onChange,
 }: {
   value?: string | null
@@ -33,8 +32,9 @@ export function IconPicker({
   const [results, setResults] = useState<string[]>([])
 
   useEffect(() => {
-    if (open && !query && suggestion) setQuery(suggestion)
-  }, [open, query, suggestion])
+    // la recherche Iconify est en anglais : on part du picto actuel (« shield-check » → « shield check »)
+    if (open && !query) setQuery((value?.split(":")[1] || "").replace(/-/g, " ") || "tag")
+  }, [open, query, value])
 
   useEffect(() => {
     if (!query.trim()) return setResults([])

@@ -9,6 +9,14 @@ import { useState } from "react"
 // Devises proposées d'office ; les autres se trouvent par la recherche.
 const FAVORIS = ["CHF", "EUR", "USD"]
 const PAR_DEFAUT = "CHF"
+// Noms en français fournis par le navigateur (« yen japonais »…), la base ne contient que les symboles.
+const nomFr = (code: string) => {
+  try {
+    return new Intl.DisplayNames("fr", { type: "currency" }).of(code) || code
+  } catch {
+    return code
+  }
+}
 
 export const FormSelectCurrency = ({
   currencies,
@@ -53,7 +61,7 @@ export const FormSelectCurrency = ({
 
   const q = query.trim().toLowerCase()
   const list = q
-    ? currencies.filter((c) => `${c.code} ${c.name}`.toLowerCase().includes(q))
+    ? currencies.filter((c) => `${c.code} ${c.name} ${nomFr(c.code)}`.toLowerCase().includes(q))
     : FAVORIS.map((code) => currencies.find((c) => c.code === code) || { code, name: code })
 
   return (
@@ -88,7 +96,7 @@ export const FormSelectCurrency = ({
                 onClick={() => choose(c.code)}
               >
                 <span>{c.code}</span>
-                <span className="text-sm text-muted-foreground truncate ml-2">{c.name !== c.code ? c.name : ""}</span>
+                <span className="text-sm text-muted-foreground truncate ml-2">{nomFr(c.code)}</span>
               </button>
             ))}
             {q && list.length === 0 && <p className="px-2 text-sm text-muted-foreground">Aucune devise trouvée.</p>}
