@@ -3,6 +3,7 @@ import { ChatGoogleGenerativeAI } from "@langchain/google-genai"
 import { ChatMistralAI } from "@langchain/mistralai"
 import { BaseMessage, HumanMessage } from "@langchain/core/messages"
 import type { AnalyzeAttachment } from "@/ai/attachments"
+import { OCR_TEXT_MODE, attachmentsToText } from "@/ai/ocr"
 
 export type LLMProvider = "openai" | "google" | "mistral" | "openai_compatible"
 
@@ -81,6 +82,7 @@ async function requestLLMUnified(config: LLMConfig, req: LLMRequest): Promise<LL
         configuration: {
           baseURL: config.baseUrl?.trim(),
         },
+        ...(OCR_TEXT_MODE ? { modelKwargs: { response_format: { type: "json_object" } } } : {}),
       })
     } else {
       return {
@@ -91,7 +93,12 @@ async function requestLLMUnified(config: LLMConfig, req: LLMRequest): Promise<LL
     }
 
     const messageContent: MessageContent = [{ type: "text", text: req.prompt }]
-    if (req.attachments && req.attachments.length > 0) {
+    if (OCR_TEXT_MODE && req.attachments && req.attachments.length > 0) {
+      const text = await attachmentsToText(req.attachments)
+      messageContent[0].text =
+        `${req.prompt}\n\nThe document is given below as OCR text, not as an image. ` +
+        `Reply ONLY with a JSON object matching this schema:\n${JSON.stringify(req.schema)}\n\n${text}`
+    } else if (req.attachments && req.attachments.length > 0) {
       const images = req.attachments.map((att) => ({
         type: "image_url",
         image_url: {
@@ -195,10 +202,12 @@ export async function testLLMProvider(config: LLMConfig): Promise<LLMTestResult>
 
     const messages: BaseMessage[] = [
       new HumanMessage({
-        content: [
-          { type: "text", text: "Reply with the single word: ok" },
-          { type: "image_url", image_url: { url: `data:image/png;base64,${TINY_TEST_IMAGE_BASE64}` } },
-        ],
+        content: OCR_TEXT_MODE
+          ? [{ type: "text", text: "Reply with the single word: ok" }]
+          : [
+              { type: "text", text: "Reply with the single word: ok" },
+              { type: "image_url", image_url: { url: `data:image/png;base64,${TINY_TEST_IMAGE_BASE64}` } },
+            ],
       }),
     ]
 
