@@ -42,7 +42,7 @@ const config = {
     },
     pdfs: {
       maxPages: 10,
-      dpi: 150,
+      dpi: Number(process.env.PDF_DPI) || 150,
       quality: 90,
       maxWidth: 1500,
       maxHeight: 1500,
