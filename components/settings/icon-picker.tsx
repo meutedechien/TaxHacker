@@ -5,16 +5,29 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { useEffect, useState } from "react"
 
 // Pictogrammes de la base Iconify (icones.js.org), servis par api.iconify.design.
-// ponytail: dépend du réseau ; sans internet les pictos ne s'affichent pas — les copier en local si ça gêne.
+// Affichage : copie locale via /api/icon (voir app/api/icon). Recherche : directement chez Iconify.
 const API = "https://api.iconify.design"
 const SETS = "lucide,tabler,mdi"
 
 export function IconifyIcon({ icon, color, size = 20 }: { icon?: string | null; color?: string; size?: number }) {
-  if (!icon || !icon.includes(":")) return <span style={{ width: size, height: size }} className="inline-block" />
+  if (!icon || !icon.includes(":")) return <span style={{ width: size, height: size }} className="inline-block shrink-0" />
   const [set, name] = icon.split(":")
-  const c = color ? `?color=${encodeURIComponent(color)}` : ""
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src={`${API}/${set}/${name}.svg${c}`} alt={icon} width={size} height={size} className="inline-block" />
+  // le SVG sert de masque, teinté avec la couleur de la catégorie (un seul fichier par picto)
+  const url = `url(/api/icon/${set}/${name})`
+  return (
+    <span
+      role="img"
+      aria-label={icon}
+      className="inline-block shrink-0"
+      style={{
+        width: size,
+        height: size,
+        backgroundColor: color || "currentColor",
+        WebkitMask: `${url} center / contain no-repeat`,
+        mask: `${url} center / contain no-repeat`,
+      }}
+    />
+  )
 }
 
 export function IconPicker({
