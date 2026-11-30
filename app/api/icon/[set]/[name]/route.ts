@@ -5,6 +5,12 @@ import path from "path"
 // (le serveur public limite le nombre de demandes).
 const DIR = path.join(process.env.UPLOAD_PATH || "/tmp", ".icones")
 const OK = /^[a-z0-9-]+$/
+// Secours si Iconify refuse (429) : les mêmes pictos sur jsDelivr.
+const SECOURS: Record<string, (n: string) => string> = {
+  lucide: (n) => `https://cdn.jsdelivr.net/npm/lucide-static/icons/${n}.svg`,
+  tabler: (n) => `https://cdn.jsdelivr.net/npm/@tabler/icons/icons/outline/${n}.svg`,
+  mdi: (n) => `https://cdn.jsdelivr.net/npm/@mdi/svg/svg/${n}.svg`,
+}
 
 export async function GET(_req: Request, { params }: { params: Promise<{ set: string; name: string }> }) {
   const { set, name } = await params
@@ -12,7 +18,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ set: st
   const file = path.join(DIR, `${set}--${name}.svg`)
   let svg = await fs.readFile(file, "utf8").catch(() => "")
   if (!svg) {
-    const r = await fetch(`https://api.iconify.design/${set}/${name}.svg`)
+    let r = await fetch(`https://api.iconify.design/${set}/${name}.svg`)
+    if (!r.ok && SECOURS[set]) r = await fetch(SECOURS[set](name))
     if (!r.ok) return new Response("picto indisponible", { status: r.status })
     svg = await r.text()
     await fs.mkdir(DIR, { recursive: true })
