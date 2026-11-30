@@ -31,7 +31,7 @@ export async function StatsWidget({ filters }: { filters: TransactionFilters }) 
   return (
     <div className="flex flex-col gap-5">
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold">Overview</h2>
+        <h2 className="text-2xl font-bold">Vue d’ensemble</h2>
 
         <FiltersWidget defaultFilters={filters} defaultRange="last-12-months" />
       </div>
@@ -53,7 +53,7 @@ export async function StatsWidget({ filters }: { filters: TransactionFilters }) 
         <Link href="/transactions?type=income">
           <Card className="h-full bg-gradient-to-br from-white via-green-50/30 to-emerald-50/40 border-green-200/50 hover:shadow-lg transition-all duration-300 hover:scale-[1.02] cursor-pointer">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Income</CardTitle>
+              <CardTitle className="text-sm font-medium">Total des recettes</CardTitle>
               <ArrowUp className="h-4 w-4 text-green-500" />
             </CardHeader>
             <CardContent>
@@ -80,7 +80,7 @@ export async function StatsWidget({ filters }: { filters: TransactionFilters }) 
         <Link href="/transactions?type=expense">
           <Card className="h-full bg-gradient-to-br from-white via-red-50/30 to-rose-50/40 border-red-200/50 hover:shadow-lg transition-all duration-300 hover:scale-[1.02] cursor-pointer">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Expenses</CardTitle>
+              <CardTitle className="text-sm font-medium">Total des dépenses</CardTitle>
               <ArrowDown className="h-4 w-4 text-red-500" />
             </CardHeader>
             <CardContent>
@@ -104,7 +104,7 @@ export async function StatsWidget({ filters }: { filters: TransactionFilters }) 
         <Link href="/transactions">
           <Card className="h-full bg-gradient-to-br from-white via-pink-50/30 to-indigo-50/40 border-pink-200/50 hover:shadow-lg transition-all duration-300 hover:scale-[1.02] cursor-pointer">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Net Profit</CardTitle>
+              <CardTitle className="text-sm font-medium">Bénéfice net</CardTitle>
               <BicepsFlexed className="h-4 w-4" />
             </CardHeader>
             <CardContent>
@@ -125,7 +125,7 @@ export async function StatsWidget({ filters }: { filters: TransactionFilters }) 
         <Link href="/transactions">
           <Card className="h-full bg-gradient-to-br from-white via-blue-50/30 to-indigo-50/40 border-blue-200/50 hover:shadow-lg transition-all duration-300 hover:scale-[1.02] cursor-pointer">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Processed Transactions</CardTitle>
+              <CardTitle className="text-sm font-medium">Transactions traitées</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{stats.invoicesProcessed}</div>
@@ -135,7 +135,7 @@ export async function StatsWidget({ filters }: { filters: TransactionFilters }) 
       </div>
 
       <div>
-        <h2 className="text-2xl font-bold">Projects</h2>
+        <h2 className="text-2xl font-bold">Projets</h2>
       </div>
 
       <ProjectsWidget projects={projects} statsPerProject={statsPerProject} />

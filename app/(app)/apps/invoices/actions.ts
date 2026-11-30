@@ -43,7 +43,7 @@ export async function addNewTemplateAction(user: User, template: InvoiceTemplate
 
 export async function deleteTemplateAction(user: User, templateId: string) {
   const appData = (await getAppData(user, "invoices")) as InvoiceAppData | null
-  if (!appData) return { success: false, error: "No app data found" }
+  if (!appData) return { success: false, error: "Aucune donnée trouvée" }
 
   const updatedTemplates = appData.templates.filter((t) => t.id !== templateId)
   const appDataResult = await setAppData(user, "invoices", { ...appData, templates: updatedTemplates })
@@ -109,7 +109,7 @@ export async function saveInvoiceAsTransactionAction(
     if (!isEnoughStorageToUploadFile(user, pdfBuffer.length)) {
       return {
         success: false,
-        error: "Insufficient storage to save invoice PDF",
+        error: "Pas assez de place pour enregistrer le PDF",
       }
     }
 

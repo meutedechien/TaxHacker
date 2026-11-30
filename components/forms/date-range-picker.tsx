@@ -22,22 +22,22 @@ export function DateRangePicker({
   const predefinedRanges = [
     {
       code: "last-4-weeks",
-      label: "Last 4 weeks",
+      label: "4 dernières semaines",
       range: { from: subWeeks(new Date(), 4), to: new Date() },
     },
     {
       code: "last-12-months",
-      label: "Last 12 months",
+      label: "12 derniers mois",
       range: { from: subMonths(new Date(), 12), to: new Date() },
     },
     {
       code: "month-to-date",
-      label: "Month to date",
+      label: "Ce mois-ci",
       range: { from: startOfMonth(new Date()), to: new Date() },
     },
     {
       code: "quarter-to-date",
-      label: "Quarter to date",
+      label: "Ce trimestre",
       range: { from: startOfQuarter(new Date()), to: new Date() },
     },
     {
@@ -58,7 +58,7 @@ export function DateRangePicker({
     },
     {
       code: "all-time",
-      label: "All time",
+      label: "Depuis le début",
       range: { from: undefined, to: undefined },
     },
   ]

@@ -11,7 +11,7 @@ import { TransactionFilters } from "@/models/transactions"
 import { Metadata } from "next"
 
 export const metadata: Metadata = {
-  title: "Dashboard",
+  title: "Tableau de bord",
   description: config.app.description,
 }
 

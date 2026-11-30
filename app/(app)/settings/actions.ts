@@ -163,7 +163,7 @@ export async function deleteProjectAction(code: string) {
   try {
     await deleteProject(user.id, code)
   } catch (error) {
-    return { success: false, error: "Failed to delete project" + error }
+    return { success: false, error: "Impossible de supprimer le projet" + error }
   }
   revalidatePath("/settings/projects")
   return { success: true }
@@ -204,7 +204,7 @@ export async function deleteCurrencyAction(code: string) {
   try {
     await deleteCurrency(user.id, code)
   } catch (error) {
-    return { success: false, error: "Failed to delete currency" + error }
+    return { success: false, error: "Impossible de supprimer la devise" + error }
   }
   revalidatePath("/settings/currencies")
   return { success: true }
@@ -236,7 +236,7 @@ export async function addCategoryAction(data: Prisma.CategoryCreateInput) {
         error: `Category with the code "${code}" already exists. Try a different name.`,
       }
     }
-    return { success: false, error: "Failed to create category" }
+    return { success: false, error: "Impossible de créer la catégorie" }
   }
 }
 
@@ -263,7 +263,7 @@ export async function deleteCategoryAction(code: string) {
   try {
     await deleteCategory(user.id, code)
   } catch (error) {
-    return { success: false, error: "Failed to delete category" + error }
+    return { success: false, error: "Impossible de supprimer la catégorie" + error }
   }
   revalidatePath("/settings/categories")
   return { success: true }
@@ -318,7 +318,7 @@ export async function deleteFieldAction(code: string) {
   try {
     await deleteField(user.id, code)
   } catch (error) {
-    return { success: false, error: "Failed to delete field" + error }
+    return { success: false, error: "Impossible de supprimer le champ" + error }
   }
   revalidatePath("/settings/fields")
   return { success: true }

@@ -287,11 +287,11 @@ export function CrudTable<T extends Record<string, unknown>>({ items, columns, o
                 <div className="flex gap-2">
                   {editingId === (item.code || item.id) ? (
                     <>
-                      <Button size="sm" onClick={() => handleEdit((item.code || item.id) as string)} aria-label="Save changes">
-                        Save
+                      <Button size="sm" onClick={() => handleEdit((item.code || item.id) as string)} aria-label="Enregistrer">
+                        Enregistrer
                       </Button>
-                      <Button size="sm" variant="outline" onClick={() => setEditingId(null)} aria-label="Cancel editing">
-                        Cancel
+                      <Button size="sm" variant="outline" onClick={() => setEditingId(null)} aria-label="Annuler la modification">
+                        Annuler
                       </Button>
                     </>
                   ) : (
@@ -334,11 +334,11 @@ export function CrudTable<T extends Record<string, unknown>>({ items, columns, o
               ))}
               <TableCell>
                 <div className="flex gap-2">
-                  <Button size="sm" onClick={handleAdd} aria-label="Save new item">
-                    Save
+                  <Button size="sm" onClick={handleAdd} aria-label="Enregistrer l’élément">
+                    Enregistrer
                   </Button>
-                  <Button size="sm" variant="outline" onClick={() => setIsAdding(false)} aria-label="Cancel adding new item">
-                    Cancel
+                  <Button size="sm" variant="outline" onClick={() => setIsAdding(false)} aria-label="Annuler l’ajout">
+                    Annuler
                   </Button>
                 </div>
               </TableCell>
@@ -352,9 +352,9 @@ export function CrudTable<T extends Record<string, unknown>>({ items, columns, o
             setIsAdding(true)
             setEditingId(null)
           }}
-          aria-label="Add new item"
+          aria-label="Ajouter un élément"
         >
-          Add New
+          Ajouter
         </Button>
       )}
     </div>

@@ -15,7 +15,7 @@ export function BulkActionsMenu({ selectedIds, onActionComplete }: BulkActionsMe
 
   const handleDelete = async () => {
     const confirmMessage =
-      "Are you sure you want to delete these transactions and all their files? This action cannot be undone."
+      "Supprimer ces transactions et tous leurs fichiers ? C’est définitif."
     if (!confirm(confirmMessage)) return
 
     try {

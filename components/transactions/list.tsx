@@ -28,13 +28,13 @@ type FieldWithRenderer = Field & {
 
 export const standardFieldRenderers: Record<string, FieldRenderer> = {
   name: {
-    name: "Name",
+    name: "Nom",
     code: "name",
     classes: "font-medium min-w-[120px] max-w-[300px] overflow-hidden",
     sortable: true,
   },
   merchant: {
-    name: "Merchant",
+    name: "Fournisseur",
     code: "merchant",
     classes: "min-w-[120px] max-w-[250px] overflow-hidden",
     sortable: true,
@@ -48,7 +48,7 @@ export const standardFieldRenderers: Record<string, FieldRenderer> = {
       transaction.issuedAt ? transaction.issuedAt.toISOString().slice(0, 10) : "",
   },
   projectCode: {
-    name: "Project",
+    name: "Projet",
     code: "projectCode",
     sortable: true,
     formatValue: (transaction: Transaction & { project?: Project }) =>
@@ -61,7 +61,7 @@ export const standardFieldRenderers: Record<string, FieldRenderer> = {
       ),
   },
   categoryCode: {
-    name: "Category",
+    name: "Catégorie",
     code: "categoryCode",
     sortable: true,
     formatValue: (transaction: Transaction & { category?: Category }) =>
@@ -74,7 +74,7 @@ export const standardFieldRenderers: Record<string, FieldRenderer> = {
       ),
   },
   files: {
-    name: "Files",
+    name: "Fichiers",
     code: "files",
     sortable: false,
     formatValue: (transaction: Transaction) => (
@@ -123,7 +123,7 @@ export const standardFieldRenderers: Record<string, FieldRenderer> = {
       return (
         <div className="flex flex-col gap-3 text-right">
           <dl className="space-y-1">
-            <dt className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Net Total</dt>
+            <dt className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Total net</dt>
             {Object.entries(netTotalPerCurrency).map(([currency, total]) => (
               <dd
                 key={`net-${currency}`}
@@ -134,7 +134,7 @@ export const standardFieldRenderers: Record<string, FieldRenderer> = {
             ))}
           </dl>
           <dl className="space-y-1">
-            <dt className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Turnover</dt>
+            <dt className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Chiffre d’affaires</dt>
             {Object.entries(turnoverPerCurrency).map(([currency, total]) => (
               <dd key={`turnover-${currency}`} className="text-sm text-muted-foreground">
                 {formatCurrency(total, currency)}
@@ -146,7 +146,7 @@ export const standardFieldRenderers: Record<string, FieldRenderer> = {
     },
   },
   convertedTotal: {
-    name: "Converted Total",
+    name: "Total converti",
     code: "convertedTotal",
     classes: "text-right",
     sortable: true,
@@ -164,7 +164,7 @@ export const standardFieldRenderers: Record<string, FieldRenderer> = {
     ),
   },
   currencyCode: {
-    name: "Currency",
+    name: "Devise",
     code: "currencyCode",
     classes: "text-right",
     sortable: true,

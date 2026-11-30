@@ -20,43 +20,43 @@ IMPORTANT RULES:
 export const DEFAULT_SETTINGS = [
   {
     code: "default_currency",
-    name: "Default Currency",
-    description: "Don't change this setting if you already have multi-currency transactions. I won't recalculate them.",
+    name: "Devise par défaut",
+    description: "Ne change pas ce réglage si tu as déjà des transactions en plusieurs devises : elles ne seront pas recalculées.",
     value: "EUR",
   },
   {
     code: "default_category",
-    name: "Default Category",
+    name: "Catégorie par défaut",
     description: "",
     value: "other",
   },
   {
     code: "default_project",
-    name: "Default Project",
+    name: "Projet par défaut",
     description: "",
     value: "personal",
   },
   {
     code: "default_type",
-    name: "Default Type",
+    name: "Type par défaut",
     description: "",
     value: "expense",
   },
   {
     code: "prompt_analyse_new_file",
-    name: "Prompt for Analyze Transaction",
-    description: "Allowed variables: {fields}, {categories}, {categories.code}, {projects}, {projects.code}",
+    name: "Consigne pour analyser une transaction",
+    description: "Variables possibles : {fields}, {categories}, {categories.code}, {projects}, {projects.code}",
     value: DEFAULT_PROMPT_ANALYSE_NEW_FILE,
   },
   {
     code: "llm_attachment_format",
-    name: "Image Format for AI Analysis",
-    description: "WebP is smaller; use PNG or JPEG for local models like Ollama that cannot decode WebP",
+    name: "Format d’image pour l’analyse IA",
+    description: "WebP est plus léger ; prends PNG ou JPEG pour les modèles locaux (Ollama) qui ne lisent pas le WebP",
     value: "webp",
   },
   {
     code: "is_welcome_message_hidden",
-    name: "Do not show welcome message on dashboard",
+    name: "Ne plus afficher le message d’accueil",
     description: "",
     value: "false",
   },
@@ -65,47 +65,47 @@ export const DEFAULT_SETTINGS = [
 export const DEFAULT_CATEGORIES = [
   {
     code: "ads",
-    name: "Advertisement",
+    name: "Publicité",
     color: "#882727",
     llm_prompt: "ads, promos, online ads, etc",
   },
   {
     code: "swag",
-    name: "Swag and Goods",
+    name: "Marchandises",
     color: "#882727",
     llm_prompt: "swag, stickers, goods, etc",
   },
-  { code: "donations", name: "Gifts and Donations", color: "#1e6359", llm_prompt: "donations, gifts, charity" },
-  { code: "tools", name: "Equipment and Tools", color: "#c69713", llm_prompt: "equipment, tools" },
-  { code: "events", name: "Events and Conferences", color: "#ff8b32", llm_prompt: "events, conferences" },
-  { code: "food", name: "Food and Drinks", color: "#d40e70", llm_prompt: "food, drinks, business meals" },
-  { code: "insurance", name: "Insurance", color: "#050942", llm_prompt: "insurance, health, life" },
-  { code: "invoice", name: "Invoice", color: "#064e85", llm_prompt: "custom invoice, bill" },
-  { code: "communication", name: "Mobile and Internet", color: "#0e7d86", llm_prompt: "mobile, internet, phone" },
-  { code: "office", name: "Office Supplies", color: "#59b0b9", llm_prompt: "office, supplies, stationery" },
-  { code: "online", name: "Online Services", color: "#8753fb", llm_prompt: "online services, saas, subscriptions" },
-  { code: "rental", name: "Rental", color: "#050942", llm_prompt: "rental, lease" },
+  { code: "donations", name: "Dons et cadeaux", color: "#1e6359", llm_prompt: "donations, gifts, charity" },
+  { code: "tools", name: "Matériel et outillage", color: "#c69713", llm_prompt: "equipment, tools" },
+  { code: "events", name: "Événements", color: "#ff8b32", llm_prompt: "events, conferences" },
+  { code: "food", name: "Repas et boissons", color: "#d40e70", llm_prompt: "food, drinks, business meals" },
+  { code: "insurance", name: "Assurances", color: "#050942", llm_prompt: "insurance, health, life" },
+  { code: "invoice", name: "Facture", color: "#064e85", llm_prompt: "custom invoice, bill" },
+  { code: "communication", name: "Téléphone et internet", color: "#0e7d86", llm_prompt: "mobile, internet, phone" },
+  { code: "office", name: "Fournitures de bureau", color: "#59b0b9", llm_prompt: "office, supplies, stationery" },
+  { code: "online", name: "Services en ligne", color: "#8753fb", llm_prompt: "online services, saas, subscriptions" },
+  { code: "rental", name: "Location", color: "#050942", llm_prompt: "rental, lease" },
   {
     code: "education",
-    name: "Education",
+    name: "Formation",
     color: "#ee5d6c",
     llm_prompt: "education, professional development, trainings",
   },
-  { code: "salary", name: "Salary", color: "#ce4993", llm_prompt: "salary, wages, etc" },
-  { code: "fees", name: "Fees", color: "#6a0d83", llm_prompt: "fees, charges, penalties, etc" },
-  { code: "travel", name: "Travel Expenses", color: "#fb9062", llm_prompt: "travel, accommodation, etc" },
-  { code: "utility_bills", name: "Utility Bills", color: "#af7e2e", llm_prompt: "bills, electricity, water, etc" },
+  { code: "salary", name: "Salaires", color: "#ce4993", llm_prompt: "salary, wages, etc" },
+  { code: "fees", name: "Frais", color: "#6a0d83", llm_prompt: "fees, charges, penalties, etc" },
+  { code: "travel", name: "Frais de voyage", color: "#fb9062", llm_prompt: "travel, accommodation, etc" },
+  { code: "utility_bills", name: "Charges (eau, électricité…)", color: "#af7e2e", llm_prompt: "bills, electricity, water, etc" },
   {
     code: "transport",
     name: "Transport",
     color: "#800000",
     llm_prompt: "transportation costs, fuel, car rental, vignettes, etc",
   },
-  { code: "software", name: "Software", color: "#2b5a1d", llm_prompt: "software, licenses" },
-  { code: "other", name: "Other", color: "#121216", llm_prompt: "other, miscellaneous," },
+  { code: "software", name: "Logiciels", color: "#2b5a1d", llm_prompt: "software, licenses" },
+  { code: "other", name: "Autre", color: "#121216", llm_prompt: "other, miscellaneous," },
 ]
 
-export const DEFAULT_PROJECTS = [{ code: "personal", name: "Personal", llm_prompt: "personal", color: "#1e202b" }]
+export const DEFAULT_PROJECTS = [{ code: "personal", name: "Perso", llm_prompt: "personal", color: "#1e202b" }]
 
 export const DEFAULT_CURRENCIES = [
   { code: "USD", name: "$" },
@@ -290,7 +290,7 @@ export const DEFAULT_CURRENCIES = [
 export const DEFAULT_FIELDS = [
   {
     code: "name",
-    name: "Name",
+    name: "Nom",
     type: "string",
     llm_prompt: "human readable name, summarize what is bought or paid for in the invoice",
     isVisibleInList: true,
@@ -310,7 +310,7 @@ export const DEFAULT_FIELDS = [
   },
   {
     code: "merchant",
-    name: "Merchant",
+    name: "Fournisseur",
     type: "string",
     llm_prompt: "merchant name, use the original spelling and language",
     isVisibleInList: true,
@@ -320,7 +320,7 @@ export const DEFAULT_FIELDS = [
   },
   {
     code: "issuedAt",
-    name: "Issued At",
+    name: "Date",
     type: "string",
     llm_prompt: "issued at date (YYYY-MM-DD format)",
     isVisibleInList: true,
@@ -330,7 +330,7 @@ export const DEFAULT_FIELDS = [
   },
   {
     code: "projectCode",
-    name: "Project",
+    name: "Projet",
     type: "string",
     llm_prompt: "project code, one of: {projects.code}",
     isVisibleInList: true,
@@ -340,7 +340,7 @@ export const DEFAULT_FIELDS = [
   },
   {
     code: "categoryCode",
-    name: "Category",
+    name: "Catégorie",
     type: "string",
     llm_prompt: "category code, one of: {categories.code}",
     isVisibleInList: true,
@@ -350,7 +350,7 @@ export const DEFAULT_FIELDS = [
   },
   {
     code: "files",
-    name: "Files",
+    name: "Fichiers",
     type: "string",
     llm_prompt: "",
     isVisibleInList: true,
@@ -370,7 +370,7 @@ export const DEFAULT_FIELDS = [
   },
   {
     code: "currencyCode",
-    name: "Currency",
+    name: "Devise",
     type: "string",
     llm_prompt: "currency code, ISO 4217 three letter code like USD, EUR, including crypto codes like BTC, ETH, etc",
     isVisibleInList: false,
@@ -380,7 +380,7 @@ export const DEFAULT_FIELDS = [
   },
   {
     code: "convertedTotal",
-    name: "Converted Total",
+    name: "Total converti",
     type: "number",
     llm_prompt: "",
     isVisibleInList: false,
@@ -390,7 +390,7 @@ export const DEFAULT_FIELDS = [
   },
   {
     code: "convertedCurrencyCode",
-    name: "Converted Currency Code",
+    name: "Devise convertie",
     type: "string",
     llm_prompt: "",
     isVisibleInList: false,
@@ -420,7 +420,7 @@ export const DEFAULT_FIELDS = [
   },
   {
     code: "vat_rate",
-    name: "VAT Rate",
+    name: "Taux TVA",
     type: "number",
     llm_prompt: "VAT rate in percentage 0-100",
     isVisibleInList: false,
@@ -430,7 +430,7 @@ export const DEFAULT_FIELDS = [
   },
   {
     code: "vat",
-    name: "VAT Amount",
+    name: "Montant TVA",
     type: "number",
     llm_prompt: "total VAT in currency of the invoice",
     isVisibleInList: false,
@@ -440,7 +440,7 @@ export const DEFAULT_FIELDS = [
   },
   {
     code: "text",
-    name: "Extracted Text",
+    name: "Texte extrait",
     type: "string",
     llm_prompt: "extract all recognised text from the invoice",
     isVisibleInList: false,

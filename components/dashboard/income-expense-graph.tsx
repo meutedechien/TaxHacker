@@ -83,7 +83,7 @@ export function IncomeExpenseGraph({ data, defaultCurrency }: IncomeExpenseGraph
   if (!data.length) {
     return (
       <div className="w-full h-96 flex items-center justify-center text-muted-foreground">
-        No data available for the selected period
+        Aucune donnée pour cette période
       </div>
     )
   }
@@ -95,7 +95,7 @@ export function IncomeExpenseGraph({ data, defaultCurrency }: IncomeExpenseGraph
   if (maxValue === 0) {
     return (
       <div className="w-full h-96 flex items-center justify-center text-muted-foreground">
-        No transactions found for the selected period
+        Aucune transaction pour cette période
       </div>
     )
   }

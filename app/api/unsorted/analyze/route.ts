@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
   const session = await getSession()
   if (!session || !session.user) {
     return NextResponse.json<ActionState<AnalysisResult>>(
-      { success: false, error: "Unauthorized" },
+      { success: false, error: "Accès refusé" },
       { status: 401 }
     )
   }
@@ -25,7 +25,7 @@ export async function POST(request: NextRequest) {
   const user = await getUserById(session.user.id)
   if (!user) {
     return NextResponse.json<ActionState<AnalysisResult>>(
-      { success: false, error: "User not found" },
+      { success: false, error: "Utilisateur introuvable" },
       { status: 404 }
     )
   }
@@ -80,7 +80,7 @@ export async function POST(request: NextRequest) {
   try {
     attachments = await loadAttachmentsForAI(user, file)
   } catch (error) {
-    console.error("Failed to retrieve files:", error)
+    console.error("Impossible de lire les fichiers :", error)
     return NextResponse.json<ActionState<AnalysisResult>>(
       { success: false, error: "Failed to retrieve files: " + error },
       { status: 500 }

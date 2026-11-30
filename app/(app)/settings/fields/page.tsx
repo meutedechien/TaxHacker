@@ -17,13 +17,13 @@ export default async function FieldsSettingsPage() {
   return (
     <div className="space-y-6">
       <SettingsPageHeader
-        title="Fields"
-        description="Add custom fields to transactions, tweak LLM prompts, or hide fields you don't need. Leave the LLM prompt empty for fields you want to fill in manually."
+        title="Champs"
+        description="Ajoute des champs aux transactions, ajuste les consignes de l’IA ou masque les champs inutiles. Laisse la consigne vide pour un champ que tu remplis à la main."
       />
       <CrudTable
         items={fieldsWithActions}
         columns={[
-          { key: "name", label: "Name", editable: true },
+          { key: "name", label: "Nom", editable: true },
           {
             key: "type",
             label: "Type",
@@ -32,24 +32,24 @@ export default async function FieldsSettingsPage() {
             defaultValue: "string",
             editable: true,
           },
-          { key: "llm_prompt", label: "LLM Prompt", editable: true },
+          { key: "llm_prompt", label: "Consigne IA", editable: true },
           {
             key: "isVisibleInList",
-            label: "Show in transactions table",
+            label: "Afficher dans le tableau",
             type: "checkbox",
             defaultValue: false,
             editable: true,
           },
           {
             key: "isVisibleInAnalysis",
-            label: "Show in analysis form",
+            label: "Afficher dans l’analyse",
             type: "checkbox",
             defaultValue: false,
             editable: true,
           },
           {
             key: "isRequired",
-            label: "Is required",
+            label: "Obligatoire",
             type: "checkbox",
             defaultValue: false,
             editable: true,

@@ -8,8 +8,8 @@ export default async function ProfileSettingsPage() {
   return (
     <div className="space-y-6">
       <SettingsPageHeader
-        title="Profile & Plan"
-        description="Manage your account, subscription, and business details used on invoices."
+        title="Profil"
+        description="Gère ton compte et les coordonnées utilisées sur les factures."
       />
       <div className="w-full max-w-2xl">
         <ProfileSettingsForm user={user} />

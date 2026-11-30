@@ -11,8 +11,8 @@ import { KeyboardEvent, useId, useRef, useState } from "react"
 type BreakdownType = "expenses" | "income"
 
 const TABS: { value: BreakdownType; label: string; transactionType: string; tone: string }[] = [
-  { value: "expenses", label: "Expenses", transactionType: "expense", tone: "text-red-600" },
-  { value: "income", label: "Income", transactionType: "income", tone: "text-green-600" },
+  { value: "expenses", label: "Dépenses", transactionType: "expense", tone: "text-red-600" },
+  { value: "income", label: "Recette", transactionType: "income", tone: "text-green-600" },
 ]
 
 const SIZE = 200
@@ -80,8 +80,8 @@ export function CategoryBreakdownChart({ expenses, income, currency, averages, f
   return (
     <Card className="flex flex-col gap-4 p-4 lg:h-[400px]">
       <div className="flex items-center justify-between gap-3">
-        <h3 className="text-sm font-semibold">By category</h3>
-        <div role="tablist" aria-label="Category breakdown" className="grid grid-cols-2 rounded-lg bg-muted p-0.5">
+        <h3 className="text-sm font-semibold">Par catégorie</h3>
+        <div role="tablist" aria-label="Répartition par catégorie" className="grid grid-cols-2 rounded-lg bg-muted p-0.5">
           {TABS.map((t, index) => {
             const isSelected = t.value === selected
             return (
@@ -184,7 +184,7 @@ export function CategoryBreakdownChart({ expenses, income, currency, averages, f
               aria-hidden="true"
               className="sticky top-0 z-10 col-span-full grid grid-cols-subgrid gap-x-2 bg-card px-2 pb-1 text-xs text-muted-foreground"
             >
-              <span className="col-span-2">Category</span>
+              <span className="col-span-2">Catégorie</span>
               <span className="text-right">Total</span>
               <span className="text-right">Avg / {averages.unit}</span>
             </li>

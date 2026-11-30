@@ -70,7 +70,7 @@ export default function TransactionEditForm({
   }, [fields])
 
   const handleDelete = async () => {
-    if (confirm("Are you sure? This will delete the transaction with all the files permanently")) {
+    if (confirm("Sûr ? La transaction et tous ses fichiers seront supprimés définitivement")) {
       startTransition(async () => {
         await deleteAction(transaction.id)
         router.back()
@@ -162,7 +162,7 @@ export default function TransactionEditForm({
             )}
             {(!formData.convertedCurrencyCode || formData.convertedCurrencyCode !== settings.default_currency) && (
               <FormSelectCurrency
-                title="Convert to"
+                title="Convertir en"
                 name="convertedCurrencyCode"
                 defaultValue={formData.convertedCurrencyCode || settings.default_currency}
                 currencies={currencies}
@@ -216,7 +216,7 @@ export default function TransactionEditForm({
       </div>
 
       {formData.items && Array.isArray(formData.items) && formData.items.length > 0 && (
-        <ToolWindow title="Detected items">
+        <ToolWindow title="Articles détectés">
           <ItemsDetectTool data={formData as TransactionData} />
         </ToolWindow>
       )}
@@ -233,12 +233,12 @@ export default function TransactionEditForm({
           {isSaving ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
-              Saving...
+              Enregistrement…
             </>
           ) : (
             <>
               <Save className="h-4 w-4" />
-              Save Transaction
+              Enregistrer la transaction
             </>
           )}
         </Button>

@@ -39,7 +39,7 @@ export async function saveFileAsTransactionAction(
     // Get the file record
     const fileId = formData.get("fileId") as string
     const file = await getFileById(fileId, user.id)
-    if (!file) throw new Error("File not found")
+    if (!file) throw new Error("Fichier introuvable")
 
     const forceSave = formData.get("forceSave") === "true"
     const transactionData = validatedForm.data
@@ -103,7 +103,7 @@ export async function deleteUnsortedFileAction(
     return { success: true }
   } catch (error) {
     console.error("Failed to delete file:", error)
-    return { success: false, error: "Failed to delete file" }
+    return { success: false, error: "Impossible de supprimer le fichier" }
   }
 }
 
@@ -123,7 +123,7 @@ export async function splitFileIntoItemsAction(
     // Get the original file
     const originalFile = await getFileById(fileId, user.id)
     if (!originalFile) {
-      return { success: false, error: "Original file not found" }
+      return { success: false, error: "Fichier d’origine introuvable" }
     }
 
     // Get the original file's content

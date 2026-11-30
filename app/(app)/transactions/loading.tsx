@@ -13,10 +13,10 @@ export default function Loading() {
         <div className="flex gap-2">
           <Button variant="outline">
             <Download />
-            Export
+            Exporter
           </Button>
           <Button>
-            <Plus /> Add Transaction
+            <Plus /> Ajouter une transaction
           </Button>
         </div>
       </header>

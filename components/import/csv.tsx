@@ -96,7 +96,7 @@ export function ImportCSVTable({ fields }: { fields: Field[] }) {
     <>
       {csvData.length === 0 && (
         <div className="flex flex-col items-center justify-center gap-2 h-full min-h-[400px]">
-          <p className="text-muted-foreground">Upload your CSV file to import transactions</p>
+          <p className="text-muted-foreground">Envoie un fichier CSV pour importer des transactions</p>
           <div className="flex flex-row gap-5 mt-8">
             <div>
               <input type="file" accept=".csv" className="hidden" id="csv-file" onChange={handleFileChange} />
@@ -119,7 +119,7 @@ export function ImportCSVTable({ fields }: { fields: Field[] }) {
               <Button onClick={handleSave} disabled={isSaving}>
                 {isSaving ? (
                   <>
-                    <Loader2 className="animate-spin" /> Importing...
+                    <Loader2 className="animate-spin" /> Import…
                   </>
                 ) : (
                   <>
@@ -141,7 +141,7 @@ export function ImportCSVTable({ fields }: { fields: Field[] }) {
                 defaultChecked={csvSettings.skipHeader}
                 onChange={(e) => setCSVSettings({ ...csvSettings, skipHeader: e.target.checked })}
               />
-              <span>First row is a header</span>
+              <span>La première ligne contient les titres</span>
             </label>
           </div>
 
@@ -157,7 +157,7 @@ export function ImportCSVTable({ fields }: { fields: Field[] }) {
                           value={columnMappings[index] || ""}
                           onChange={(e) => handleMappingChange(index, e.target.value)}
                         >
-                          <option value="">Skip column</option>
+                          <option value="">Ignorer la colonne</option>
                           {fields.map((field) => (
                             <option key={field.code} value={field.code}>
                               {field.name}

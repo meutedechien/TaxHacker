@@ -13,8 +13,8 @@ export default async function LlmSettingsPage() {
   return (
     <div className="space-y-6">
       <SettingsPageHeader
-        title="LLM settings"
-        description="Configure AI providers, system prompt, and field ordering for document analysis."
+        title="Réglages IA"
+        description="Règle les fournisseurs d’IA, la consigne principale et l’ordre des champs pour l’analyse des documents."
       />
       <div className="w-full max-w-2xl">
         <LLMSettingsForm settings={settings} fields={fields} isSelfHosted={config.selfHosted.isEnabled} />

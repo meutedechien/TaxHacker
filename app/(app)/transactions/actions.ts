@@ -66,7 +66,7 @@ export async function createTransactionAction(
     return { success: true, data: newTransaction }
   } catch (error) {
     console.error("Failed to create transaction:", error)
-    return { success: false, error: "Failed to create transaction" }
+    return { success: false, error: "Impossible de créer la transaction" }
   }
 }
 
@@ -89,7 +89,7 @@ export async function saveTransactionAction(
     return { success: true, data: transaction }
   } catch (error) {
     console.error("Failed to update transaction:", error)
-    return { success: false, error: "Failed to save transaction" }
+    return { success: false, error: "Impossible d’enregistrer la transaction" }
   }
 }
 
@@ -100,7 +100,7 @@ export async function deleteTransactionAction(
   try {
     const user = await getCurrentUser()
     const transaction = await getTransactionById(transactionId, user.id)
-    if (!transaction) throw new Error("Transaction not found")
+    if (!transaction) throw new Error("Transaction introuvable")
 
     await deleteTransaction(transaction.id, user.id)
 
@@ -109,7 +109,7 @@ export async function deleteTransactionAction(
     return { success: true, data: transaction }
   } catch (error) {
     console.error("Failed to delete transaction:", error)
-    return { success: false, error: "Failed to delete transaction" }
+    return { success: false, error: "Impossible de supprimer la transaction" }
   }
 }
 
@@ -124,7 +124,7 @@ export async function deleteTransactionFileAction(
   const user = await getCurrentUser()
   const transaction = await getTransactionById(transactionId, user.id)
   if (!transaction) {
-    return { success: false, error: "Transaction not found" }
+    return { success: false, error: "Transaction introuvable" }
   }
 
   await updateTransactionFiles(
@@ -155,7 +155,7 @@ export async function uploadTransactionFilesAction(formData: FormData): Promise<
     const user = await getCurrentUser()
     const transaction = await getTransactionById(transactionId, user.id)
     if (!transaction) {
-      return { success: false, error: "Transaction not found" }
+      return { success: false, error: "Transaction introuvable" }
     }
 
     const userUploadsDirectory = getUserUploadsDirectory(user)
@@ -231,7 +231,7 @@ export async function bulkDeleteTransactionsAction(transactionIds: string[]) {
     return { success: true }
   } catch (error) {
     console.error("Failed to delete transactions:", error)
-    return { success: false, error: "Failed to delete transactions" }
+    return { success: false, error: "Impossible de supprimer les transactions" }
   }
 }
 
@@ -244,6 +244,6 @@ export async function updateFieldVisibilityAction(fieldCode: string, isVisible: 
     return { success: true }
   } catch (error) {
     console.error("Failed to update field visibility:", error)
-    return { success: false, error: "Failed to update field visibility" }
+    return { success: false, error: "Impossible de changer l’affichage du champ" }
   }
 }

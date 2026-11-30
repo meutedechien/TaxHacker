@@ -19,7 +19,7 @@ export async function WelcomeWidget() {
       <div className="flex flex-col">
         <CardTitle className="flex items-center justify-between">
           <span className="text-2xl font-bold">
-            <ColoredText>Hey, I&apos;m TaxHacker 👋</ColoredText>
+            <ColoredText>Salut, moi c’est TaxHacker 👋</ColoredText>
           </span>
           <Button
             variant="outline"
@@ -35,55 +35,46 @@ export async function WelcomeWidget() {
         </CardTitle>
         <CardDescription className="mt-5">
           <p className="mb-3">
-            I&apos;m a little accountant app that helps you deal with endless receipts, checks and invoices with (you
-            guessed it) AI. Here&apos;s what I can do:
+            Je suis une petite appli de compta qui t’aide à venir à bout des tickets, reçus et factures, avec l’IA.
+            Voici ce que je sais faire :
           </p>
           <ul className="mb-5 list-disc pl-5 space-y-1">
             <li>
-              <strong>Upload me a photo or a PDF</strong> and I will recognize, categorize and save it as a transaction
-              for your tax advisor.
+              <strong>Envoie-moi une photo ou un PDF</strong> : je le lis, je le classe et je l’enregistre comme transaction.
             </li>
             <li>
-              I can <strong>automatically convert currencies</strong> and look up exchange rates for a given date.
+              Je peux <strong>convertir les devises automatiquement</strong> et retrouver le taux de change d’une date donnée.
             </li>
             <li>
-              I even <strong>support crypto!</strong> Historical exchange rates for staking too.
+              Toutes <strong>les consignes de l’IA sont modifiables</strong> : pour les champs, les catégories et les projets,
+              dans les réglages.
             </li>
             <li>
-              All <strong>LLM prompts are configurable</strong>: for fields, categories and projects. You can go to
-              settings and change them however you want.
+              J’enregistre les données dans une <strong>base de données locale</strong> et je peux tout exporter en CSV et en ZIP.
             </li>
             <li>
-              I save data in a <strong>local SQLite database</strong> and can export it to CSV and ZIP archives.
+              Tu peux même <strong>créer tes propres champs</strong> : l’IA les remplit et ils sont inclus dans l’export CSV.
             </li>
             <li>
-              You can even <strong>create your own new fields</strong> to be analyzed and they will be included in the
-              CSV export for your tax advisor.
-            </li>
-            <li>
-              I&apos;m still <strong>very young</strong> and can make mistakes. Use me at your own risk!
+              Je suis encore <strong>tout jeune</strong> et je peux me tromper : vérifie toujours !
             </li>
           </ul>
-          <p className="mb-3">
-            While I can save you a lot of time in categorizing transactions and generating reports, I still highly
-            recommend giving the results to a professional tax advisor for review when filing your taxes!
-          </p>
         </CardDescription>
         <div className="mt-2">
           <Link href="https://github.com/vas3k/TaxHacker" className="text-blue-500 hover:underline">
-            Source Code
+            Code source
           </Link>
           <span className="mx-2">|</span>
           <Link href="https://github.com/vas3k/TaxHacker/issues" className="text-blue-500 hover:underline">
-            Request New Feature
+            Proposer une fonction
           </Link>
           <span className="mx-2">|</span>
           <Link href="https://github.com/vas3k/TaxHacker/issues" className="text-blue-500 hover:underline">
-            Report a Bug
+            Signaler un bug
           </Link>
           <span className="mx-2">|</span>
           <Link href="mailto:me@vas3k.ru" className="text-blue-500 hover:underline">
-            Contact the Author
+            Contacter l’auteur
           </Link>
         </div>
         <div className="flex flex-wrap gap-2 mt-8">
@@ -91,7 +82,7 @@ export async function WelcomeWidget() {
             <Link href="/settings/llm">
               <Button>
                 <Key className="h-4 w-4" />
-                Please give your ChatGPT key here
+                Indique ta clé d’IA ici
               </Button>
             </Link>
           )}
@@ -104,19 +95,19 @@ export async function WelcomeWidget() {
           <Link href="/settings/categories">
             <Button variant="outline">
               <ChartBarStacked className="h-4 w-4" />
-              Categories
+              Catégories
             </Button>
           </Link>
           <Link href="/settings/projects">
             <Button variant="outline">
               <FolderOpenDot className="h-4 w-4" />
-              Projects
+              Projets
             </Button>
           </Link>
           <Link href="/settings/fields">
             <Button variant="outline">
               <TextCursorInput className="h-4 w-4" />
-              Custom Fields
+              Champs perso
             </Button>
           </Link>
         </div>

@@ -156,7 +156,7 @@ export function ServerConfigForm({
 
       <div className="space-y-2">
         <Label htmlFor="initialSince">
-          Fetch emails since
+          Récupérer les e-mails depuis le
           <span className="ml-1 text-xs text-muted-foreground">(blank = entire mailbox; only applies to the first sync)</span>
         </Label>
         <Input

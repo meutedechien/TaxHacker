@@ -16,10 +16,10 @@ export const FormSelectType = ({
   isRequired?: boolean
 } & SelectProps) => {
   const items = [
-    { code: "expense", name: "Expense", badge: "↓" },
-    { code: "income", name: "Income", badge: "↑" },
-    { code: "pending", name: "Pending", badge: "⏲︎" },
-    { code: "other", name: "Other", badge: "?" },
+    { code: "expense", name: "Dépense", badge: "↓" },
+    { code: "income", name: "Recette", badge: "↑" },
+    { code: "pending", name: "En attente", badge: "⏲︎" },
+    { code: "other", name: "Autre", badge: "?" },
   ]
 
   return (

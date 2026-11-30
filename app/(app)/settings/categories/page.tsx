@@ -21,17 +21,17 @@ export default async function CategoriesSettingsPage() {
   return (
     <div className="space-y-8">
       <SettingsPageHeader
-        title="Categories"
-        description="Create categories that reflect your income and expenses. Define an LLM prompt so AI can assign the right category automatically."
+        title="Catégories"
+        description="Crée des catégories pour tes recettes et dépenses. Ajoute une consigne pour que l’IA choisisse la bonne catégorie toute seule."
       />
       <CategoryDefaultForm settings={settings} categories={categories} />
       <Separator />
       <CrudTable
         items={categoriesWithActions}
         columns={[
-          { key: "name", label: "Name", editable: true },
-          { key: "llm_prompt", label: "LLM Prompt", editable: true },
-          { key: "color", label: "Color", type: "color", defaultValue: randomHexColor(), editable: true },
+          { key: "name", label: "Nom", editable: true },
+          { key: "llm_prompt", label: "Consigne IA", editable: true },
+          { key: "color", label: "Couleur", type: "color", defaultValue: randomHexColor(), editable: true },
         ]}
         onDelete={async (code) => {
           "use server"

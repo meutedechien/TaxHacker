@@ -19,14 +19,14 @@ export default function ProfileSettingsForm({ user }: { user: User }) {
 
       <form action={saveAction} className="space-y-8">
         <div className="space-y-4">
-          <h3 className="text-lg font-semibold">Your TaxHacker Profile</h3>
+          <h3 className="text-lg font-semibold">Ton profil</h3>
           <FormAvatar
             title="Avatar"
             name="avatar"
             className="w-24 h-24"
             defaultValue={user.avatar ? user.avatar + "?" + user.id : ""}
           />
-          <FormInput title="Account Name" name="name" defaultValue={user.name || ""} />
+          <FormInput title="Nom du compte" name="name" defaultValue={user.name || ""} />
           <div className="flex flex-row items-center gap-4">
             <Button type="submit" disabled={pending}>
               {pending ? "Saving..." : "Save"}
@@ -34,7 +34,7 @@ export default function ProfileSettingsForm({ user }: { user: User }) {
             {saveState?.success && (
               <p className="text-green-500 flex flex-row items-center gap-2">
                 <CircleCheckBig />
-                Saved!
+                Enregistré !
               </p>
             )}
           </div>
@@ -44,31 +44,31 @@ export default function ProfileSettingsForm({ user }: { user: User }) {
 
         <div className="space-y-4">
           <div className="space-y-1">
-            <h3 className="text-lg font-semibold">Your Business Details</h3>
+            <h3 className="text-lg font-semibold">Tes coordonnées</h3>
             <p className="text-sm text-muted-foreground">
-              Used on invoices and as defaults across the app.
+              Utilisé sur les factures et comme valeur par défaut.
             </p>
           </div>
           <FormInput
-            title="Business Name"
+            title="Nom (asso, entreprise)"
             name="businessName"
-            placeholder="Acme Inc."
+            placeholder="Mon association"
             defaultValue={user.businessName ?? ""}
           />
           <FormTextarea
-            title="Business Address"
+            title="Adresse"
             name="businessAddress"
-            placeholder="Street, City, State, Zip Code, Country, Tax ID"
+            placeholder="Rue, NPA, ville, pays, n° TVA"
             defaultValue={user.businessAddress ?? ""}
           />
           <FormTextarea
-            title="Bank Details"
+            title="Coordonnées bancaires"
             name="businessBankDetails"
-            placeholder="Bank Name, Account Number, BIC, IBAN, details of payment, etc."
+            placeholder="Banque, numéro de compte, BIC, IBAN, modalités de paiement…"
             defaultValue={user.businessBankDetails ?? ""}
           />
           <FormAvatar
-            title="Business Logo"
+            title="Logo"
             name="businessLogo"
             className="w-52 h-52"
             defaultValue={user.businessLogo ?? ""}
@@ -82,7 +82,7 @@ export default function ProfileSettingsForm({ user }: { user: User }) {
           {saveState?.success && (
             <p className="text-green-500 flex flex-row items-center gap-2">
               <CircleCheckBig />
-              Saved!
+              Enregistré !
             </p>
           )}
         </div>

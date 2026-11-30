@@ -18,15 +18,15 @@ export default async function ProjectsSettingsPage() {
   return (
     <div className="space-y-6">
       <SettingsPageHeader
-        title="Projects"
-        description="Use projects to differentiate between the type of activities you do. For example: Freelancing, YouTube channel, Blogging. Projects are just a convenient way to separate statistics."
+        title="Projets"
+        description="Les projets séparent tes activités, par exemple : asso, Minigolf, perso. Ils servent à trier les transactions et les statistiques."
       />
       <CrudTable
         items={projectsWithActions}
         columns={[
-          { key: "name", label: "Name", editable: true },
-          { key: "llm_prompt", label: "LLM Prompt", editable: true },
-          { key: "color", label: "Color", type: "color", defaultValue: randomHexColor(), editable: true },
+          { key: "name", label: "Nom", editable: true },
+          { key: "llm_prompt", label: "Consigne IA", editable: true },
+          { key: "color", label: "Couleur", type: "color", defaultValue: randomHexColor(), editable: true },
         ]}
         onDelete={async (code) => {
           "use server"

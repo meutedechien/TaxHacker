@@ -37,11 +37,11 @@ export function DuplicateModal({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-xl">
             <AlertTriangle className="text-yellow-500 h-6 w-6" />
-            Duplicate Transaction Detected
+            Transaction en double
           </DialogTitle>
           <DialogDescription className="text-base">
-            We found an existing transaction in your database that matches the date, amount, and merchant of this new
-            entry. What would you like to do?
+            Une transaction avec la même date, le même montant et le même fournisseur existe déjà.
+            Que veux-tu faire ?
           </DialogDescription>
         </DialogHeader>
 
@@ -51,7 +51,7 @@ export function DuplicateModal({
             <CardHeader className="pb-3 border-b border-yellow-100 dark:border-yellow-900/30 mb-3">
               <CardTitle className="text-sm font-medium text-yellow-800 dark:text-yellow-500 flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4" />
-                Already in Database
+                Déjà enregistrée
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3 text-sm">
@@ -62,11 +62,11 @@ export function DuplicateModal({
                 </span>
               </div>
               <div className="flex justify-between border-b pb-1">
-                <span className="text-muted-foreground">Merchant</span>
+                <span className="text-muted-foreground">Fournisseur</span>
                 <span className="font-medium truncate ml-4 text-right">{existingData.merchant || "Unknown"}</span>
               </div>
               <div className="flex justify-between border-b pb-1">
-                <span className="text-muted-foreground">Amount</span>
+                <span className="text-muted-foreground">Montant</span>
                 <span className="font-bold text-base">
                   {(Number(existingData.total || 0) / 100).toFixed(2)} {existingData.currencyCode}
                 </span>
@@ -83,7 +83,7 @@ export function DuplicateModal({
             <CardHeader className="pb-3 border-b border-blue-100 dark:border-blue-900/30 mb-3">
               <CardTitle className="text-sm font-medium text-blue-800 dark:text-blue-400 flex items-center gap-2">
                 <AlertTriangle className="h-4 w-4" />
-                New Entry
+                Nouvelle entrée
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3 text-sm">
@@ -94,13 +94,13 @@ export function DuplicateModal({
                 </span>
               </div>
               <div className="flex justify-between border-b pb-1">
-                <span className="text-muted-foreground">Merchant</span>
+                <span className="text-muted-foreground">Fournisseur</span>
                 <span className="font-medium truncate ml-4 text-right">
                   {(newData.merchant as string) || "Unknown"}
                 </span>
               </div>
               <div className="flex justify-between border-b pb-1">
-                <span className="text-muted-foreground">Amount</span>
+                <span className="text-muted-foreground">Montant</span>
                 <span className="font-bold text-base">
                   {(Number(newData.total || 0) / 100).toFixed(2)} {(newData.currencyCode as string) || ""}
                 </span>
@@ -122,7 +122,7 @@ export function DuplicateModal({
             className="w-full border-red-200 hover:bg-red-50 hover:text-red-600 dark:border-red-900/50 dark:hover:bg-red-900/20"
           >
             <XCircle className="h-4 w-4 mr-2" />
-            Keep Older
+            Garder l’ancienne
           </Button>
 
           {/* MIDDLE: Keep Both (Default Green) */}
@@ -131,7 +131,7 @@ export function DuplicateModal({
             className="w-full bg-green-600 hover:bg-green-700 text-white dark:bg-green-700 dark:hover:bg-green-800"
           >
             <CheckCircle2 className="h-4 w-4 mr-2" />
-            Keep Both
+            Garder les deux
           </Button>
 
           {/* RIGHT: Keep Newer (Replace) */}
@@ -141,7 +141,7 @@ export function DuplicateModal({
             className="w-full border-blue-200 hover:bg-blue-50 hover:text-blue-600 dark:border-blue-900/50 dark:hover:bg-blue-900/20"
           >
             <AlertTriangle className="h-4 w-4 mr-2" />
-            Keep Newer
+            Garder la plus récente
           </Button>
         </div>
       </DialogContent>

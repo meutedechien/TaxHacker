@@ -19,8 +19,8 @@ export default async function CurrenciesSettingsPage() {
   return (
     <div className="space-y-8">
       <SettingsPageHeader
-        title="Currencies"
-        description="Set default currency and transaction type, and manage custom currencies for your account."
+        title="Devises"
+        description="Choisis la devise et le type de transaction par défaut, et gère tes devises."
       />
       <CurrencyDefaultsForm settings={settings} currencies={currencies} />
       <Separator />
@@ -28,7 +28,7 @@ export default async function CurrenciesSettingsPage() {
         items={currenciesWithActions}
         columns={[
           { key: "code", label: "Code", editable: true },
-          { key: "name", label: "Name", editable: true },
+          { key: "name", label: "Nom", editable: true },
         ]}
         onDelete={async (code) => {
           "use server"

@@ -63,7 +63,7 @@ export function useProgress(options: UseProgressOptions = {}) {
       source.onerror = (_error) => {
         source.close()
         setIsLoading(false)
-        const err = new Error("Progress tracking failed")
+        const err = new Error("Le suivi de progression a échoué")
         console.error("Progress tracking error:", err)
         options.onError?.(err)
       }

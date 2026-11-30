@@ -30,12 +30,12 @@ export const ThemeToggle = () => {
       {theme === "dark" ? (
         <>
           <Sun className="h-4 w-4" />
-          Light Mode
+          Mode clair
         </>
       ) : (
         <>
           <Moon className="h-4 w-4" />
-          Dark Mode
+          Mode sombre
         </>
       )}
     </div>

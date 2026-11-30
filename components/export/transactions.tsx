@@ -82,19 +82,19 @@ export function ExportTransactionsDialog({
       <DialogContent className="max-w-xl">
         <DialogHeader>
           <DialogTitle className="text-2xl font-bold">Export {total} Transactions</DialogTitle>
-          <DialogDescription>Export selected transactions and files as a CSV file or a ZIP archive</DialogDescription>
+          <DialogDescription>Exporter les transactions choisies et leurs fichiers en CSV ou en archive ZIP</DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-4">
             {exportFilters.search && (
               <div className="flex flex-row items-center gap-2">
-                <span className="text-sm font-medium">Search query:</span>
+                <span className="text-sm font-medium">Recherche :</span>
                 <span className="text-sm">{exportFilters.search}</span>
               </div>
             )}
 
             <div className="flex flex-row items-center gap-2">
-              <span className="text-sm font-medium">Time range:</span>
+              <span className="text-sm font-medium">Période :</span>
 
               <DateRangePicker
                 defaultDate={{
@@ -114,30 +114,30 @@ export function ExportTransactionsDialog({
 
             <div className="flex flex-row items-center gap-2">
               <FormSelectCategory
-                title="Category"
+                title="Catégorie"
                 name="category"
                 categories={categories}
                 value={exportFilters.categoryCode}
                 onValueChange={(value) => setExportFilters({ ...exportFilters, categoryCode: value })}
-                placeholder="All Categories"
-                emptyValue="All Categories"
+                placeholder="Toutes les catégories"
+                emptyValue="Toutes les catégories"
               />
 
               <FormSelectProject
-                title="Project"
+                title="Projet"
                 name="project"
                 projects={projects}
                 value={exportFilters.projectCode}
                 onValueChange={(value) => setExportFilters({ ...exportFilters, projectCode: value })}
-                placeholder="All Projects"
-                emptyValue="All Projects"
+                placeholder="Tous les projets"
+                emptyValue="Tous les projets"
               />
             </div>
           </div>
 
           <Separator />
 
-          <div className="text-lg font-bold">Fields to be included in CSV</div>
+          <div className="text-lg font-bold">Champs à inclure dans le CSV</div>
 
           <div className="grid grid-cols-2 gap-2">
             {fields.map((field) => (
@@ -169,8 +169,8 @@ export function ExportTransactionsDialog({
                 onChange={(e) => setIncludeAttachments(e.target.checked)}
               />
               <span className="flex flex-col">
-                <span className="font-medium">Include attached files</span>
-                <span className="text-sm">(create a zip archive)</span>
+                <span className="font-medium">Inclure les fichiers joints</span>
+                <span className="text-sm">(crée une archive zip)</span>
               </span>
             </label>
           </div>

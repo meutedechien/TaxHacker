@@ -117,7 +117,7 @@ export async function GET(request: Request) {
     // Process files in chunks
     const filesFolder = zip.folder("files")
     if (!filesFolder) {
-      throw new Error("Failed to create zip folder")
+      throw new Error("Impossible de créer l’archive zip")
     }
 
     let totalFilesProcessed = 0

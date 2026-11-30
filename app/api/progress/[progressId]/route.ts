@@ -7,7 +7,7 @@ const POLL_INTERVAL_MS = 2000 // 2 seconds
 export async function GET(req: NextRequest, { params }: { params: Promise<{ progressId: string }> }) {
   const session = await getSession()
   if (!session || !session.user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    return NextResponse.json({ error: "Accès refusé" }, { status: 401 })
   }
 
   const userId = session.user.id

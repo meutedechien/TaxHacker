@@ -13,7 +13,7 @@ export const transactionFormSchema = z
         if (!val || val.trim() === "") return null
         const num = parseFloat(val)
         if (isNaN(num)) {
-          throw new z.ZodError([{ message: "Invalid total", path: ["total"], code: z.ZodIssueCode.custom }])
+          throw new z.ZodError([{ message: "Total invalide", path: ["total"], code: z.ZodIssueCode.custom }])
         }
         return Math.round(num * 100) // convert to cents
       }),
@@ -40,7 +40,7 @@ export const transactionFormSchema = z
         z
           .string()
           .refine((val) => !isNaN(Date.parse(val)), {
-            message: "Invalid date format",
+            message: "Format de date invalide",
           })
           .transform((val) => {
             // Transaction dates are calendar dates.

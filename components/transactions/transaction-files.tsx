@@ -62,8 +62,8 @@ export default function TransactionFiles({ transaction, files }: { transaction: 
           ) : (
             <>
               <Upload className="w-8 h-8 text-gray-400" />
-              <p className="text-sm text-gray-500">Add more files to this invoice</p>
-              <p className="text-xs text-gray-500">(or just drop them on this page)</p>
+              <p className="text-sm text-gray-500">Ajouter d’autres fichiers à cette facture</p>
+              <p className="text-xs text-gray-500">(ou glisse-les simplement sur cette page)</p>
             </>
           )}
           <input

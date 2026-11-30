@@ -32,7 +32,7 @@ export default function SelfHostedSetupFormClient({ defaultProvider, defaultApiK
     <form action={selfHostedGetStartedAction} className="flex flex-col gap-8 pt-8">
       <div className="flex flex-row gap-4 items-center justify-center">
         <FormSelect
-          title="LLM provider"
+          title="Fournisseur d’IA"
           name="provider"
           value={provider}
           onValueChange={setProvider}
@@ -43,7 +43,7 @@ export default function SelfHostedSetupFormClient({ defaultProvider, defaultApiK
           }))}
         />
         <FormSelectCurrency
-          title="Default Currency"
+          title="Devise par défaut"
           name="default_currency"
           defaultValue={DEFAULT_SETTINGS.find((s) => s.code === "default_currency")?.value ?? "EUR"}
           currencies={DEFAULT_CURRENCIES}
@@ -61,7 +61,7 @@ export default function SelfHostedSetupFormClient({ defaultProvider, defaultApiK
           placeholder={selected.placeholder}
         />
         <small className="text-xs text-muted-foreground flex justify-center mt-2">
-          Get key from
+          Clé disponible sur
           {"\u00A0"}
           <a href={selected.help.url} target="_blank" className="underline">
             {selected.help.label}
@@ -79,7 +79,7 @@ export default function SelfHostedSetupFormClient({ defaultProvider, defaultApiK
         </div>
       )}
       <Button type="submit" className="w-auto p-6">
-        Get Started
+        Commencer
       </Button>
     </form>
   )

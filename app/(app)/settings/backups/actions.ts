@@ -28,7 +28,7 @@ export async function restoreBackupAction(
   const file = formData.get("file") as File
 
   if (!file || file.size === 0) {
-    return { success: false, error: "No file provided" }
+    return { success: false, error: "Aucun fichier fourni" }
   }
 
   if (file.size > MAX_BACKUP_SIZE) {

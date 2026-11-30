@@ -82,7 +82,7 @@ export default function SidebarUser({ profile, isSelfHosted }: { profile: UserPr
             <DropdownMenuItem asChild>
               <Link href="/api/stripe/portal" className="flex items-center gap-2">
                 <CreditCard className="h-4 w-4" />
-                Billing
+                Facturation
               </Link>
             </DropdownMenuItem>
           </DropdownMenuGroup>
@@ -93,7 +93,7 @@ export default function SidebarUser({ profile, isSelfHosted }: { profile: UserPr
             <DropdownMenuItem asChild>
               <span onClick={signOut} className="flex items-center gap-2 text-red-600 cursor-pointer">
                 <LogOut className="h-4 w-4" />
-                Log out
+                Se déconnecter
               </span>
             </DropdownMenuItem>
           </>

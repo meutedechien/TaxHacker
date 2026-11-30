@@ -14,11 +14,11 @@ export async function parseCSVAction(
 ): Promise<ActionState<string[][]>> {
   const file = formData.get("file") as File
   if (!file) {
-    return { success: false, error: "No file uploaded" }
+    return { success: false, error: "Aucun fichier envoyé" }
   }
 
   if (!file.name.toLowerCase().endsWith(".csv")) {
-    return { success: false, error: "Only CSV files are allowed" }
+    return { success: false, error: "Seuls les fichiers CSV sont acceptés" }
   }
 
   try {
@@ -39,7 +39,7 @@ export async function parseCSVAction(
     return { success: true, data: rows }
   } catch (error) {
     console.error("Error parsing CSV:", error)
-    return { success: false, error: "Failed to parse CSV file" }
+    return { success: false, error: "Impossible de lire le fichier CSV" }
   }
 }
 

@@ -149,7 +149,7 @@ async function fetchRate(fromCurrency: string, toCurrency: string, date: string)
 export async function GET(request: NextRequest) {
   const session = await getSession()
   if (!session || !session.user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    return NextResponse.json({ error: "Accès refusé" }, { status: 401 })
   }
 
   try {
@@ -165,7 +165,7 @@ export async function GET(request: NextRequest) {
     let date = new Date(dateParam)
 
     if (isNaN(date.getTime())) {
-      return NextResponse.json({ error: "Invalid date format" }, { status: 400 })
+      return NextResponse.json({ error: "Format de date invalide" }, { status: 400 })
     }
 
     // Rates for "today" are often not published yet — use yesterday

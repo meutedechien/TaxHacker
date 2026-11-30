@@ -88,7 +88,7 @@ async function requestLLMUnified(config: LLMConfig, req: LLMRequest): Promise<LL
       return {
         output: {},
         provider: config.provider,
-        error: "Unknown provider",
+        error: "Fournisseur inconnu",
       }
     }
 
@@ -253,7 +253,7 @@ export async function testLLMProvider(config: LLMConfig): Promise<LLMTestResult>
       return {
         success: false,
         supportsVision: false,
-        message: "This model does not support image input. Invoice analysis requires a vision-capable model.",
+        message: "Ce modèle ne lit pas les images. Active le mode OCR ou choisis un modèle qui voit.",
       }
     }
 

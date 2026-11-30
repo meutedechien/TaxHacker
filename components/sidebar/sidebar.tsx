@@ -49,13 +49,13 @@ type SidebarApp = {
 }
 
 const settingsItems = [
-  { title: "Profile & Plan", href: "/settings/profile", icon: User },
-  { title: "LLM settings", href: "/settings/llm", icon: Sparkles },
-  { title: "Fields", href: "/settings/fields", icon: FormInput },
-  { title: "Categories", href: "/settings/categories", icon: Tags },
-  { title: "Projects", href: "/settings/projects", icon: FolderKanban },
-  { title: "Currencies", href: "/settings/currencies", icon: Coins },
-  { title: "Backup & Restore", href: "/settings/backups", icon: DatabaseBackup },
+  { title: "Profil", href: "/settings/profile", icon: User },
+  { title: "Réglages IA", href: "/settings/llm", icon: Sparkles },
+  { title: "Champs", href: "/settings/fields", icon: FormInput },
+  { title: "Catégories", href: "/settings/categories", icon: Tags },
+  { title: "Projets", href: "/settings/projects", icon: FolderKanban },
+  { title: "Devises", href: "/settings/currencies", icon: Coins },
+  { title: "Sauvegarde et restauration", href: "/settings/backups", icon: DatabaseBackup },
 ]
 
 export function AppSidebar({
@@ -96,7 +96,7 @@ export function AppSidebar({
           <SidebarGroup>
             <UploadButton className="w-full mt-4 mb-2">
               <Upload className="h-4 w-4" />
-              {open ? <span>Upload</span> : ""}
+              {open ? <span>Envoyer</span> : ""}
             </UploadButton>
           </SidebarGroup>
           <SidebarGroup>
@@ -106,7 +106,7 @@ export function AppSidebar({
                   <SidebarMenuButton asChild>
                     <Link href="/dashboard">
                       <House />
-                      <span>Home</span>
+                      <span>Accueil</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItemWithHighlight>
@@ -128,7 +128,7 @@ export function AppSidebar({
                   <SidebarMenuButton asChild>
                     <Link href="/unsorted">
                       <ClockArrowUp />
-                      <span>Unsorted</span>
+                      <span>À trier</span>
                       {unsortedFilesCount > 0 && (
                         <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs font-medium text-primary-foreground">
                           {unsortedFilesCount}
@@ -145,7 +145,7 @@ export function AppSidebar({
 
           {apps.length > 0 && (
             <SidebarGroup>
-              <SidebarGroupLabel>Apps</SidebarGroupLabel>
+              <SidebarGroupLabel>Outils</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
                   {apps.map((app) => (
@@ -164,7 +164,7 @@ export function AppSidebar({
           )}
 
           <SidebarGroup>
-            <SidebarGroupLabel>Settings</SidebarGroupLabel>
+            <SidebarGroupLabel>Réglages</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
                 {settingsItems.map((item) => (
@@ -190,7 +190,7 @@ export function AppSidebar({
                   <SidebarMenuButton asChild>
                     <Link href="/import/csv">
                       <Import />
-                      Import from CSV
+                      Importer un CSV
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -199,7 +199,7 @@ export function AppSidebar({
                     <SidebarMenuButton asChild>
                       <Link href="https://vas3k.com/donate/" target="_blank">
                         <Gift />
-                        Thank the author
+                        Remercier l’auteur
                       </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>

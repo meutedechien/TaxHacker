@@ -19,8 +19,8 @@ import { Metadata } from "next"
 import Link from "next/link"
 
 export const metadata: Metadata = {
-  title: "Unsorted",
-  description: "Analyze unsorted files",
+  title: "À trier",
+  description: "Analyser les fichiers à trier",
 }
 
 export default async function UnsortedPage() {
@@ -52,13 +52,13 @@ export default async function UnsortedPage() {
             <Settings className="h-4 w-4 mt-2" />
             <div className="flex flex-row justify-between pt-2">
               <div className="flex flex-col">
-                <AlertTitle>LLM provider API Key is required for analyzing files</AlertTitle>
+                <AlertTitle>Il faut configurer une IA pour analyser les fichiers</AlertTitle>
                 <AlertDescription>
-                  Please set your LLM provider API key in the settings to use the analyze form.
+                  Configure une IA dans les réglages pour utiliser l’analyse.
                 </AlertDescription>
               </div>
               <Link href="/settings/llm">
-                <Button>Go to Settings</Button>
+                <Button>Aller aux réglages</Button>
               </Link>
             </div>
           </Alert>
@@ -93,20 +93,20 @@ export default async function UnsortedPage() {
         {files.length == 0 && (
           <div className="flex flex-col items-center justify-center gap-2 h-full min-h-[600px]">
             <PartyPopper className="w-12 h-12 text-muted-foreground" />
-            <p className="pt-4 text-muted-foreground">Everything is clear! Congrats!</p>
+            <p className="pt-4 text-muted-foreground">Tout est trié, bravo !</p>
             <p className="flex flex-row gap-2 text-muted-foreground">
-              <span>Drag and drop new files here to analyze</span>
+              <span>Glisse ici de nouveaux fichiers à analyser</span>
               <Upload />
             </p>
 
             <div className="flex flex-row gap-5 mt-8">
               <UploadButton>
-                <Upload /> Upload New File
+                <Upload /> Envoyer un fichier
               </UploadButton>
               <Button variant="outline" asChild>
                 <Link href="/transactions">
                   <FileText />
-                  Go to Transactions
+                  Aller aux transactions
                 </Link>
               </Button>
             </div>

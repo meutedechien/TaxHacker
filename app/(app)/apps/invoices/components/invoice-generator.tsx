@@ -147,7 +147,7 @@ export function InvoiceGenerator({
     }
 
     if (templates.some((t) => t.name === newTemplateName)) {
-      alert("A template with this name already exists")
+      alert("Un modèle porte déjà ce nom")
       return
     }
 
@@ -252,29 +252,29 @@ export function InvoiceGenerator({
             {isPdfLoading ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Generating...
+                Génération…
               </>
             ) : (
               <>
                 <FileDown className="mr-2" />
-                Download PDF
+                Télécharger le PDF
               </>
             )}
           </Button>
           <Button variant="secondary" onClick={() => setIsTemplateDialogOpen(true)}>
             <TextSelect />
-            Make a Template
+            Créer un modèle
           </Button>
           <Button variant="secondary" onClick={handleSaveAsTransaction} disabled={isSavingTransaction}>
             {isSavingTransaction ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Saving...
+                Enregistrement…
               </>
             ) : (
               <>
                 <Save className="mr-2" />
-                Save as Transaction
+                Enregistrer comme transaction
               </>
             )}
           </Button>
@@ -285,22 +285,22 @@ export function InvoiceGenerator({
       <Dialog open={isTemplateDialogOpen} onOpenChange={setIsTemplateDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Save as Template</DialogTitle>
+            <DialogTitle>Enregistrer comme modèle</DialogTitle>
           </DialogHeader>
           <div className="py-4">
             <input
               type="text"
               value={newTemplateName}
               onChange={(e) => setNewTemplateName(e.target.value)}
-              placeholder="Enter template name"
+              placeholder="Nom du modèle"
               className="w-full px-3 py-2 border rounded-md"
             />
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setIsTemplateDialogOpen(false)}>
-              Cancel
+              Annuler
             </Button>
-            <Button onClick={handleSaveTemplate}>Save Template</Button>
+            <Button onClick={handleSaveTemplate}>Enregistrer le modèle</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

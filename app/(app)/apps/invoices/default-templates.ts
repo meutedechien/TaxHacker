@@ -11,7 +11,7 @@ export interface InvoiceTemplate {
 
 export default function defaultTemplates(user: User, settings: SettingsMap): InvoiceTemplate[] {
   const defaultTemplate: InvoiceFormData = {
-    title: "INVOICE",
+    title: "FACTURE",
     businessLogo: user.businessLogo,
     invoiceNumber: "",
     date: format(new Date(), "yyyy-MM-dd"),
@@ -23,7 +23,7 @@ export default function defaultTemplates(user: User, settings: SettingsMap): Inv
     billToLabel: "Bill To",
     items: [{ name: "", subtitle: "", showSubtitle: false, quantity: 1, unitPrice: 0, subtotal: 0 }],
     taxIncluded: true,
-    additionalTaxes: [{ name: "VAT", rate: 0, amount: 0 }],
+    additionalTaxes: [{ name: "TVA", rate: 0, amount: 0 }],
     additionalFees: [],
     notes: "",
     bankDetails: user.businessBankDetails || "",
@@ -65,7 +65,7 @@ export default function defaultTemplates(user: User, settings: SettingsMap): Inv
   }
 
   return [
-    { name: "Default", formData: defaultTemplate },
+    { name: "Par défaut", formData: defaultTemplate },
     { name: "DE", formData: germanTemplate },
   ]
 }

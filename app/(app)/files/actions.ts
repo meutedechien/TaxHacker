@@ -28,7 +28,7 @@ export async function uploadFilesAction(formData: FormData): Promise<ActionState
   await Promise.all(
     files.map(async (file) => {
       if (!(file instanceof File)) {
-        return { success: false, error: "Invalid file" }
+        return { success: false, error: "Fichier invalide" }
       }
       const arrayBuffer = await file.arrayBuffer()
       return await ingestUnsortedFile(user, {

@@ -60,15 +60,15 @@ export function AddServerDialog({ isPending }: AddServerDialogProps) {
       <DialogTrigger asChild>
         <Button>
           <Plus className="w-4 h-4 mr-2" />
-          Add Server
+          Ajouter une boîte
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-4xl">
         {step === "provider-selection" ? (
           <>
             <DialogHeader>
-              <DialogTitle>Choose Email Provider</DialogTitle>
-              <DialogDescription>Select your email provider to get started</DialogDescription>
+              <DialogTitle>Choisir le fournisseur</DialogTitle>
+              <DialogDescription>Choisis ton fournisseur de messagerie</DialogDescription>
             </DialogHeader>
             <ProviderSelectionGrid onProviderSelect={handleProviderSelect} />
           </>

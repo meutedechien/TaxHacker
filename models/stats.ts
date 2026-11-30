@@ -269,7 +269,7 @@ export const getDetailedTimeSeriesStats = cache(
 
         const category = (transaction.categoryCode && categoryLookup.get(transaction.categoryCode)) || {
           code: "",
-          name: "Uncategorized",
+          name: "Sans catégorie",
           color: "#6b7280",
         }
         const categoryCode = category.code

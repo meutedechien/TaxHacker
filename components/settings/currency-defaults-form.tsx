@@ -21,12 +21,12 @@ export default function CurrencyDefaultsForm({
   return (
     <form action={saveAction} className="space-y-4 max-w-2xl">
       <FormSelectCurrency
-        title="Default Currency"
+        title="Devise par défaut"
         name="default_currency"
         defaultValue={settings.default_currency}
         currencies={currencies}
       />
-      <FormSelectType title="Default Transaction Type" name="default_type" defaultValue={settings.default_type} />
+      <FormSelectType title="Type de transaction par défaut" name="default_type" defaultValue={settings.default_type} />
       <div className="flex flex-row items-center gap-4">
         <Button type="submit" disabled={pending}>
           {pending ? "Saving..." : "Save"}
@@ -34,7 +34,7 @@ export default function CurrencyDefaultsForm({
         {saveState?.success && (
           <p className="text-green-500 flex flex-row items-center gap-2">
             <CircleCheckBig />
-            Saved!
+            Enregistré !
           </p>
         )}
       </div>

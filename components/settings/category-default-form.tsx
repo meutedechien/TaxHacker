@@ -20,7 +20,7 @@ export default function CategoryDefaultForm({
   return (
     <form action={saveAction} className="space-y-4 max-w-2xl">
       <FormSelectCategory
-        title="Default Transaction Category"
+        title="Catégorie par défaut des transactions"
         name="default_category"
         defaultValue={settings.default_category}
         categories={categories}
@@ -32,7 +32,7 @@ export default function CategoryDefaultForm({
         {saveState?.success && (
           <p className="text-green-500 flex flex-row items-center gap-2">
             <CircleCheckBig />
-            Saved!
+            Enregistré !
           </p>
         )}
       </div>

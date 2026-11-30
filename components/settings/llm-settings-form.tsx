@@ -72,14 +72,14 @@ export default function LLMSettingsForm({
       <form action={saveAction} className="space-y-4">
         {isSelfHosted && (
           <div className="space-y-3">
-            <label className="text-sm font-medium">LLM providers</label>
+            <label className="text-sm font-medium">Fournisseurs d’IA</label>
             <DndProviderBlocks
               providerOrder={providerOrder}
               setProviderOrder={setProviderOrder}
               providerValues={providerValues}
               handleProviderValueChange={handleProviderValueChange}
             />
-            <small className="text-muted-foreground">Drag provider blocks to reorder. First is highest priority.</small>
+            <small className="text-muted-foreground">Glisse les blocs pour changer l’ordre. Le premier est prioritaire.</small>
           </div>
         )}
 
@@ -88,13 +88,13 @@ export default function LLMSettingsForm({
         {isSelfHosted && (
           <div className="space-y-1">
             <FormSelect
-              title="Image format for AI analysis"
+              title="Format d’image pour l’analyse IA"
               name="llm_attachment_format"
               defaultValue={settings.llm_attachment_format || DEFAULT_PREVIEW_FORMAT}
               items={[
-                { code: "webp", name: "WebP (smaller, less tokens)" },
-                { code: "jpeg", name: "JPEG (most compatible)" },
-                { code: "png", name: "PNG (best quality, expensive)" },
+                { code: "webp", name: "WebP (plus léger)" },
+                { code: "jpeg", name: "JPEG (le plus compatible)" },
+                { code: "png", name: "PNG (meilleure qualité, plus lourd)" },
               ]}
             />
             <small className="text-muted-foreground">
@@ -105,7 +105,7 @@ export default function LLMSettingsForm({
         )}
 
         <FormTextarea
-          title="Prompt for File Analysis Form"
+          title="Consigne pour l’analyse des fichiers"
           name="prompt_analyse_new_file"
           defaultValue={settings.prompt_analyse_new_file}
           className="h-96"
@@ -118,7 +118,7 @@ export default function LLMSettingsForm({
           {saveState?.success && (
             <p className="text-green-500 flex flex-row items-center gap-2">
               <CircleCheckBig />
-              Saved!
+              Enregistré !
             </p>
           )}
         </div>
@@ -135,14 +135,14 @@ export default function LLMSettingsForm({
               target="_blank"
               className="underline"
             >
-              structured output
+              réponse structurée
             </a>
           </span>
           <Link
             href="/settings/fields"
             className="text-xs underline inline-flex flex-row items-center gap-1 text-muted-foreground"
           >
-            <Edit className="w-4 h-4" /> Edit Fields
+            <Edit className="w-4 h-4" /> Modifier les champs
           </Link>
         </CardTitle>
         <pre className="text-xs overflow-hidden text-ellipsis">
@@ -233,7 +233,7 @@ function SortableProviderBlock({ id, idx, providerKey, value, handleValueChange 
     } catch (error) {
       setTestState({
         status: "error",
-        message: error instanceof Error ? error.message : "Test failed unexpectedly",
+        message: error instanceof Error ? error.message : "Le test a échoué",
       })
     }
   }
@@ -254,7 +254,7 @@ function SortableProviderBlock({ id, idx, providerKey, value, handleValueChange 
           {...attributes}
           {...listeners}
           className="cursor-grab p-1 rounded hover:bg-accent transition inline-flex items-center"
-          aria-label="Drag to reorder"
+          aria-label="Glisser pour réordonner"
         >
           <GripVertical className="w-5 h-5 text-muted-foreground" />
         </span>
@@ -270,11 +270,11 @@ function SortableProviderBlock({ id, idx, providerKey, value, handleValueChange 
         >
           {testState.status === "testing" ? (
             <>
-              <Loader2 className="w-3 h-3 animate-spin" /> Testing...
+              <Loader2 className="w-3 h-3 animate-spin" /> Test…
             </>
           ) : (
             <>
-              <Plug className="w-3 h-3" /> Test
+              <Plug className="w-3 h-3" /> Tester
             </>
           )}
         </Button>
@@ -294,7 +294,7 @@ function SortableProviderBlock({ id, idx, providerKey, value, handleValueChange 
           value={value.model}
           onChange={(e) => handleValueChange(provider.key, "model", e.target.value)}
           className="flex-1 border rounded px-2 py-1"
-          placeholder="Model name"
+          placeholder="Nom du modèle"
         />
       </div>
       {provider.baseUrlName && (
@@ -304,7 +304,7 @@ function SortableProviderBlock({ id, idx, providerKey, value, handleValueChange 
           value={value.baseUrl}
           onChange={(e) => handleValueChange(provider.key, "baseUrl", e.target.value)}
           className="w-full border rounded px-2 py-1"
-          placeholder="Base URL (e.g. http://localhost:11434/v1)"
+          placeholder="Adresse de base (ex. http://localhost:11434/v1)"
         />
       )}
       <div className="flex flex-row items-center gap-2">
@@ -318,7 +318,7 @@ function SortableProviderBlock({ id, idx, providerKey, value, handleValueChange 
           className="w-20 border rounded px-2 py-1"
         />
         <span className="text-xs text-muted-foreground">
-          Max concurrency for &quot;Analyze all&quot; (1 = safe; raise only if your plan allows it)
+          Analyses en parallèle pour « Tout analyser » (1 = sûr ; à augmenter seulement si ton serveur suit)
         </span>
       </div>
       {testState.status === "success" && (

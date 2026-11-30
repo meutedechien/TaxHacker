@@ -32,8 +32,8 @@ export function NewTransactionDialogClient({
       </DialogTrigger>
       <DialogContent className="max-w-xl">
         <DialogHeader>
-          <DialogTitle className="text-2xl font-bold">New Transaction</DialogTitle>
-          <DialogDescription>Create a new transaction</DialogDescription>
+          <DialogTitle className="text-2xl font-bold">Nouvelle transaction</DialogTitle>
+          <DialogDescription>Créer une transaction</DialogDescription>
         </DialogHeader>
 
         <TransactionCreateForm

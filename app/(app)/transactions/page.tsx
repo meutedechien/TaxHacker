@@ -15,7 +15,7 @@ import { redirect } from "next/navigation"
 
 export const metadata: Metadata = {
   title: "Transactions",
-  description: "Manage your transactions",
+  description: "Gère tes transactions",
 }
 
 const TRANSACTIONS_PER_PAGE = 500
@@ -46,10 +46,10 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
         </h2>
         <div className="flex gap-2">
           <ExportTransactionsDialog fields={fields} categories={categories} projects={projects} total={total}>
-            <Download /> <span className="hidden md:block">Export</span>
+            <Download /> <span className="hidden md:block">Exporter</span>
           </ExportTransactionsDialog>
           <NewTransactionDialog>
-            <Plus /> <span className="hidden md:block">Add Transaction</span>
+            <Plus /> <span className="hidden md:block">Ajouter une transaction</span>
           </NewTransactionDialog>
         </div>
       </header>
@@ -64,15 +64,15 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
         {transactions.length === 0 && (
           <div className="flex flex-col items-center justify-center gap-2 h-full min-h-[400px]">
             <p className="text-muted-foreground">
-              You don&apos;t seem to have any transactions yet. Let&apos;s start and create the first one!
+              Aucune transaction pour l’instant. Crée la première !
             </p>
             <div className="flex flex-row gap-5 mt-8">
               <UploadButton>
-                <Upload /> Analyze New Invoice
+                <Upload /> Analyser une nouvelle facture
               </UploadButton>
               <NewTransactionDialog>
                 <Plus />
-                Add Manually
+                Ajouter à la main
               </NewTransactionDialog>
             </div>
           </div>

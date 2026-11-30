@@ -91,7 +91,7 @@ const ItemRow = memo(function ItemRow({
     <div className="flex flex-col sm:flex-row items-start py-3 px-4 bg-white hover:bg-gray-50">
       {/* Mobile view label (visible only on small screens) */}
       <div className="flex justify-between sm:hidden mb-2">
-        <span className="text-xs font-medium text-gray-500 uppercase">Item</span>
+        <span className="text-xs font-medium text-gray-500 uppercase">Article</span>
         <Button variant="destructive" className="rounded-full p-1 h-5 w-5" onClick={() => onRemove(index)}>
           <X />
         </Button>
@@ -105,7 +105,7 @@ const ItemRow = memo(function ItemRow({
             value={item.name}
             onChange={(e) => onChange(index, "name", e.target.value)}
             className="w-full min-w-0 font-semibold"
-            placeholder="Item name"
+            placeholder="Nom de l’article"
             required
           />
           <div>
@@ -115,7 +115,7 @@ const ItemRow = memo(function ItemRow({
                 className="text-xs text-gray-400 hover:text-gray-800 mt-1 ml-1"
                 onClick={() => onChange(index, "showSubtitle", true)}
               >
-                + Add Description
+                + Ajouter une description
               </button>
             ) : (
               <FormInput
@@ -123,7 +123,7 @@ const ItemRow = memo(function ItemRow({
                 value={item.subtitle}
                 onChange={(e) => onChange(index, "subtitle", e.target.value)}
                 className="w-full mt-1 text-xs text-muted-foreground"
-                placeholder="Detailed description (optional)"
+                placeholder="Description détaillée (facultatif)"
               />
             )}
           </div>
@@ -132,9 +132,9 @@ const ItemRow = memo(function ItemRow({
 
       {/* Mobile labels for small screens */}
       <div className="grid grid-cols-3 gap-2 mt-2 sm:hidden">
-        <div className="text-xs font-medium text-gray-500 uppercase">Quantity</div>
-        <div className="text-xs font-medium text-gray-500 uppercase">Unit Price</div>
-        <div className="text-xs font-medium text-gray-500 uppercase">Subtotal</div>
+        <div className="text-xs font-medium text-gray-500 uppercase">Quantité</div>
+        <div className="text-xs font-medium text-gray-500 uppercase">Prix unitaire</div>
+        <div className="text-xs font-medium text-gray-500 uppercase">Sous-total</div>
       </div>
 
       {/* Quantity, Unit Price, Subtotal, and Remove button */}
@@ -196,7 +196,7 @@ const TaxRow = memo(function TaxRow({
           type="text"
           value={tax.name}
           onChange={(e) => onChange(index, "name", e.target.value)}
-          placeholder="Tax name"
+          placeholder="Nom de la taxe"
         />
         <FormInput
           type="number"
@@ -236,7 +236,7 @@ const FeeRow = memo(function FeeRow({
           type="text"
           value={fee.name}
           onChange={(e) => onChange(index, "name", e.target.value)}
-          placeholder="Fee or discount name"
+          placeholder="Nom des frais ou de la remise"
         />
         <FormInput
           type="number"
@@ -303,11 +303,11 @@ export function InvoicePage({ invoiceData, dispatch, currencies }: InvoicePagePr
             value={invoiceData.title}
             onChange={(e) => dispatch({ type: "UPDATE_FIELD", field: "title", value: e.target.value })}
             className="text-2xl sm:text-4xl font-extrabold"
-            placeholder="INVOICE"
+            placeholder="FACTURE"
             required
           />
           <FormInput
-            placeholder="Invoice ID or subtitle"
+            placeholder="N° de facture ou sous-titre"
             value={invoiceData.invoiceNumber}
             onChange={(e) => dispatch({ type: "UPDATE_FIELD", field: "invoiceNumber", value: e.target.value })}
             className="w-full sm:w-[200px] font-medium"
@@ -345,7 +345,7 @@ export function InvoicePage({ invoiceData, dispatch, currencies }: InvoicePagePr
             value={invoiceData.companyDetails}
             onChange={(e) => dispatch({ type: "UPDATE_FIELD", field: "companyDetails", value: e.target.value })}
             rows={4}
-            placeholder="Your Company Name, Address, City, State, ZIP, Country, Tax ID"
+            placeholder="Nom, adresse, NPA, ville, pays, n° TVA"
             required
           />
         </div>
@@ -360,7 +360,7 @@ export function InvoicePage({ invoiceData, dispatch, currencies }: InvoicePagePr
             value={invoiceData.billTo}
             onChange={(e) => dispatch({ type: "UPDATE_FIELD", field: "billTo", value: e.target.value })}
             rows={4}
-            placeholder="Client Name, Address, City, State, ZIP, Country, Tax ID"
+            placeholder="Nom du client, adresse, NPA, ville, pays, n° TVA"
             required
           />
         </div>
@@ -464,7 +464,7 @@ export function InvoicePage({ invoiceData, dispatch, currencies }: InvoicePagePr
           </div>
 
           <Button onClick={addItem} className="m-2 sm:m-3 w-full sm:w-auto">
-            + Add Item
+            + Ajouter un article
           </Button>
         </div>
       </div>
@@ -476,7 +476,7 @@ export function InvoicePage({ invoiceData, dispatch, currencies }: InvoicePagePr
           onChange={(e) => dispatch({ type: "UPDATE_FIELD", field: "notes", value: e.target.value })}
           className="w-full border border-gray-300 rounded p-2 text-xs sm:text-sm"
           rows={3}
-          placeholder="Additional notes or terms"
+          placeholder="Notes ou conditions"
         />
       </div>
 
@@ -508,7 +508,7 @@ export function InvoicePage({ invoiceData, dispatch, currencies }: InvoicePagePr
 
             <div className="w-full flex justify-end">
               <Button onClick={addAdditionalTax} className="w-full sm:w-auto">
-                + Add Tax
+                + Ajouter une taxe
               </Button>
             </div>
 
@@ -525,7 +525,7 @@ export function InvoicePage({ invoiceData, dispatch, currencies }: InvoicePagePr
 
             <div className="w-full flex justify-end">
               <Button onClick={addAdditionalFee} className="w-full sm:w-auto">
-                + Add Fee or Discount
+                + Ajouter des frais ou une remise
               </Button>
             </div>
           </div>
@@ -537,7 +537,7 @@ export function InvoicePage({ invoiceData, dispatch, currencies }: InvoicePagePr
               onChange={(e) => dispatch({ type: "UPDATE_FIELD", field: "taxIncluded", value: e.target.checked })}
               className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
             />
-            <span className="text-gray-600 text-xs sm:text-sm">Taxes are included in price</span>
+            <span className="text-gray-600 text-xs sm:text-sm">Taxes comprises dans le prix</span>
           </label>
           <div className="flex justify-between border-t pt-2">
             <ShadyFormInput
@@ -560,7 +560,7 @@ export function InvoicePage({ invoiceData, dispatch, currencies }: InvoicePagePr
           onChange={(e) => dispatch({ type: "UPDATE_FIELD", field: "bankDetails", value: e.target.value })}
           className="text-center text-xs sm:text-sm text-muted-foreground w-full mx-auto border border-gray-300 rounded p-2"
           rows={3}
-          placeholder="Bank and Payment Details: Account number, Bank name, IBAN, SWIFT/BIC, Your Email (optional)"
+          placeholder="Coordonnées bancaires : numéro de compte, banque, IBAN, SWIFT/BIC, ton e-mail (facultatif)"
           required
         />
       </div>

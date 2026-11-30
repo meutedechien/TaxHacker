@@ -25,7 +25,7 @@ export function PricingCard({ plan, hideButton = false }: { plan: Plan; hideButt
         window.location.href = data.session.url
       }
     } catch (error) {
-      setError(error instanceof Error ? error.message : "An unknown error occurred")
+      setError(error instanceof Error ? error.message : "Erreur inconnue")
     } finally {
       setIsLoading(false)
     }

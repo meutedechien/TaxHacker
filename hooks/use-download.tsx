@@ -13,7 +13,7 @@ export function useDownload(options: UseDownloadOptions = {}) {
       setIsDownloading(true)
 
       const response = await fetch(url)
-      if (!response.ok) throw new Error("Download failed")
+      if (!response.ok) throw new Error("Échec du téléchargement")
 
       // Get the filename from the Content-Disposition header
       const contentDisposition = response.headers.get("Content-Disposition")
@@ -35,7 +35,7 @@ export function useDownload(options: UseDownloadOptions = {}) {
       options.onSuccess?.()
     } catch (error) {
       console.error("Download error:", error)
-      options.onError?.(error instanceof Error ? error : new Error("Download failed"))
+      options.onError?.(error instanceof Error ? error : new Error("Échec du téléchargement"))
     } finally {
       setIsDownloading(false)
     }

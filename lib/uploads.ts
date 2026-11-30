@@ -18,7 +18,7 @@ export async function uploadStaticImage(
   const uploadDirectory = getStaticDirectory(user)
 
   if (!isEnoughStorageToUploadFile(user, file.size)) {
-    throw Error("Not enough space to upload the file")
+    throw Error("Pas assez de place pour envoyer le fichier")
   }
 
   await mkdir(uploadDirectory, { recursive: true })
@@ -66,7 +66,7 @@ export async function ingestUnsortedFile(
   input: { buffer: Buffer; filename: string; mimetype: string; metadata?: Record<string, unknown> }
 ): Promise<PrismaFile> {
   if (!isEnoughStorageToUploadFile(user, input.buffer.length)) {
-    throw new Error("Not enough space to upload the file")
+    throw new Error("Pas assez de place pour envoyer le fichier")
   }
 
   const fileUuid = randomUUID()

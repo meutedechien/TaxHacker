@@ -26,7 +26,7 @@ export const ItemsDetectTool = ({ file, data }: { file?: File; data: Transaction
 
       const result = await splitFileIntoItemsAction(null, formData)
       if (result.success) {
-        showNotification({ code: "global.banner", message: "Split successful!", type: "success" })
+        showNotification({ code: "global.banner", message: "Séparation faite !", type: "success" })
         showNotification({ code: "sidebar.unsorted", message: "new" })
         setTimeout(() => showNotification({ code: "sidebar.unsorted", message: "" }), 3000)
       } else {
@@ -34,7 +34,7 @@ export const ItemsDetectTool = ({ file, data }: { file?: File; data: Transaction
       }
     } catch (error) {
       console.error("Failed to split items:", error)
-      showNotification({ code: "global.banner", message: "Failed to split items", type: "failed" })
+      showNotification({ code: "global.banner", message: "Impossible de séparer les articles", type: "failed" })
     } finally {
       setIsSplitting(false)
     }
@@ -64,7 +64,7 @@ export const ItemsDetectTool = ({ file, data }: { file?: File; data: Transaction
           {isSplitting ? (
             <>
               <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-              Splitting...
+              Séparation…
             </>
           ) : (
             <>

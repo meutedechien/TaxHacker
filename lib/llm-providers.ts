@@ -74,10 +74,10 @@ export const PROVIDERS: ProviderMeta[] = [
     maxConcurrencyName: "openai_compatible_max_concurrency",
     apiDoc: "",
     apiDocLabel: "",
-    placeholder: "(optional)",
+    placeholder: "(facultatif)",
     help: {
       url: "https://github.com/ollama/ollama/blob/main/docs/openai.md",
-      label: "Any OpenAI-compatible API endpoint (z.ai, Ollama, vLLM, LM Studio, etc.)",
+      label: "Toute API compatible OpenAI (Ollama, vLLM, LM Studio, z.ai…)",
     },
     logo: "/logo/openai.svg",
   },

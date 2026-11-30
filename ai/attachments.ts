@@ -17,7 +17,7 @@ export const loadAttachmentsForAI = async (user: User, file: File): Promise<Anal
   const fullFilePath = fullPathForFile(user, file)
   const isFileExists = await fileExists(fullFilePath)
   if (!isFileExists) {
-    throw new Error("File not found on disk")
+    throw new Error("Fichier introuvable sur le disque")
   }
 
   const settings = await getSettings(user.id)

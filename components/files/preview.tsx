@@ -38,13 +38,13 @@ export function FilePreview({ file }: { file: File }) {
             <Link href={`/files/download/${file.id}`}>{file.filename}</Link>
           </h2>
           <p className="text-sm overflow-ellipsis">
-            <strong>Type:</strong> {file.mimetype}
+            <strong>Type :</strong> {file.mimetype}
           </p>
           {/* <p className="text-sm overflow-ellipsis">
-            <strong>Uploaded:</strong> {format(file.createdAt, "MMM d, yyyy")}
+            <strong>Envoyé :</strong> {format(file.createdAt, "MMM d, yyyy")}
           </p> */}
           <p className="text-sm">
-            <strong>Size:</strong> {formatBytes(fileSize)}
+            <strong>Taille :</strong> {formatBytes(fileSize)}
           </p>
         </div>
       </div>

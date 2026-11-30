@@ -35,12 +35,12 @@ function SaveButton({ isSaving }: { isSaving: boolean }) {
       {loading ? (
         <>
           <Loader2 className="h-4 w-4 animate-spin" />
-          Saving...
+          Enregistrement…
         </>
       ) : (
         <>
           <ArrowDownToLine className="h-4 w-4" />
-          Save as Transaction
+          Enregistrer comme transaction
         </>
       )}
     </Button>
@@ -149,7 +149,7 @@ export default function AnalyzeForm({
       setIsSaving(false)
 
       if (result.success) {
-        showNotification({ code: "global.banner", message: "Saved!", type: "success" })
+        showNotification({ code: "global.banner", message: "Enregistré !", type: "success" })
         showNotification({ code: "sidebar.transactions", message: "new" })
         setTimeout(() => showNotification({ code: "sidebar.transactions", message: "" }), 3000)
       } else if (result.error === "DUPLICATE_FOUND" && result.duplicateData) {
@@ -157,8 +157,8 @@ export default function AnalyzeForm({
         setPendingFormData(formData) // Save the form data so we can retry later
         setIsDuplicateModalOpen(true)
       } else {
-        setSaveError(result.error ? result.error : "Something went wrong...")
-        showNotification({ code: "global.banner", message: "Failed to save", type: "failed" })
+        setSaveError(result.error ? result.error : "Un problème est survenu…")
+        showNotification({ code: "global.banner", message: "Échec de l’enregistrement", type: "failed" })
       }
     })
   }
@@ -193,7 +193,7 @@ export default function AnalyzeForm({
 
       await saveAsTransaction(pendingFormData)
     } catch (error) {
-      setSaveError(error instanceof Error ? error.message : "Failed to replace transaction")
+      setSaveError(error instanceof Error ? error.message : "Impossible de remplacer la transaction")
     } finally {
       setIsSaving(false)
     }
@@ -231,7 +231,7 @@ export default function AnalyzeForm({
 
       if (!results.success) {
         analyzeProgress.setState(file.id, "error")
-        setAnalyzeError(results.error ? results.error : "Something went wrong...")
+        setAnalyzeError(results.error ? results.error : "Un problème est survenu…")
       } else {
         analyzeProgress.setState(file.id, "done")
         setHasAnalyzed(true)
@@ -245,7 +245,7 @@ export default function AnalyzeForm({
     } catch (error) {
       analyzeProgress.setState(file.id, "error")
       console.error("Analysis failed:", error)
-      setAnalyzeError(error instanceof Error ? error.message : "Analysis failed")
+      setAnalyzeError(error instanceof Error ? error.message : "L’analyse a échoué")
     } finally {
       setIsAnalyzing(false)
       setAnalyzeStep("")
@@ -256,7 +256,7 @@ export default function AnalyzeForm({
     <>
       {file.isSplitted ? (
         <div className="flex justify-end">
-          <Badge variant="outline">This file has been split up</Badge>
+          <Badge variant="outline">Ce fichier a été séparé</Badge>
         </div>
       ) : (
         <Button className="w-full mb-6 py-6 text-lg" onClick={startAnalyze} disabled={isAnalyzing} data-analyze-button>
@@ -378,7 +378,7 @@ export default function AnalyzeForm({
             name="categoryCode"
             value={formData.categoryCode}
             onValueChange={(value) => setFormData((prev) => ({ ...prev, categoryCode: value }))}
-            placeholder="Select Category"
+            placeholder="Choisir une catégorie"
             hideIfEmpty={!fieldMap.categoryCode.isVisibleInAnalysis}
             required={fieldMap.categoryCode.isRequired}
           />
@@ -390,7 +390,7 @@ export default function AnalyzeForm({
               name="projectCode"
               value={formData.projectCode}
               onValueChange={(value) => setFormData((prev) => ({ ...prev, projectCode: value }))}
-              placeholder="Select Project"
+              placeholder="Choisir un projet"
               hideIfEmpty={!fieldMap.projectCode.isVisibleInAnalysis}
               required={fieldMap.projectCode.isRequired}
             />
@@ -420,7 +420,7 @@ export default function AnalyzeForm({
         ))}
 
         {formData.items && formData.items.length > 0 && (
-          <ToolWindow title="Detected items">
+          <ToolWindow title="Articles détectés">
             <ItemsDetectTool file={file} data={formData} />
           </ToolWindow>
         )}
@@ -446,12 +446,12 @@ export default function AnalyzeForm({
             {isDeleting ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                Deleting...
+                Suppression…
               </>
             ) : (
               <>
                 <Trash2 className="h-4 w-4" />
-                Delete
+                Supprimer
               </>
             )}
           </Button>

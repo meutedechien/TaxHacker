@@ -33,7 +33,7 @@ export default function DashboardDropZoneWidget() {
           setTimeout(() => showNotification({ code: "sidebar.unsorted", message: "" }), 3000)
           router.push("/unsorted")
         } else {
-          setUploadError(result.error ? result.error : "Something went wrong...")
+          setUploadError(result.error ? result.error : "Un problème est survenu…")
         }
         setIsUploading(false)
       })
@@ -63,7 +63,7 @@ export default function DashboardDropZoneWidget() {
             </p>
             {!uploadError && (
               <p className="text-sm text-muted-foreground">
-                upload receipts, invoices and any other documents for me to scan
+                envoyer tickets, factures et autres documents que je lis pour toi
               </p>
             )}
             {uploadError && <FormError>{uploadError}</FormError>}

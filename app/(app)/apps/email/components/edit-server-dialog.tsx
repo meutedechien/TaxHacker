@@ -33,7 +33,7 @@ export function EditServerDialog({ server, isOpen, onClose, isPending }: EditSer
       <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle>Edit Email Server</DialogTitle>
-          <DialogDescription>Update your email server configuration</DialogDescription>
+          <DialogDescription>Modifier la boîte mail</DialogDescription>
         </DialogHeader>
         <ServerConfigForm server={server} onSubmit={handleUpdateServer} onCancel={onClose} isPending={isPending} />
       </DialogContent>

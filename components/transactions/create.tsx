@@ -51,9 +51,9 @@ export default function TransactionCreateForm({
 
   return (
     <form action={createAction} className="space-y-4">
-      <FormInput title="Name" name="name" defaultValue={formData.name} />
+      <FormInput title="Nom" name="name" defaultValue={formData.name} />
 
-      <FormInput title="Merchant" name="merchant" defaultValue={formData.merchant} />
+      <FormInput title="Fournisseur" name="merchant" defaultValue={formData.merchant} />
 
       <FormInput title="Description" name="description" defaultValue={formData.description} />
 
@@ -61,10 +61,10 @@ export default function TransactionCreateForm({
         <FormInput title="Total" type="number" step="0.01" name="total" defaultValue={formData.total.toFixed(2)} />
 
         <FormSelectCurrency
-          title="Currency"
+          title="Devise"
           name="currencyCode"
           currencies={currencies}
-          placeholder="Select Currency"
+          placeholder="Choisir une devise"
           value={formData.currencyCode}
           onValueChange={(value) => {
             setFormData({ ...formData, currencyCode: value })
@@ -89,24 +89,24 @@ export default function TransactionCreateForm({
       )}
 
       <div className="flex flex-row flex-grow gap-4">
-        <FormInput title="Issued At" type="date" name="issuedAt" defaultValue={formData.issuedAt} />
+        <FormInput title="Date" type="date" name="issuedAt" defaultValue={formData.issuedAt} />
       </div>
 
       <div className="flex flex-row gap-4">
         <FormSelectCategory
-          title="Category"
+          title="Catégorie"
           categories={categories}
           name="categoryCode"
           defaultValue={formData.categoryCode}
-          placeholder="Select Category"
+          placeholder="Choisir une catégorie"
         />
 
         <FormSelectProject
-          title="Project"
+          title="Projet"
           projects={projects}
           name="projectCode"
           defaultValue={formData.projectCode}
-          placeholder="Select Project"
+          placeholder="Choisir un projet"
         />
       </div>
 
@@ -123,10 +123,10 @@ export default function TransactionCreateForm({
           {isCreating ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Creating...
+              Création…
             </>
           ) : (
-            "Create and Add Files"
+            "Créer et ajouter des fichiers"
           )}
         </Button>
       </div>

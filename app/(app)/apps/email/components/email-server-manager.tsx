@@ -35,7 +35,7 @@ export function EmailServerManager({ appData }: EmailServerManagerProps) {
         <div>
           <h3 className="text-lg font-medium">Email Servers</h3>
           <p className="text-sm text-muted-foreground">
-            Manage your email servers to monitor incoming emails with attachments
+            Gère tes boîtes mail pour récupérer les pièces jointes reçues
           </p>
         </div>
         <div className="flex gap-2">

@@ -26,12 +26,12 @@ export function LoginForm({ defaultEmail }: { defaultEmail?: string }) {
         type: "sign-in",
       })
       if (result.error) {
-        setError(result.error.message || "Failed to send the code")
+        setError(result.error.message || "Impossible d’envoyer le code")
         return
       }
       setIsOtpSent(true)
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to send the code")
+      setError(err instanceof Error ? err.message : "Impossible d’envoyer le code")
     } finally {
       setIsLoading(false)
     }
@@ -54,7 +54,7 @@ export function LoginForm({ defaultEmail }: { defaultEmail?: string }) {
 
       router.push("/dashboard")
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to verify the code")
+      setError(err instanceof Error ? err.message : "Code invalide")
     } finally {
       setIsLoading(false)
     }
@@ -63,7 +63,7 @@ export function LoginForm({ defaultEmail }: { defaultEmail?: string }) {
   return (
     <form onSubmit={isOtpSent ? handleVerifyOtp : handleSendOtp} className="flex flex-col gap-4 w-full">
       <FormInput
-        title="Email"
+        title="E-mail"
         type="email"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
@@ -73,7 +73,7 @@ export function LoginForm({ defaultEmail }: { defaultEmail?: string }) {
 
       {isOtpSent && (
         <FormInput
-          title="Check your email for the verification code"
+          title="Regarde tes e-mails : un code de vérification t’attend"
           type="text"
           value={otp}
           onChange={(e) => setOtp(e.target.value)}

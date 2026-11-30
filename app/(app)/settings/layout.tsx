@@ -1,8 +1,8 @@
 import { Metadata } from "next"
 
 export const metadata: Metadata = {
-  title: "Settings",
-  description: "Customize your settings here",
+  title: "Réglages",
+  description: "Personnalise tes réglages ici",
 }
 
 export default function SettingsLayout({ children }: { children: React.ReactNode }) {

@@ -51,26 +51,26 @@ export default function BackupSettingsPage() {
   return (
     <div className="space-y-8">
       <SettingsPageHeader
-        title="Backup & Restore"
-        description="Download your data, restore from a backup, or reset settings to defaults."
+        title="Sauvegarde et restauration"
+        description="Télécharge tes données, restaure une sauvegarde ou remets les réglages par défaut."
       />
 
       <SettingsSection
-        title="Download backup"
-        description="Create a ZIP archive with all uploaded files and JSON exports of your transactions, categories, projects, fields, currencies, and settings."
+        title="Télécharger la sauvegarde"
+        description="Crée une archive ZIP avec tous les fichiers envoyés et l’export JSON des transactions, catégories, projets, champs, devises et réglages."
       >
         <Button onClick={handleDownload} disabled={isLoading || isDownloading}>
           {isLoading ? (
             progress?.current ? (
               `Archiving ${progress.current}/${progress.total} files`
             ) : (
-              "Preparing backup. Don't close the page..."
+              "Préparation de la sauvegarde. Ne ferme pas la page…"
             )
           ) : isDownloading ? (
             "Archive is created. Downloading..."
           ) : (
             <>
-              <Download className="mr-2" /> Download Data Archive
+              <Download className="mr-2" /> Télécharger l’archive
             </>
           )}
         </Button>
@@ -79,8 +79,8 @@ export default function BackupSettingsPage() {
       <Separator />
 
       <SettingsSection
-        title="Restore from backup"
-        description="Replace all current data with a previously downloaded archive. This action is irreversible — make a backup first."
+        title="Restaurer une sauvegarde"
+        description="Remplace toutes les données par une archive téléchargée avant. Irréversible : fais d’abord une sauvegarde."
       >
         <Card className="flex flex-col gap-2 p-5 bg-red-50 border-red-100">
           <form action={restoreBackup}>
@@ -90,15 +90,15 @@ export default function BackupSettingsPage() {
               </label>
               <label className="flex flex-row gap-2 items-center">
                 <input type="checkbox" name="removeExistingData" required />
-                <span className="text-red-500">I understand that it will permanently delete all existing data</span>
+                <span className="text-red-500">Je comprends que toutes les données actuelles seront supprimées définitivement</span>
               </label>
               <Button type="submit" variant="destructive" disabled={restorePending}>
                 {restorePending ? (
                   <>
-                    <Loader2 className="animate-spin" /> Restoring from backup... (it can take a while)
+                    <Loader2 className="animate-spin" /> Restauration… (ça peut prendre un moment)
                   </>
                 ) : (
-                  "Restore from backup"
+                  "Restaurer une sauvegarde"
                 )}
               </Button>
             </div>
@@ -108,8 +108,8 @@ export default function BackupSettingsPage() {
 
         {restoreState?.success && (
           <Card className="flex flex-col gap-2 p-5 bg-green-100">
-            <h4 className="text-lg font-semibold">Backup restored successfully</h4>
-            <p className="text-sm text-muted-foreground">You can now continue using the app. Import stats:</p>
+            <h4 className="text-lg font-semibold">Sauvegarde restaurée</h4>
+            <p className="text-sm text-muted-foreground">Tu peux continuer. Bilan de l’import :</p>
             <ul className="list-disc list-inside">
               {Object.entries(restoreState.data?.counters || {}).map(([key, value]) => (
                 <li key={key}>
@@ -124,12 +124,12 @@ export default function BackupSettingsPage() {
       <Separator />
 
       <SettingsSection
-        title="Reset LLM settings"
-        description="Reset the system prompt and other LLM settings to their default values. Use only if something is broken."
+        title="Réinitialiser les réglages IA"
+        description="Remet la consigne principale et les réglages IA par défaut. Seulement si quelque chose est cassé."
       >
         <form action={resetLLMSettingsAction}>
           <Button variant="destructive" type="submit">
-            Reset main LLM prompt
+            Réinitialiser la consigne principale
           </Button>
         </form>
       </SettingsSection>
@@ -137,12 +137,12 @@ export default function BackupSettingsPage() {
       <Separator />
 
       <SettingsSection
-        title="Reset fields, currencies and categories"
-        description="Reset all fields, currencies, and categories to their default values. Use only if something is broken."
+        title="Réinitialiser champs, devises et catégories"
+        description="Remet tous les champs, devises et catégories par défaut. Seulement si quelque chose est cassé."
       >
         <form action={resetFieldsAndCategoriesAction}>
           <Button variant="destructive" type="submit">
-            Reset fields, currencies and categories
+            Réinitialiser champs, devises et catégories
           </Button>
         </form>
       </SettingsSection>
