@@ -4,6 +4,7 @@ import { ChatMistralAI } from "@langchain/mistralai"
 import { BaseMessage, HumanMessage } from "@langchain/core/messages"
 import type { AnalyzeAttachment } from "@/ai/attachments"
 import { OCR_TEXT_MODE, attachmentsToText } from "@/ai/ocr"
+import sharp from "sharp"
 
 export type LLMProvider = "openai" | "google" | "mistral" | "openai_compatible"
 
@@ -82,7 +83,9 @@ async function requestLLMUnified(config: LLMConfig, req: LLMRequest): Promise<LL
         configuration: {
           baseURL: config.baseUrl?.trim(),
         },
-        ...(OCR_TEXT_MODE ? { maxTokens: 500, modelKwargs: { response_format: { type: "json_object" } } } : {}),
+        // IA locale (Ollama) : réponse courte en JSON, sinon elle recopie tout le ticket et met des minutes.
+        maxTokens: 500,
+        modelKwargs: { response_format: { type: "json_object" } },
       })
     } else {
       return {
@@ -93,16 +96,28 @@ async function requestLLMUnified(config: LLMConfig, req: LLMRequest): Promise<LL
     }
 
     const messageContent: MessageContent = [{ type: "text", text: req.prompt }]
+    const local = config.provider === "openai_compatible"
     let ocrText: string | null = null
-    if (OCR_TEXT_MODE && req.attachments && req.attachments.length > 0) {
-      const text = (ocrText = await attachmentsToText(req.attachments))
+    if (local && req.attachments && req.attachments.length > 0) {
+      // Le texte complet du document est lu par Tesseract (rapide), pas recopié par l'IA.
+      ocrText = await attachmentsToText(req.attachments)
       // Sans GPU, recopier chaque article (items) prend plusieurs minutes : on ne garde que le total.
-      // « text » (tout le texte du document) : déjà lu par l'OCR, on le remplit nous-mêmes.
       const { items: _items, text: _text, ...props } = (req.schema?.properties ?? {}) as Record<string, unknown>
       const shortSchema = { type: "object", properties: props, required: Object.keys(props) }
-      messageContent[0].text =
-        `${req.prompt}\n\nThe document is given below as OCR text, not as an image. Do NOT list the items. ` +
-        `Reply ONLY with a JSON object matching this schema:\n${JSON.stringify(shortSchema)}\n\n${text}`
+      const consigne = `Do NOT list the items. Reply ONLY with a JSON object matching this schema:\n${JSON.stringify(shortSchema)}`
+      if (OCR_TEXT_MODE) {
+        messageContent[0].text = `${req.prompt}\n\nThe document is given below as OCR text, not as an image. ${consigne}\n\n${ocrText}`
+      } else {
+        // IA qui voit : image réduite à 1000 px (plus grand = beaucoup plus lent, pas plus juste).
+        messageContent[0].text = `${req.prompt}\n\n${consigne}`
+        for (const att of req.attachments) {
+          const jpeg = await sharp(Buffer.from(att.base64, "base64"))
+            .resize(1000, 1600, { fit: "inside", withoutEnlargement: true })
+            .jpeg({ quality: 85 })
+            .toBuffer()
+          messageContent.push({ type: "image_url", image_url: { url: `data:image/jpeg;base64,${jpeg.toString("base64")}` } })
+        }
+      }
     } else if (req.attachments && req.attachments.length > 0) {
       const images = req.attachments.map((att) => ({
         type: "image_url",
@@ -140,6 +155,16 @@ async function requestLLMUnified(config: LLMConfig, req: LLMRequest): Promise<LL
         const year = m[3].length === 2 ? `20${m[3]}` : m[3]
         response.issuedAt = `${year}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`
       }
+      // Année illisible (« 202 ») ou inventée (plus d'un an d'écart) : on met l'année en cours.
+      const y = Number(response.issuedAt.slice(0, 4))
+      const now = new Date().getFullYear()
+      if (/^\d{4}-\d{2}-\d{2}$/.test(response.issuedAt) && Math.abs(y - now) > 1) {
+        response.issuedAt = `${now}${response.issuedAt.slice(4)}`
+      }
+    }
+    // Ticket suisse : le montant « (Euro …) » n'est qu'une conversion, on garde CHF.
+    if (typeof response.currencyCode === "string" && /^chf\b/i.test(response.currencyCode.trim())) {
+      response.currencyCode = "CHF"
     }
 
     if (ocrText !== null && req.schema && "text" in ((req.schema.properties as object) ?? {})) {
