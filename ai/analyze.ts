@@ -5,6 +5,7 @@ import { updateFile } from "@/models/files"
 import { getLLMSettings, getSettings } from "@/models/settings"
 import { AnalyzeAttachment } from "./attachments"
 import { requestLLM } from "./providers/llmProvider"
+import { completerPaiement } from "@/lib/cartes"
 
 export type AnalysisResult = {
   output: Record<string, string>
@@ -32,7 +33,7 @@ export async function analyzeTransaction(
       throw new Error(response.error)
     }
 
-    const result = response.output
+    const result = await completerPaiement(userId, response.output)
     const tokensUsed = response.tokensUsed || 0
 
     console.log("LLM response:", result)

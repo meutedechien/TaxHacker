@@ -1,3 +1,4 @@
+import { apprendreCarte } from "@/lib/cartes"
 import { prisma } from "@/lib/db"
 import { Field, Prisma, Transaction } from "@/prisma/client"
 import { cache } from "react"
@@ -156,6 +157,7 @@ export const findDuplicateTransaction = async (userId: string, data: Transaction
 
 export const createTransaction = async (userId: string, data: TransactionData): Promise<Transaction> => {
   const { standard, extra } = await splitTransactionDataExtraFields(data, userId)
+  await apprendreCarte(userId, extra)
 
   const newTransaction = await prisma.transaction.create({
     data: {
@@ -171,6 +173,7 @@ export const createTransaction = async (userId: string, data: TransactionData): 
 
 export const updateTransaction = async (id: string, userId: string, data: TransactionData): Promise<Transaction> => {
   const { standard, extra } = await splitTransactionDataExtraFields(data, userId)
+  await apprendreCarte(userId, extra)
 
   return await prisma.transaction.update({
     where: { id, userId },
