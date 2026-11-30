@@ -81,8 +81,8 @@ export const FormSelectCurrency = ({
             <ChevronDown className="h-4 w-4 opacity-50" />
           </button>
         </PopoverTrigger>
-        <PopoverContent className="w-64 p-2 space-y-2" align="start">
-          <div className="grid gap-1">
+        <PopoverContent className="w-72 max-w-[calc(100vw-2rem)] p-2 space-y-2" align="start">
+          <div className="grid gap-1 max-h-64 overflow-y-auto">
             {emptyValue && !q && (
               <button type="button" className="rounded px-2 py-1.5 text-left hover:bg-muted" onClick={() => choose("-")}>
                 {emptyValue}
@@ -92,11 +92,11 @@ export const FormSelectCurrency = ({
               <button
                 key={c.code}
                 type="button"
-                className={cn("flex justify-between rounded px-2 py-1.5 text-left hover:bg-muted", c.code === current && "bg-muted font-semibold")}
+                className={cn("flex min-w-0 items-center justify-between gap-2 rounded px-2 py-1.5 text-left hover:bg-muted", c.code === current && "bg-muted font-semibold")}
                 onClick={() => choose(c.code)}
               >
-                <span>{c.code}</span>
-                <span className="text-sm text-muted-foreground truncate ml-2">{nomFr(c.code)}</span>
+                <span className="shrink-0">{c.code}</span>
+                <span className="min-w-0 truncate text-sm text-muted-foreground" title={nomFr(c.code)}>{nomFr(c.code)}</span>
               </button>
             ))}
             {q && list.length === 0 && <p className="px-2 text-sm text-muted-foreground">Aucune devise trouvée.</p>}
