@@ -2,6 +2,7 @@ import { FormSelectCurrency } from "@/components/forms/select-currency"
 import { FormAvatar, FormInput, FormTextarea } from "@/components/forms/simple"
 import { Button } from "@/components/ui/button"
 import { formatCurrency } from "@/lib/utils"
+import { qrBillProblem } from "../qr-bill"
 import { Currency } from "@/prisma/client"
 import { X } from "lucide-react"
 import { InputHTMLAttributes, memo, useCallback, useMemo } from "react"
@@ -43,6 +44,10 @@ export interface InvoiceFormData {
   additionalFees: AdditionalFee[]
   notes: string
   bankDetails: string
+  // QR-facture suisse en bas de la facture (undefined = oui)
+  qrBill?: boolean
+  // image du bulletin, calculée juste avant de créer le PDF
+  qrBillImage?: string | null
   issueDateLabel: string
   dueDateLabel: string
   itemLabel: string
@@ -317,7 +322,7 @@ export function InvoicePage({ invoiceData, dispatch, currencies }: InvoicePagePr
         <div className="flex flex-row items-center justify-end mt-4 sm:mt-0">
           <FormAvatar
             name="businessLogo"
-            className="w-[60px] h-[60px] sm:w-[100px] sm:h-[100px]"
+            className="w-[120px] h-[60px] sm:w-[220px] sm:h-[100px]"
             defaultValue={invoiceData.businessLogo || ""}
             onChange={(e) => {
               const file = e.target.files?.[0]
@@ -563,6 +568,17 @@ export function InvoicePage({ invoiceData, dispatch, currencies }: InvoicePagePr
           placeholder="Coordonnées bancaires : numéro de compte, banque, IBAN, SWIFT/BIC, ton e-mail (facultatif)"
           required
         />
+        <label className="mt-3 flex items-center justify-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={invoiceData.qrBill !== false}
+            onChange={(e) => dispatch({ type: "UPDATE_FIELD", field: "qrBill", value: e.target.checked })}
+          />
+          QR-facture en bas de page (IBAN pris dans les coordonnées bancaires)
+          {invoiceData.qrBill !== false && qrBillProblem(invoiceData) && (
+            <span className="text-amber-600">⚠ {qrBillProblem(invoiceData)}</span>
+          )}
+        </label>
       </div>
     </div>
   )

@@ -354,7 +354,7 @@ export const FormAvatar = ({
             // next/image doesn't support arbitrary user-uploaded data/blob URLs without
             // extra config; this is a lightweight client-side avatar preview.
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={preview} alt="Aperçu de l’avatar" className="w-full h-full object-cover" />
+            <img src={preview} alt="Aperçu de l’avatar" className="w-full h-full object-contain" />
           ) : (
             <div className="w-full h-full bg-muted flex items-center justify-center">
               <span className="text-muted-foreground">Pas d’image</span>

@@ -16,6 +16,7 @@ export type UserProfile = {
   name: string
   email: string
   avatar?: string
+  businessLogo?: string
   membershipPlan: string
   storageUsed: number
   storageLimit: number

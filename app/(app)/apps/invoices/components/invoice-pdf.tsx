@@ -104,8 +104,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   headerRight: {
-    width: 110,
-    height: 60,
+    width: 180,
+    height: 80,
+    alignItems: "flex-end",
   },
   title: {
     fontSize: 28,
@@ -295,7 +296,7 @@ export function InvoicePDF({ data }: { data: InvoiceFormData }): ReactElement {
 
   return (
     <Document>
-      <Page size="A4" style={styles.page}>
+      <Page size="A4" style={data.qrBillImage ? [styles.page, { paddingBottom: 310 }] : styles.page}>
         <View style={styles.gradientBackground} />
 
         {/* Header */}
@@ -408,6 +409,12 @@ export function InvoicePDF({ data }: { data: InvoiceFormData }): ReactElement {
           <View style={styles.bankDetails}>
             <Text>{data.bankDetails}</Text>
           </View>
+        )}
+
+        {/* QR-facture : récépissé + section paiement, 210 × 105 mm en bas de la page */}
+        {data.qrBillImage && (
+          // eslint-disable-next-line jsx-a11y/alt-text -- react-pdf's Image has no alt prop
+          <Image src={data.qrBillImage} style={{ position: "absolute", left: 0, bottom: 0, width: 595.28, height: 297.64 }} />
         )}
       </Page>
     </Document>

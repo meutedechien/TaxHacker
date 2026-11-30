@@ -39,6 +39,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     name: user.name || "",
     email: user.email,
     avatar: user.avatar ? user.avatar + "?" + user.id : undefined,
+    businessLogo: user.businessLogo || undefined,
     membershipPlan: user.membershipPlan || "unlimited",
     storageUsed: user.storageUsed || 0,
     storageLimit: user.storageLimit || -1,

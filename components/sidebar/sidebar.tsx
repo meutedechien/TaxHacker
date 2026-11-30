@@ -85,7 +85,12 @@ export function AppSidebar({
       <Sidebar variant="inset" collapsible="icon">
         <SidebarHeader>
           <Link href="/" className="flex min-w-0 items-center gap-2">
-            <Image src="/logo/256.png" alt="Logo" className="h-10 w-10 shrink-0 rounded-lg" width={40} height={40} />
+            {profile.businessLogo ? (
+              // eslint-disable-next-line @next/next/no-img-element -- logo du profil (taille libre)
+              <img src={profile.businessLogo} alt="Logo" className="h-10 w-10 shrink-0 rounded-lg object-contain" />
+            ) : (
+              <Image src="/logo/256.png" alt="Logo" className="h-10 w-10 shrink-0 rounded-lg" width={40} height={40} />
+            )}
             <div className="grid min-w-0 flex-1 text-left leading-tight group-data-[collapsible=icon]:hidden">
               <span className="truncate font-semibold text-base text-black">{accountTitle}</span>
               <span className="truncate text-xs text-muted-foreground">{accountSubtitle}</span>

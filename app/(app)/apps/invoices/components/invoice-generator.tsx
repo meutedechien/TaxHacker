@@ -17,6 +17,7 @@ import {
 import defaultTemplates, { InvoiceTemplate } from "../default-templates"
 import { InvoiceAppData } from "../page"
 import { InvoiceFormAction, InvoiceFormData, InvoicePage } from "./invoice-page"
+import { withQrBill } from "../qr-bill"
 
 function invoiceFormReducer(state: InvoiceFormData, action: InvoiceFormAction): InvoiceFormData {
   switch (action.type) {
@@ -112,7 +113,14 @@ export function InvoiceGenerator({
         formData.businessLogo = await fetchAsBase64(formData.businessLogo)
       }
 
-      const pdfBuffer = await generateInvoicePDF(formData)
+      let withQr
+      try {
+        withQr = await withQrBill(formData)
+      } catch (err) {
+        alert((err as Error).message)
+        return
+      }
+      const pdfBuffer = await generateInvoicePDF(withQr)
 
       // Create a blob from the buffer
       const blob = new Blob([pdfBuffer as BlobPart], { type: "application/pdf" })
@@ -123,7 +131,7 @@ export function InvoiceGenerator({
       // Create a temporary link element
       const link = document.createElement("a")
       link.href = url
-      link.download = `invoice-${formData.invoiceNumber}.pdf`
+      link.download = `facture-${formData.invoiceNumber || "sans-numero"}.pdf`
 
       // Append the link to the document, click it, and remove it
       document.body.appendChild(link)
@@ -196,7 +204,14 @@ export function InvoiceGenerator({
         formData.businessLogo = await fetchAsBase64(formData.businessLogo)
       }
 
-      const result = await saveInvoiceAsTransactionAction(formData)
+      let withQr
+      try {
+        withQr = await withQrBill(formData)
+      } catch (err) {
+        alert((err as Error).message)
+        return
+      }
+      const result = await saveInvoiceAsTransactionAction(withQr)
       if (result.success && result.data?.id) {
         console.log("SUCCESS! REDIRECTING TO TRANSACTION", result.data?.id)
         startTransition(() => {
