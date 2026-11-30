@@ -13,7 +13,8 @@ export async function getApps(): Promise<{ id: string; manifest: AppManifest }[]
 
   const apps = await Promise.all(
     items
-      .filter((item) => item.isDirectory() && item.name !== "apps")
+      // « email » (Boîte mail) masqué : pas utile ici
+      .filter((item) => item.isDirectory() && !["apps", "email"].includes(item.name))
       .map(async (item) => {
         const manifestModule = await import(`./${item.name}/manifest`)
         return {

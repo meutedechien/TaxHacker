@@ -331,11 +331,11 @@ export function InvoicePDF({ data }: { data: InvoiceFormData }): ReactElement {
           <View style={styles.dateGroup}>
             <View style={styles.dateItem}>
               <Text style={styles.dateLabel}>{data.issueDateLabel}</Text>
-              <Text style={styles.dateValue}>{formatDate(data.date, "yyyy-MM-dd")}</Text>
+              <Text style={styles.dateValue}>{formatDate(data.date, "dd.MM.yyyy")}</Text>
             </View>
             <View style={styles.dateItem}>
               <Text style={styles.dateLabel}>{data.dueDateLabel}</Text>
-              <Text style={styles.dateValue}>{formatDate(data.dueDate, "yyyy-MM-dd")}</Text>
+              <Text style={styles.dateValue}>{formatDate(data.dueDate, "dd.MM.yyyy")}</Text>
             </View>
           </View>
         </View>

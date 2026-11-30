@@ -45,7 +45,7 @@ export const standardFieldRenderers: Record<string, FieldRenderer> = {
     classes: "min-w-[100px]",
     sortable: true,
     formatValue: (transaction: Transaction) =>
-      transaction.issuedAt ? transaction.issuedAt.toISOString().slice(0, 10) : "",
+      transaction.issuedAt ? transaction.issuedAt.toISOString().slice(0, 10).split("-").reverse().join(".") : "",
   },
   projectCode: {
     name: "Projet",

@@ -8,7 +8,8 @@ import { violet, tomato, red, crimson, pink, plum, purple, indigo, blue, sky, cy
 // Dates en français partout (format "PPP", "MMM d"…)
 setDefaultOptions({ locale: fr })
 
-const LOCALE = "en-US"
+// Montants à la suisse : CHF 1’000.00
+const LOCALE = "de-CH"
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))

@@ -134,7 +134,7 @@ export function InvoiceGenerator({
       URL.revokeObjectURL(url)
     } catch (error) {
       console.error("Error generating PDF:", error)
-      alert("Failed to generate PDF. Please try again.")
+      alert("Impossible de créer le PDF. Réessaie.")
     } finally {
       setIsPdfLoading(false)
     }
@@ -142,7 +142,7 @@ export function InvoiceGenerator({
 
   const handleSaveTemplate = async () => {
     if (!newTemplateName.trim()) {
-      alert("Please enter a template name")
+      alert("Donne un nom au modèle")
       return
     }
 
@@ -163,11 +163,11 @@ export function InvoiceGenerator({
         setNewTemplateName("")
         router.refresh()
       } else {
-        alert("Failed to save template. Please try again.")
+        alert("Impossible d’enregistrer le modèle. Réessaie.")
       }
     } catch (error) {
       console.error("Error saving template:", error)
-      alert("Failed to save template. Please try again.")
+      alert("Impossible d’enregistrer le modèle. Réessaie.")
     }
   }
 
@@ -182,7 +182,7 @@ export function InvoiceGenerator({
       }
     } catch (error) {
       console.error("Error deleting template:", error)
-      alert("Failed to delete template. Please try again.")
+      alert("Impossible de supprimer le modèle. Réessaie.")
     }
   }
 
@@ -203,11 +203,11 @@ export function InvoiceGenerator({
           router.push(`/transactions/${result.data?.id}`)
         })
       } else {
-        alert(result.error || "Failed to save as transaction")
+        alert(result.error || "Impossible de l’enregistrer comme transaction")
       }
     } catch (error) {
       console.error("Error saving as transaction:", error)
-      alert("Failed to save as transaction. Please try again.")
+      alert("Impossible de l’enregistrer comme transaction. Réessaie.")
     } finally {
       setIsSavingTransaction(false)
     }
