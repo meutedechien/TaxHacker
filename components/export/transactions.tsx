@@ -180,7 +180,7 @@ export function ExportTransactionsDialog({
             {isLoading
               ? progress?.current
                 ? `Archiving ${progress.current}/${progress.total} files`
-                : "Exporting..."
+                : "Export en cours…"
               : isDownloading
                 ? "Archive is created. Downloading..."
                 : "Export Transactions"}

@@ -207,7 +207,7 @@ export default function AnalyzeForm({
     try {
       let response: Response
       while (true) {
-        setAnalyzeStep(attempt < 3 ? "Analyzing..." : "Analyzing… (retrying after rate-limit)")
+        setAnalyzeStep(attempt < 3 ? "Analyse en cours…" : "Analyse en cours… (nouvel essai)")
         response = await analyzeLimiter.run(async () => {
           analyzeProgress.setState(file.id, "analyzing")
           return fetch("/api/unsorted/analyze", {

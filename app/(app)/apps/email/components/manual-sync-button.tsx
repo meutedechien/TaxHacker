@@ -41,7 +41,7 @@ export function ManualSyncButton({ isPending }: ManualSyncButtonProps) {
   return (
     <Button variant="outline" onClick={handleManualSync} disabled={isPending || isSyncing}>
       <RefreshCw className={`w-4 h-4 mr-2 ${isSyncing ? "animate-spin" : ""}`} />
-      {isSyncing ? "Syncing..." : "Sync Now"}
+      {isSyncing ? "Synchronisation…" : "Synchroniser"}
     </Button>
   )
 }
