@@ -1,7 +1,12 @@
+import { setDefaultOptions } from "date-fns"
+import { fr } from "date-fns/locale"
 import { clsx, type ClassValue } from "clsx"
 import slugify from "slugify"
 import { twMerge } from "tailwind-merge"
 import { violet, tomato, red, crimson, pink, plum, purple, indigo, blue, sky, cyan, teal, mint, grass, lime, yellow, amber, orange, brown } from "@radix-ui/colors"
+
+// Dates en français partout (format "PPP", "MMM d"…)
+setDefaultOptions({ locale: fr })
 
 const LOCALE = "en-US"
 
