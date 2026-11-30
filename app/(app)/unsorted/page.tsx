@@ -36,7 +36,7 @@ export default async function UnsortedPage() {
   return (
     <>
       <header className="flex items-center justify-between">
-        <h2 className="text-3xl font-bold tracking-tight">You have {files.length} unsorted files</h2>
+        <h2 className="text-3xl font-bold tracking-tight">{files.length} fichier{files.length > 1 ? "s" : ""} à trier</h2>
         <div className="flex items-center gap-3">
           <AnalyzeConcurrencyBadge />
           {files.length > 1 && <AnalyzeAllButton />}

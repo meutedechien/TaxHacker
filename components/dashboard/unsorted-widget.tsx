@@ -11,7 +11,7 @@ export default function DashboardUnsortedWidget({ files }: { files: File[] }) {
       <CardHeader>
         <CardTitle>
           <Link href="/unsorted">
-            {files.length > 0 ? `${files.length} unsorted files` : "No unsorted files"} &rarr;
+            {files.length > 0 ? `${files.length} fichier(s) à trier` : "Rien à trier"} &rarr;
           </Link>
         </CardTitle>
       </CardHeader>

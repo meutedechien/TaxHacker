@@ -268,7 +268,7 @@ export default function AnalyzeForm({
           ) : (
             <>
               <Brain className="mr-1 h-4 w-4" />
-              <span>{hasAnalyzed ? "Analyze again" : "Analyze with AI"}</span>
+              <span>{hasAnalyzed ? "Relancer l’analyse" : "Analyser avec l’IA"}</span>
             </>
           )}
         </Button>
@@ -343,7 +343,7 @@ export default function AnalyzeForm({
 
         {formData.total != 0 && formData.currencyCode && formData.currencyCode !== settings.default_currency && (
           <ToolWindow
-            title={`Exchange rate on ${format(
+            title={`Taux de change du ${format(
               (formData.issuedAt && !isNaN(Date.parse(formData.issuedAt + "T00:00:00")) ? new Date(formData.issuedAt + "T00:00:00") : new Date()),
               "LLLL dd, yyyy"
             )}`}

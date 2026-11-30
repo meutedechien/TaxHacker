@@ -133,6 +133,15 @@ async function requestLLMUnified(config: LLMConfig, req: LLMRequest): Promise<LL
       response = await structuredModel.invoke(messages) as Record<string, unknown>
     }
 
+    // Les petits modèles recopient souvent la date telle quelle (31.07.2026, 11.02.26) : on la remet en AAAA-MM-JJ.
+    if (typeof response.issuedAt === "string") {
+      const m = response.issuedAt.trim().match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{2}|\d{4})$/)
+      if (m) {
+        const year = m[3].length === 2 ? `20${m[3]}` : m[3]
+        response.issuedAt = `${year}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`
+      }
+    }
+
     if (ocrText !== null && req.schema && "text" in ((req.schema.properties as object) ?? {})) {
       response.text = ocrText
     }
