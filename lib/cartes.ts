@@ -32,6 +32,17 @@ export function moyenDepuisTexte(texte: string): string {
   return ""
 }
 
+const norme = (s: string) => s.normalize("NFD").replace(/[^a-z0-9]/gi, "").toLowerCase()
+
+// Facture émise PAR l'asso (nom du profil comme fournisseur, ou juste sous « Facturé par ») = recette.
+export function estRecette(nomAsso: string, out: Record<string, string>): boolean {
+  const cle = norme(nomAsso).slice(0, 12) // ponytail: 12 premiers caractères, tolère « trompette(s) »
+  if (cle.length < 4) return false
+  if (norme(out.merchant || "").startsWith(cle)) return true
+  const m = (out.text || "").match(/factur[ée]e?\s+par[^\n]*\n\s*([^\n]+)/i)
+  return !!m && norme(m[1]).startsWith(cle)
+}
+
 // Après l'analyse : complète moyen, carte et payeur à partir du texte lu et du carnet.
 export async function completerPaiement(userId: string, out: Record<string, string>): Promise<Record<string, string>> {
   const texte = out.text || ""
@@ -39,8 +50,10 @@ export async function completerPaiement(userId: string, out: Record<string, stri
   const carnet = lireCarnet((await getSettings(userId)).known_cards)
   const connu = carte ? carnet[carte] : undefined
   const moyen = connu?.moyen || moyenDepuisTexte(texte) || out.moyen_paiement || ""
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { businessName: true } })
   return {
     ...out,
+    ...(estRecette(user?.businessName || "", out) ? { type: "income" } : {}),
     carte,
     moyen_paiement: moyen,
     // carte inconnue : signalée dans « Payé par », à remplacer par le nom (appris à l'enregistrement)
