@@ -414,12 +414,12 @@ export function InvoicePDF({ data }: { data: InvoiceFormData }): ReactElement {
 
         {/* QR-facture : récépissé + section paiement, 210 × 105 mm en bas de la page */}
         {data.qrBillImage && (
-          // hors du flux (fixed) pour ne pas forcer de saut de page ; affichée sur la dernière page seulement
+          // hors du flux (fixed) pour ne pas forcer de saut de page ; en bas de la 1re page (place réservée par paddingBottom)
           <View
             fixed
             style={{ position: "absolute", left: 0, bottom: 0, width: 595.28, height: 297.64 }}
-            render={({ pageNumber, totalPages }) =>
-              pageNumber === totalPages ? (
+            render={({ pageNumber }) =>
+              pageNumber === 1 ? (
                 // eslint-disable-next-line jsx-a11y/alt-text -- react-pdf's Image has no alt prop
                 <Image src={data.qrBillImage!} style={{ width: "100%", height: "100%" }} />
               ) : null
