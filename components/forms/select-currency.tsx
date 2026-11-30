@@ -1,6 +1,14 @@
-import { SelectProps } from "@radix-ui/react-select"
-import { useMemo } from "react"
-import { FormSelect } from "./simple"
+"use client"
+
+import { Input } from "@/components/ui/input"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { cn } from "@/lib/utils"
+import { ChevronDown } from "lucide-react"
+import { useState } from "react"
+
+// Devises proposées d'office ; les autres se trouvent par la recherche.
+const FAVORIS = ["CHF", "EUR", "USD"]
+const PAR_DEFAUT = "CHF"
 
 export const FormSelectCurrency = ({
   currencies,
@@ -9,7 +17,11 @@ export const FormSelectCurrency = ({
   placeholder,
   hideIfEmpty = false,
   isRequired = false,
-  ...props
+  name,
+  value,
+  defaultValue,
+  onValueChange,
+  disabled,
 }: {
   currencies: { code: string; name: string }[]
   title?: string
@@ -17,25 +29,73 @@ export const FormSelectCurrency = ({
   placeholder?: string
   hideIfEmpty?: boolean
   isRequired?: boolean
-} & SelectProps) => {
-  const items = useMemo(
-    () =>
-      currencies.map((currency) => ({
-        code: currency.code,
-        name: `${currency.code}`,
-        badge: currency.name,
-      })),
-    [currencies]
-  )
+  name?: string
+  value?: string
+  defaultValue?: string
+  onValueChange?: (value: string) => void
+  disabled?: boolean
+  [key: string]: unknown
+}) => {
+  const fallback = hideIfEmpty || emptyValue ? "" : PAR_DEFAUT
+  const [internal, setInternal] = useState<string>(defaultValue || fallback)
+  const current = (value !== undefined ? value : internal) || fallback
+  const [open, setOpen] = useState(false)
+  const [query, setQuery] = useState("")
+
+  if (hideIfEmpty && !current) return null
+
+  const choose = (code: string) => {
+    if (value === undefined) setInternal(code)
+    onValueChange?.(code)
+    setOpen(false)
+    setQuery("")
+  }
+
+  const q = query.trim().toLowerCase()
+  const list = q
+    ? currencies.filter((c) => `${c.code} ${c.name}`.toLowerCase().includes(q))
+    : FAVORIS.map((code) => currencies.find((c) => c.code === code) || { code, name: code })
+
   return (
-    <FormSelect
-      title={title}
-      items={items}
-      emptyValue={emptyValue}
-      placeholder={placeholder}
-      hideIfEmpty={hideIfEmpty}
-      isRequired={isRequired}
-      {...props}
-    />
+    <span className="flex flex-col gap-1">
+      {title && <span className="text-sm font-medium">{title}</span>}
+      {name && <input type="hidden" name={name} value={current === "-" ? "" : current} />}
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild disabled={disabled}>
+          <button
+            type="button"
+            className={cn(
+              "flex h-9 w-full min-w-[110px] items-center justify-between rounded-md border bg-background px-3 text-base",
+              isRequired && !current && "bg-yellow-50"
+            )}
+          >
+            {current && current !== "-" ? current : <span className="text-muted-foreground">{emptyValue || placeholder || "Devise"}</span>}
+            <ChevronDown className="h-4 w-4 opacity-50" />
+          </button>
+        </PopoverTrigger>
+        <PopoverContent className="w-64 p-2 space-y-2" align="start">
+          <div className="grid gap-1">
+            {emptyValue && !q && (
+              <button type="button" className="rounded px-2 py-1.5 text-left hover:bg-muted" onClick={() => choose("-")}>
+                {emptyValue}
+              </button>
+            )}
+            {list.map((c) => (
+              <button
+                key={c.code}
+                type="button"
+                className={cn("flex justify-between rounded px-2 py-1.5 text-left hover:bg-muted", c.code === current && "bg-muted font-semibold")}
+                onClick={() => choose(c.code)}
+              >
+                <span>{c.code}</span>
+                <span className="text-sm text-muted-foreground truncate ml-2">{c.name !== c.code ? c.name : ""}</span>
+              </button>
+            ))}
+            {q && list.length === 0 && <p className="px-2 text-sm text-muted-foreground">Aucune devise trouvée.</p>}
+          </div>
+          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="🔍 Autre devise…" />
+        </PopoverContent>
+      </Popover>
+    </span>
   )
 }

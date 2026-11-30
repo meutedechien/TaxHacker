@@ -108,6 +108,7 @@ model Category {
   code         String
   name         String
   color        String        @default("#000000")
+  icon         String?
   llm_prompt   String?
   transactions Transaction[]
   createdAt    DateTime      @default(now()) @map("created_at")

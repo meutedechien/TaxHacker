@@ -225,6 +225,7 @@ export async function addCategoryAction(data: Prisma.CategoryCreateInput) {
       name: validatedForm.data.name,
       llm_prompt: validatedForm.data.llm_prompt,
       color: validatedForm.data.color || randomHexColor(),
+      icon: validatedForm.data.icon || "lucide:tag",
     })
     revalidatePath("/settings/categories")
 
@@ -252,6 +253,7 @@ export async function editCategoryAction(code: string, data: Prisma.CategoryUpda
     name: validatedForm.data.name,
     llm_prompt: validatedForm.data.llm_prompt,
     color: validatedForm.data.color || "",
+    icon: validatedForm.data.icon || null,
   })
   revalidatePath("/settings/categories")
 

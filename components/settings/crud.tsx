@@ -5,11 +5,12 @@ import { Input } from "@/components/ui/input"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Check, Edit, Trash2 } from "lucide-react"
 import { useOptimistic, useState } from "react"
+import { IconPicker, IconifyIcon } from "@/components/settings/icon-picker"
 
 interface CrudColumn<T> {
   key: keyof T
   label: string
-  type?: "text" | "number" | "checkbox" | "select" | "color"
+  type?: "text" | "number" | "checkbox" | "select" | "color" | "icon"
   options?: string[]
   defaultValue?: string | boolean
   editable?: boolean
@@ -31,6 +32,9 @@ export function CrudTable<T extends Record<string, unknown>>({ items, columns, o
   const [optimisticItems, _addOptimisticItem] = useOptimistic(items, (state, newItem: T) => [...state, newItem])
 
   const FormCell = (item: T, column: CrudColumn<T>) => {
+    if (column.type === "icon") {
+      return <IconifyIcon icon={item[column.key] as string} color={item.color as string} />
+    }
     if (column.type === "checkbox") {
       return item[column.key] ? <Check /> : ""
     }
@@ -47,6 +51,16 @@ export function CrudTable<T extends Record<string, unknown>>({ items, columns, o
   }
 
   const EditFormCell = (item: T, column: CrudColumn<T>) => {
+    if (column.type === "icon") {
+      return (
+        <IconPicker
+          value={editingItem[column.key] as string}
+          color={editingItem.color as string}
+          suggestion={editingItem.name as string}
+          onChange={(v) => setEditingItem({ ...editingItem, [column.key]: v })}
+        />
+      )
+    }
     if (column.type === "checkbox") {
       return (
         <input
@@ -133,6 +147,16 @@ export function CrudTable<T extends Record<string, unknown>>({ items, columns, o
   }
 
   const AddFormCell = (column: CrudColumn<T>) => {
+    if (column.type === "icon") {
+      return (
+        <IconPicker
+          value={newItem[column.key] as string}
+          color={newItem.color as string}
+          suggestion={newItem.name as string}
+          onChange={(v) => setNewItem({ ...newItem, [column.key]: v })}
+        />
+      )
+    }
     if (column.type === "checkbox") {
       return (
         <input
