@@ -122,6 +122,7 @@ export const FormSelect = ({
 
   const [added, setAdded] = useState<typeof items>([])
   const [creating, setCreating] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
   const [draft, setDraft] = useState({ name: "", color: randomHexColor(), icon: "lucide:tag" })
   const [createError, setCreateError] = useState("")
   const allItems = [...items, ...added.filter((a) => !items.some((i) => i.code === a.code))]
@@ -161,7 +162,9 @@ export const FormSelect = ({
       <Select
         {...props}
         onValueChange={handleChange}
-        {...(isControlled ? { value: props.value as string } : { defaultValue: props.defaultValue as string })}
+        value={selectValue || undefined}
+        open={menuOpen}
+        onOpenChange={setMenuOpen}
       >
         <SelectTrigger
           id={controlId}
@@ -190,7 +193,10 @@ export const FormSelect = ({
               type="button"
               className="flex w-full items-center gap-2 border-t mt-1 px-2 py-1.5 text-sm text-muted-foreground hover:bg-muted rounded-sm"
               onPointerDown={(e) => e.preventDefault()}
-              onClick={() => setCreating(true)}
+              onClick={() => {
+                setMenuOpen(false)
+                setCreating(true)
+              }}
             >
               <Plus className="h-4 w-4" /> {createLabel}
             </button>
