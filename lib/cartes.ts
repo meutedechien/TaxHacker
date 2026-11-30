@@ -58,4 +58,3 @@ export async function apprendreCarte(userId: string, extraJson: unknown) {
   carnet[carte] = { qui, moyen: String(extra?.moyen_paiement ?? "") || carnet[carte]?.moyen || "Carte bancaire" }
   await updateSettings(userId, "known_cards", JSON.stringify(carnet))
 }
-
