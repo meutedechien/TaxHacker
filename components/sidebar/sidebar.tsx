@@ -33,6 +33,7 @@ import {
   Tags,
   Upload,
   User,
+  CreditCard,
 } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
@@ -55,6 +56,7 @@ const settingsItems = [
   { title: "Catégories", href: "/settings/categories", icon: Tags },
   { title: "Projets", href: "/settings/projects", icon: FolderKanban },
   { title: "Devises", href: "/settings/currencies", icon: Coins },
+  { title: "Paiements", href: "/settings/payments", icon: CreditCard },
   { title: "Sauvegarde et restauration", href: "/settings/backups", icon: DatabaseBackup },
 ]
 
