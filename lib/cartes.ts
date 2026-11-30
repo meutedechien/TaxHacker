@@ -48,7 +48,8 @@ export async function completerPaiement(userId: string, out: Record<string, stri
 }
 
 // À l'enregistrement : retenir une carte encore inconnue avec son payeur.
-export async function apprendreCarte(userId: string, extra: Record<string, unknown> | null | undefined) {
+export async function apprendreCarte(userId: string, extraJson: unknown) {
+  const extra = (extraJson ?? {}) as Record<string, unknown>
   const carte = String(extra?.carte ?? "").replace(/\D/g, "").slice(-4)
   const qui = String(extra?.paye_par ?? "").trim()
   if (carte.length !== 4 || !qui || qui.startsWith("❓")) return
