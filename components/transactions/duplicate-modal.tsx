@@ -58,7 +58,7 @@ export function DuplicateModal({
               <div className="flex justify-between border-b pb-1">
                 <span className="text-muted-foreground">Date</span>
                 <span className="font-medium">
-                  {existingData.issuedAt ? format(new Date(existingData.issuedAt), "MMM dd, yyyy") : "N/A"}
+                  {existingData.issuedAt ? format(new Date(existingData.issuedAt), "d MMM yyyy") : "N/A"}
                 </span>
               </div>
               <div className="flex justify-between border-b pb-1">
@@ -90,7 +90,7 @@ export function DuplicateModal({
               <div className="flex justify-between border-b pb-1">
                 <span className="text-muted-foreground">Date</span>
                 <span className="font-medium">
-                  {newData.issuedAt ? format(new Date(newData.issuedAt as unknown as string), "MMM dd, yyyy") : "N/A"}
+                  {newData.issuedAt ? format(new Date(newData.issuedAt as unknown as string), "d MMM yyyy") : "N/A"}
                 </span>
               </div>
               <div className="flex justify-between border-b pb-1">

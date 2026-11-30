@@ -41,7 +41,7 @@ export function FilePreview({ file }: { file: File }) {
             <strong>Type :</strong> {file.mimetype}
           </p>
           {/* <p className="text-sm overflow-ellipsis">
-            <strong>Envoyé :</strong> {format(file.createdAt, "MMM d, yyyy")}
+            <strong>Envoyé :</strong> {format(file.createdAt, "d MMM yyyy")}
           </p> */}
           <p className="text-sm">
             <strong>Taille :</strong> {formatBytes(fileSize)}

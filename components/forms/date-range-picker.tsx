@@ -77,8 +77,8 @@ export function DateRangePicker({
     if (rangeName === "custom") {
       if (dateRange?.from) {
         return dateRange.to
-          ? `${format(dateRange.from, "LLL dd, y")} - ${format(dateRange.to, "LLL dd, y")}`
-          : format(dateRange.from, "LLL dd, y")
+          ? `${format(dateRange.from, "d MMM y")} - ${format(dateRange.to, "d MMM y")}`
+          : format(dateRange.from, "d MMM y")
       }
       return "Select dates"
     }

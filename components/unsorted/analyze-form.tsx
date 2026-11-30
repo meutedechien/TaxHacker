@@ -345,7 +345,7 @@ export default function AnalyzeForm({
           <ToolWindow
             title={`Taux de change du ${format(
               (formData.issuedAt && !isNaN(Date.parse(formData.issuedAt + "T00:00:00")) ? new Date(formData.issuedAt + "T00:00:00") : new Date()),
-              "LLLL dd, yyyy"
+              "d MMMM yyyy"
             )}`}
           >
             <CurrencyConverterTool
