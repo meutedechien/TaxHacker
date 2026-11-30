@@ -8,10 +8,12 @@ import { Input } from "@/components/ui/input"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
-import { cn } from "@/lib/utils"
+import { cn, randomHexColor } from "@/lib/utils"
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { IconPicker, IconifyIcon } from "@/components/settings/icon-picker"
 import { SelectProps } from "@radix-ui/react-select"
 import { format } from "date-fns"
-import { CalendarIcon, Upload } from "lucide-react"
+import { CalendarIcon, Plus, Upload } from "lucide-react"
 import { InputHTMLAttributes, TextareaHTMLAttributes, useEffect, useRef, useState } from "react"
 
 type FormInputProps = InputHTMLAttributes<HTMLInputElement> & {
@@ -93,9 +95,16 @@ export const FormSelect = ({
   onValueChange,
   name,
   id,
+  onCreate,
+  createLabel = "Ajouter",
   ...props
 }: {
-  items: Array<{ code: string; name: string; color?: string; badge?: string; logo?: string }>
+  items: Array<{ code: string; name: string; color?: string; badge?: string; logo?: string; icon?: string | null }>
+  // Création à la volée (catégorie, projet…) : renvoie l'élément créé, ou un message d'erreur.
+  onCreate?: (data: { name: string; color: string; icon: string }) => Promise<
+    { code: string; name: string; color?: string; icon?: string | null } | string
+  >
+  createLabel?: string
   title?: string
   emptyValue?: string
   placeholder?: string
@@ -110,6 +119,23 @@ export const FormSelect = ({
   const isControlled = props.value !== undefined
   const selectValue = (isControlled ? (props.value as string | undefined) : internalValue) || ""
   const isEmpty = !selectValue || selectValue.toString().trim() === ""
+
+  const [added, setAdded] = useState<typeof items>([])
+  const [creating, setCreating] = useState(false)
+  const [draft, setDraft] = useState({ name: "", color: randomHexColor(), icon: "lucide:tag" })
+  const [createError, setCreateError] = useState("")
+  const allItems = [...items, ...added.filter((a) => !items.some((i) => i.code === a.code))]
+
+  const create = async () => {
+    if (!onCreate || !draft.name.trim()) return
+    const r = await onCreate({ ...draft, name: draft.name.trim() })
+    if (typeof r === "string") return setCreateError(r)
+    setAdded([...added, r])
+    handleChange(r.code)
+    setCreating(false)
+    setDraft({ name: "", color: randomHexColor(), icon: "lucide:tag" })
+    setCreateError("")
+  }
 
   const labelId = title ? `${id || name || "select"}-label` : undefined
   const controlId = id || name
@@ -146,20 +172,70 @@ export const FormSelect = ({
         </SelectTrigger>
         <SelectContent>
           {emptyValue && <SelectItem value="-">{emptyValue}</SelectItem>}
-          {items.map((item) => (
+          {allItems.map((item) => (
             <SelectItem key={item.code} value={item.code}>
               <div className="flex items-center gap-2 text-base pr-2">
                 {item.logo && <Image src={item.logo} alt={item.name} width={20} height={20} className="rounded-full" />}
                 {item.badge && <Badge className="px-2">{item.badge}</Badge>}
-                {!item.badge && item.color && (
+                {!item.badge && item.icon && <IconifyIcon icon={item.icon} color={item.color} size={16} />}
+                {!item.badge && !item.icon && item.color && (
                   <div className="w-2 h-2 rounded-full" style={{ backgroundColor: item.color }} />
                 )}
                 {item.name}
               </div>
             </SelectItem>
           ))}
+          {onCreate && (
+            <button
+              type="button"
+              className="flex w-full items-center gap-2 border-t mt-1 px-2 py-1.5 text-sm text-muted-foreground hover:bg-muted rounded-sm"
+              onPointerDown={(e) => e.preventDefault()}
+              onClick={() => setCreating(true)}
+            >
+              <Plus className="h-4 w-4" /> {createLabel}
+            </button>
+          )}
         </SelectContent>
       </Select>
+      {onCreate && (
+        <Dialog open={creating} onOpenChange={setCreating}>
+          <DialogContent className="max-w-sm">
+            <DialogHeader>
+              <DialogTitle>{createLabel}</DialogTitle>
+            </DialogHeader>
+            <div className="flex items-center gap-2">
+              <IconPicker
+                value={draft.icon}
+                color={draft.color}
+                onChange={(icon) => setDraft({ ...draft, icon })}
+              />
+              <input
+                type="color"
+                aria-label="Couleur"
+                className="h-9 w-9 cursor-pointer rounded border bg-transparent"
+                value={draft.color}
+                onChange={(e) => setDraft({ ...draft, color: e.target.value })}
+              />
+              <Input
+                autoFocus
+                placeholder="Nom"
+                value={draft.name}
+                onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault()
+                    create()
+                  }
+                }}
+              />
+            </div>
+            {createError && <p className="text-sm text-red-600">{createError}</p>}
+            <Button type="button" onClick={create} disabled={!draft.name.trim()}>
+              Créer
+            </Button>
+          </DialogContent>
+        </Dialog>
+      )}
     </span>
   )
 }

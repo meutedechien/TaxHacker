@@ -27,6 +27,7 @@ export default async function ProjectsSettingsPage() {
           { key: "name", label: "Nom", editable: true },
           { key: "llm_prompt", label: "Consigne IA", editable: true },
           { key: "color", label: "Couleur", type: "color", defaultValue: randomHexColor(), editable: true },
+          { key: "icon", label: "Picto", type: "icon", editable: true },
         ]}
         onDelete={async (code) => {
           "use server"

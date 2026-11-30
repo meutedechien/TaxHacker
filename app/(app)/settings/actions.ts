@@ -134,6 +134,7 @@ export async function addProjectAction(data: Prisma.ProjectCreateInput) {
     name: validatedForm.data.name,
     llm_prompt: validatedForm.data.llm_prompt || null,
     color: validatedForm.data.color || randomHexColor(),
+    icon: validatedForm.data.icon || "lucide:folder",
   })
   revalidatePath("/settings/projects")
 
@@ -152,6 +153,7 @@ export async function editProjectAction(code: string, data: Prisma.ProjectUpdate
     name: validatedForm.data.name,
     llm_prompt: validatedForm.data.llm_prompt,
     color: validatedForm.data.color || "",
+    icon: validatedForm.data.icon || null,
   })
   revalidatePath("/settings/projects")
 
