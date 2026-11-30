@@ -150,17 +150,19 @@ async function requestLLMUnified(config: LLMConfig, req: LLMRequest): Promise<LL
 
     // Les petits modèles recopient souvent la date telle quelle (31.07.2026, 11.02.26) : on la remet en AAAA-MM-JJ.
     if (typeof response.issuedAt === "string") {
-      const m = response.issuedAt.trim().match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{2}|\d{4})$/)
+      let issuedAt: string = response.issuedAt
+      const m = issuedAt.trim().match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{2}|\d{4})$/)
       if (m) {
         const year = m[3].length === 2 ? `20${m[3]}` : m[3]
-        response.issuedAt = `${year}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`
+        issuedAt = `${year}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`
       }
       // Année illisible (« 202 ») ou inventée (plus d'un an d'écart) : on met l'année en cours.
-      const y = Number(response.issuedAt.slice(0, 4))
+      const y = Number(issuedAt.slice(0, 4))
       const now = new Date().getFullYear()
-      if (/^\d{4}-\d{2}-\d{2}$/.test(response.issuedAt) && Math.abs(y - now) > 1) {
-        response.issuedAt = `${now}${response.issuedAt.slice(4)}`
+      if (/^\d{4}-\d{2}-\d{2}$/.test(issuedAt) && Math.abs(y - now) > 1) {
+        issuedAt = `${now}${issuedAt.slice(4)}`
       }
+      response.issuedAt = issuedAt
     }
     // Ticket suisse : le montant « (Euro …) » n'est qu'une conversion, on garde CHF.
     if (typeof response.currencyCode === "string" && /^chf\b/i.test(response.currencyCode.trim())) {
