@@ -25,7 +25,7 @@ export function moyenDepuisTexte(texte: string): string {
   if (/twint/.test(t)) return "TWINT"
   if (/revolut/.test(t)) return "Revolut"
   if (/\bwise\b/.test(t)) return "Wise"
-  if (/postfinance\s*card|postcard|post\s*finance\s*card/.test(t)) return "PostFinance Card"
+  if (/p[oa0]st\s*-?\s*finance|post\s*card/.test(t)) return "PostFinance Card" // OCR : « PastFinance »
   if (chiffresCarte(texte) || /visa|mastercard|maestro|debit|contactless|sans contact|kartenzahlung/.test(t)) return "Carte bancaire"
   if (/esp[eè]ces|\bbar\b|bargeld|\bcash\b|comptant|rendu|r[uü]ckgeld|monnaie rendue/.test(t)) return "Espèces"
   return ""
