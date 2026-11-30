@@ -59,7 +59,7 @@ export default function DashboardDropZoneWidget() {
           )}
           <div>
             <p className="text-lg font-medium">
-              {isUploading ? "Uploading..." : "Take a photo or drop your files here"}
+              {isUploading ? "Envoi…" : "Prends une photo ou glisse tes fichiers ici"}
             </p>
             {!uploadError && (
               <p className="text-sm text-muted-foreground">

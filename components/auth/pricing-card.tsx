@@ -52,7 +52,7 @@ export function PricingCard({ plan, hideButton = false }: { plan: Plan; hideButt
       <CardFooter className="flex flex-col gap-2 relative">
         {!hideButton && (
           <Button className="w-full" onClick={handleClick} disabled={isLoading}>
-            {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Get Started"}
+            {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Commencer"}
           </Button>
         )}
         {error && <FormError>{error}</FormError>}

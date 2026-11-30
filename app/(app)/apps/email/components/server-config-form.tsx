@@ -178,7 +178,7 @@ export function ServerConfigForm({
             Cancel
           </Button>
           <Button type="submit" disabled={isPending}>
-            {isPending ? "Saving..." : server ? "Update Server" : "Add Server"}
+            {isPending ? "Enregistrement…" : server ? "Update Server" : "Add Server"}
           </Button>
         </div>
       </div>

@@ -101,7 +101,7 @@ export function ImportCSVTable({ fields }: { fields: Field[] }) {
             <div>
               <input type="file" accept=".csv" className="hidden" id="csv-file" onChange={handleFileChange} />
               <Button type="button" onClick={() => document.getElementById("csv-file")?.click()}>
-                {isParsing ? "Parsing..." : <Upload className="mr-2" />} Import from CSV
+                {isParsing ? "Lecture…" : <Upload className="mr-2" />} Importer un CSV
               </Button>
             </div>
           </div>

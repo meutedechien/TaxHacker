@@ -31,7 +31,7 @@ export default function defaultTemplates(user: User, settings: SettingsMap): Inv
     dueDateLabel: "Due Date",
     itemLabel: "Item",
     quantityLabel: "Quantity",
-    unitPriceLabel: "Unit Price",
+    unitPriceLabel: "Prix unitaire",
     subtotalLabel: "Subtotal",
     summarySubtotalLabel: "Subtotal:",
     summaryTotalLabel: "Total:",

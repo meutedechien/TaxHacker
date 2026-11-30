@@ -21,7 +21,7 @@ export async function GET(request: Request) {
     const zip = new JSZip()
     const rootFolder = zip.folder("data")
     if (!rootFolder) {
-      console.error("Failed to create zip folder")
+      console.error("Impossible de créer l’archive zip")
       return new NextResponse("Internal Server Error", { status: 500 })
     }
 

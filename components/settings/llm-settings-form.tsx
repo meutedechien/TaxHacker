@@ -98,8 +98,7 @@ export default function LLMSettingsForm({
               ]}
             />
             <small className="text-muted-foreground">
-              WebP is smaller and works with cloud providers. Use PNG or JPEG for local models like Ollama that cannot
-              decode WebP.
+              WebP est plus léger, pour les IA en ligne. Prends PNG ou JPEG pour les modèles locaux (Ollama) qui ne lisent pas le WebP.
             </small>
           </div>
         )}
@@ -113,7 +112,7 @@ export default function LLMSettingsForm({
 
         <div className="flex flex-row items-center gap-4">
           <Button type="submit" disabled={pending}>
-            {pending ? "Saving..." : "Save Settings"}
+            {pending ? "Enregistrement…" : "Enregistrer"}
           </Button>
           {saveState?.success && (
             <p className="text-green-500 flex flex-row items-center gap-2">
@@ -333,7 +332,7 @@ function SortableProviderBlock({ id, idx, providerKey, value, handleValueChange 
       )}
       {provider.apiDoc && (
         <small className="text-muted-foreground">
-          Get your API key from{" "}
+          Clé disponible sur{" "}
           <a href={provider.apiDoc} target="_blank" className="underline">
             {provider.apiDocLabel}
           </a>

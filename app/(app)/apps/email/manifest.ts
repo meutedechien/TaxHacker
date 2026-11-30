@@ -2,6 +2,6 @@ import { AppManifest } from "../common"
 
 export const manifest: AppManifest = {
   name: "Email Monitoring",
-  description: "Connect to email servers and monitor incoming emails with file attachments",
+  description: "Relie une boîte mail et récupère les pièces jointes reçues",
   icon: "📧",
 }

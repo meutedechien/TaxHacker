@@ -29,7 +29,7 @@ export default function ProfileSettingsForm({ user }: { user: User }) {
           <FormInput title="Nom du compte" name="name" defaultValue={user.name || ""} />
           <div className="flex flex-row items-center gap-4">
             <Button type="submit" disabled={pending}>
-              {pending ? "Saving..." : "Save"}
+              {pending ? "Enregistrement…" : "Enregistrer"}
             </Button>
             {saveState?.success && (
               <p className="text-green-500 flex flex-row items-center gap-2">
@@ -77,7 +77,7 @@ export default function ProfileSettingsForm({ user }: { user: User }) {
 
         <div className="flex flex-row items-center gap-4">
           <Button type="submit" disabled={pending}>
-            {pending ? "Saving..." : "Save"}
+            {pending ? "Enregistrement…" : "Enregistrer"}
           </Button>
           {saveState?.success && (
             <p className="text-green-500 flex flex-row items-center gap-2">

@@ -29,7 +29,7 @@ export default function CurrencyDefaultsForm({
       <FormSelectType title="Type de transaction par défaut" name="default_type" defaultValue={settings.default_type} />
       <div className="flex flex-row items-center gap-4">
         <Button type="submit" disabled={pending}>
-          {pending ? "Saving..." : "Save"}
+          {pending ? "Enregistrement…" : "Enregistrer"}
         </Button>
         {saveState?.success && (
           <p className="text-green-500 flex flex-row items-center gap-2">
