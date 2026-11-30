@@ -176,7 +176,10 @@ export const FormDate = ({
   placeholder?: string
   defaultValue?: Date
 }) => {
-  const [date, setDate] = useState<Date | undefined>(defaultValue)
+  // une date illisible (ex. lue de travers par l’IA) ne doit pas faire planter la page
+  const [date, setDate] = useState<Date | undefined>(
+    defaultValue && !isNaN(defaultValue.getTime()) ? defaultValue : undefined
+  )
   const [manualInput, setManualInput] = useState<string>(date ? format(date, "yyyy-MM-dd") : "")
 
   const handleDateSelect = (newDate: Date | undefined) => {

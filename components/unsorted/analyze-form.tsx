@@ -344,7 +344,7 @@ export default function AnalyzeForm({
         {formData.total != 0 && formData.currencyCode && formData.currencyCode !== settings.default_currency && (
           <ToolWindow
             title={`Exchange rate on ${format(
-              formData.issuedAt ? new Date(formData.issuedAt + "T00:00:00") : new Date(),
+              (formData.issuedAt && !isNaN(Date.parse(formData.issuedAt + "T00:00:00")) ? new Date(formData.issuedAt + "T00:00:00") : new Date()),
               "LLLL dd, yyyy"
             )}`}
           >
@@ -352,7 +352,7 @@ export default function AnalyzeForm({
               originalTotal={formData.total}
               originalCurrencyCode={formData.currencyCode}
               targetCurrencyCode={settings.default_currency}
-              date={formData.issuedAt ? new Date(formData.issuedAt + "T00:00:00") : new Date()}
+              date={(formData.issuedAt && !isNaN(Date.parse(formData.issuedAt + "T00:00:00")) ? new Date(formData.issuedAt + "T00:00:00") : new Date())}
               onChange={(value) => setFormData((prev) => ({ ...prev, convertedTotal: value }))}
             />
             <input type="hidden" name="convertedCurrencyCode" value={settings.default_currency} />
