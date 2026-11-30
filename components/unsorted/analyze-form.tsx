@@ -11,7 +11,7 @@ import { FormSelectCategory } from "@/components/forms/select-category"
 import { FormSelectCurrency } from "@/components/forms/select-currency"
 import { FormSelectProject } from "@/components/forms/select-project"
 import { FormSelectType } from "@/components/forms/select-type"
-import { FormInput, FormTextarea } from "@/components/forms/simple"
+import { FormInput, FormTextarea, FormChoice } from "@/components/forms/simple"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { ActionState } from "@/lib/actions"
@@ -406,7 +406,17 @@ export default function AnalyzeForm({
           required={fieldMap.note.isRequired}
         />
 
-        {extraFields.map((field) => (
+        {extraFields.map((field) =>
+          Array.isArray(field.options) ? (
+            <FormChoice
+              key={field.code}
+              title={field.name}
+              name={field.code}
+              options={field.options as string[]}
+              value={(formData[field.code as keyof typeof formData] as string) || ""}
+              onChange={(v) => setFormData((prev) => ({ ...prev, [field.code]: v }))}
+            />
+          ) : (
           <FormInput
             key={field.code}
             type="text"
@@ -417,7 +427,8 @@ export default function AnalyzeForm({
             hideIfEmpty={!field.isVisibleInAnalysis}
             required={field.isRequired}
           />
-        ))}
+          )
+        )}
 
         {formData.items && formData.items.length > 0 && (
           <ToolWindow title="Articles détectés">

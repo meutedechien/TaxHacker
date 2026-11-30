@@ -1,6 +1,7 @@
 // Moyens de paiement : lecture sur le ticket + carnet des cartes connues (réglage « known_cards »).
 // Carnet = { "1970": { qui: "Emilien", moyen: "PostFinance Card" } } ; il s'apprend à l'enregistrement.
 import { getSettings, updateSettings } from "@/models/settings"
+import { prisma } from "@/lib/db"
 
 export type Carnet = Record<string, { qui: string; moyen: string }>
 
@@ -50,6 +51,12 @@ export async function completerPaiement(userId: string, out: Record<string, stri
 // À l'enregistrement : retenir une carte encore inconnue avec son payeur.
 export async function apprendreCarte(userId: string, extraJson: unknown) {
   const extra = (extraJson ?? {}) as Record<string, unknown>
+  const moyen = String(extra.moyen_paiement ?? "").trim()
+  if (moyen) {
+    const f = await prisma.field.findFirst({ where: { userId, code: "moyen_paiement" } })
+    const opts = Array.isArray(f?.options) ? (f.options as string[]) : null
+    if (f && opts && !opts.includes(moyen)) await prisma.field.update({ where: { id: f.id }, data: { options: [...opts, moyen] } })
+  }
   const carte = String(extra?.carte ?? "").replace(/\D/g, "").slice(-4)
   const qui = String(extra?.paye_par ?? "").trim()
   if (carte.length !== 4 || !qui || qui.startsWith("❓")) return

@@ -42,6 +42,53 @@ export function FormInput({ title, hideIfEmpty = false, isRequired = false, ...p
   )
 }
 
+// Menu de choix (options du champ) ; « ＋ Autre… » permet d'écrire un nouveau choix, retenu à l'enregistrement.
+export function FormChoice({
+  title,
+  name,
+  options,
+  value,
+  onChange,
+}: {
+  title: string
+  name: string
+  options: string[]
+  value: string
+  onChange?: (v: string) => void
+}) {
+  const [val, setVal] = useState(value || "")
+  const [autre, setAutre] = useState(false)
+  useEffect(() => setVal(value || ""), [value])
+  const set = (v: string) => {
+    setVal(v)
+    onChange?.(v)
+  }
+  const liste = val && !options.includes(val) ? [...options, val] : options
+  return (
+    <label className="flex flex-col gap-1">
+      <span className="text-sm font-medium">{title}</span>
+      {autre ? (
+        <Input name={name} value={val} autoFocus placeholder="Nouveau choix…" onChange={(e) => set(e.target.value)} className="bg-background" />
+      ) : (
+        <select
+          name={name}
+          value={val}
+          onChange={(e) => (e.target.value === "\u0000autre" ? (set(""), setAutre(true)) : set(e.target.value))}
+          className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+        >
+          <option value="">—</option>
+          {liste.map((o) => (
+            <option key={o} value={o}>
+              {o}
+            </option>
+          ))}
+          <option value={"\u0000autre"}>＋ Autre…</option>
+        </select>
+      )}
+    </label>
+  )
+}
+
 type FormTextareaProps = TextareaHTMLAttributes<HTMLTextAreaElement> & {
   title?: string
   hideIfEmpty?: boolean

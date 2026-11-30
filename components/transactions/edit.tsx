@@ -8,7 +8,7 @@ import { FormSelectCategory } from "@/components/forms/select-category"
 import { FormSelectCurrency } from "@/components/forms/select-currency"
 import { FormSelectProject } from "@/components/forms/select-project"
 import { FormSelectType } from "@/components/forms/select-type"
-import { FormInput, FormTextarea } from "@/components/forms/simple"
+import { FormInput, FormTextarea, FormChoice } from "@/components/forms/simple"
 import { Button } from "@/components/ui/button"
 import { TransactionData } from "@/models/transactions"
 import { Category, Currency, Field, Project, Transaction } from "@/prisma/client"
@@ -202,7 +202,16 @@ export default function TransactionEditForm({
       />
 
       <div className="flex flex-wrap gap-4">
-        {extraFields.map((field) => (
+        {extraFields.map((field) =>
+          Array.isArray(field.options) ? (
+            <FormChoice
+              key={field.code}
+              title={field.name}
+              name={field.code}
+              options={field.options as string[]}
+              value={(formData[field.code as keyof typeof formData] as string) || ""}
+            />
+          ) : (
           <FormInput
             key={field.code}
             type="text"
@@ -212,7 +221,8 @@ export default function TransactionEditForm({
             isRequired={field.isRequired}
             className={field.type === "number" ? "max-w-36" : "max-w-full"}
           />
-        ))}
+          )
+        )}
       </div>
 
       {formData.items && Array.isArray(formData.items) && formData.items.length > 0 && (
