@@ -82,7 +82,7 @@ async function requestLLMUnified(config: LLMConfig, req: LLMRequest): Promise<LL
         configuration: {
           baseURL: config.baseUrl?.trim(),
         },
-        ...(OCR_TEXT_MODE ? { modelKwargs: { response_format: { type: "json_object" } } } : {}),
+        ...(OCR_TEXT_MODE ? { maxTokens: 500, modelKwargs: { response_format: { type: "json_object" } } } : {}),
       })
     } else {
       return {
@@ -95,9 +95,12 @@ async function requestLLMUnified(config: LLMConfig, req: LLMRequest): Promise<LL
     const messageContent: MessageContent = [{ type: "text", text: req.prompt }]
     if (OCR_TEXT_MODE && req.attachments && req.attachments.length > 0) {
       const text = await attachmentsToText(req.attachments)
+      // Sans GPU, recopier chaque article (items) prend plusieurs minutes : on ne garde que le total.
+      const { items: _items, ...props } = (req.schema?.properties ?? {}) as Record<string, unknown>
+      const shortSchema = { type: "object", properties: props, required: Object.keys(props) }
       messageContent[0].text =
-        `${req.prompt}\n\nThe document is given below as OCR text, not as an image. ` +
-        `Reply ONLY with a JSON object matching this schema:\n${JSON.stringify(req.schema)}\n\n${text}`
+        `${req.prompt}\n\nThe document is given below as OCR text, not as an image. Do NOT list the items. ` +
+        `Reply ONLY with a JSON object matching this schema:\n${JSON.stringify(shortSchema)}\n\n${text}`
     } else if (req.attachments && req.attachments.length > 0) {
       const images = req.attachments.map((att) => ({
         type: "image_url",
