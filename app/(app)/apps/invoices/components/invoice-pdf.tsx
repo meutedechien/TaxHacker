@@ -296,7 +296,7 @@ export function InvoicePDF({ data }: { data: InvoiceFormData }): ReactElement {
 
   return (
     <Document>
-      <Page size="A4" style={data.qrBillImage ? [styles.page, { paddingBottom: 310 }] : styles.page}>
+      <Page size="A4" style={data.qrBillImage ? [styles.page, { paddingBottom: 300 }] : styles.page}>
         <View style={styles.gradientBackground} />
 
         {/* Header */}
@@ -405,7 +405,8 @@ export function InvoicePDF({ data }: { data: InvoiceFormData }): ReactElement {
         </View>
 
         {/* Bank Details */}
-        {data.bankDetails && (
+        {/* avec la QR-facture, l'IBAN figure déjà sur le bulletin */}
+        {data.bankDetails && !data.qrBillImage && (
           <View style={styles.bankDetails}>
             <Text>{data.bankDetails}</Text>
           </View>
