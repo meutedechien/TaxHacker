@@ -93,10 +93,12 @@ async function requestLLMUnified(config: LLMConfig, req: LLMRequest): Promise<LL
     }
 
     const messageContent: MessageContent = [{ type: "text", text: req.prompt }]
+    let ocrText: string | null = null
     if (OCR_TEXT_MODE && req.attachments && req.attachments.length > 0) {
-      const text = await attachmentsToText(req.attachments)
+      const text = (ocrText = await attachmentsToText(req.attachments))
       // Sans GPU, recopier chaque article (items) prend plusieurs minutes : on ne garde que le total.
-      const { items: _items, ...props } = (req.schema?.properties ?? {}) as Record<string, unknown>
+      // « text » (tout le texte du document) : déjà lu par l'OCR, on le remplit nous-mêmes.
+      const { items: _items, text: _text, ...props } = (req.schema?.properties ?? {}) as Record<string, unknown>
       const shortSchema = { type: "object", properties: props, required: Object.keys(props) }
       messageContent[0].text =
         `${req.prompt}\n\nThe document is given below as OCR text, not as an image. Do NOT list the items. ` +
@@ -129,6 +131,10 @@ async function requestLLMUnified(config: LLMConfig, req: LLMRequest): Promise<LL
     } else {
       const structuredModel = model.withStructuredOutput(req.schema!, { name: "transaction" })
       response = await structuredModel.invoke(messages) as Record<string, unknown>
+    }
+
+    if (ocrText !== null && req.schema && "text" in ((req.schema.properties as object) ?? {})) {
+      response.text = ocrText
     }
 
     return {
