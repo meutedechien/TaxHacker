@@ -12,6 +12,7 @@ import { FormInput, FormTextarea, FormChoice } from "@/components/forms/simple"
 import { Button } from "@/components/ui/button"
 import { TransactionData } from "@/models/transactions"
 import { Category, Currency, Field, Project, Transaction } from "@/prisma/client"
+import { carteInutile } from "@/lib/paiement"
 import { Loader2, Save, Trash2 } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { startTransition, useActionState, useEffect, useMemo, useState } from "react"
@@ -58,6 +59,7 @@ export default function TransactionEditForm({
       {} as Record<string, unknown>
     ),
   })
+  const [moyen, setMoyen] = useState(String((formData as Record<string, unknown>).moyen_paiement ?? ""))
 
   const fieldMap = useMemo(() => {
     return fields.reduce(
@@ -190,6 +192,7 @@ export default function TransactionEditForm({
           name="projectCode"
           defaultValue={formData.projectCode}
           isRequired={fieldMap.projectCode.isRequired}
+          emptyValue="Aucun projet"
         />
       </div>
 
@@ -202,7 +205,7 @@ export default function TransactionEditForm({
       />
 
       <div className="flex flex-wrap gap-4">
-        {extraFields.map((field) =>
+        {extraFields.filter((f) => !(f.code === "carte" && carteInutile(moyen))).map((field) =>
           Array.isArray(field.options) ? (
             <FormChoice
               key={field.code}
@@ -210,6 +213,7 @@ export default function TransactionEditForm({
               name={field.code}
               options={field.options as string[]}
               value={(formData[field.code as keyof typeof formData] as string) || ""}
+              onChange={field.code === "moyen_paiement" ? setMoyen : undefined}
             />
           ) : (
           <FormInput

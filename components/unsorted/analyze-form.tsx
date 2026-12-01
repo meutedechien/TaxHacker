@@ -18,6 +18,7 @@ import { ActionState } from "@/lib/actions"
 import { analyzeLimiter, analyzeProgress } from "@/lib/analyze-queue"
 import { Category, Currency, Field, File, Project, Transaction } from "@/prisma/client"
 import { format } from "date-fns"
+import { carteInutile } from "@/lib/paiement"
 import { ArrowDownToLine, Brain, Loader2, Trash2 } from "lucide-react"
 import { startTransition, useEffect, useActionState, useMemo, useRef, useState } from "react"
 import { useFormStatus } from "react-dom"
@@ -408,6 +409,7 @@ export default function AnalyzeForm({
               value={formData.projectCode}
               onValueChange={(value) => setFormData((prev) => ({ ...prev, projectCode: value }))}
               placeholder="Choisir un projet"
+              emptyValue="Aucun projet"
               hideIfEmpty={!fieldMap.projectCode.isVisibleInAnalysis}
               required={fieldMap.projectCode.isRequired}
             />
@@ -423,7 +425,7 @@ export default function AnalyzeForm({
           required={fieldMap.note.isRequired}
         />
 
-        {extraFields.map((field) =>
+        {extraFields.filter((f) => !(f.code === "carte" && carteInutile(formData.moyen_paiement))).map((field) =>
           Array.isArray(field.options) ? (
             <FormChoice
               key={field.code}

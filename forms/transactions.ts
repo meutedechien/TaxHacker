@@ -33,7 +33,7 @@ export const transactionFormSchema = z
       }),
     convertedCurrencyCode: z.string().max(5).optional(),
     categoryCode: z.string().optional(),
-    projectCode: z.string().optional(),
+    projectCode: z.string().optional().transform((v) => (!v || v === "-" ? null : v)), // « Aucun projet »
     issuedAt: z
       .union([
         z.date(),
