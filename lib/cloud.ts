@@ -64,13 +64,17 @@ export async function releverEntree(user: User, analyseEnFond = false): Promise<
   const nouveaux: File[] = []
   const refus: string[] = []
   for (const it of items) {
-    if (!EXTENSIONS.includes(path.extname(it.Name).toLowerCase())) continue
+    // nom sans extension (« Botane ») : on se fie au type annoncé par le Drive et on ajoute l'extension
+    const ext = path.extname(it.Name).toLowerCase()
+    const extMime = { "application/pdf": ".pdf", "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "image/heic": ".heic" }[it.MimeType]
+    if (!EXTENSIONS.includes(ext) && !extMime) continue
+    const nomFichier = EXTENSIONS.includes(ext) ? it.Name : it.Name + extMime
     const source = joindre(entree, it.Path)
     if (vus.includes(source)) continue
     if (await prisma.file.findFirst({ where: { userId: user.id, metadata: { path: ["source"], equals: source } } })) continue
     try {
       const buffer = await rclone(["cat", source])
-      nouveaux.push(await ingestUnsortedFile(user, { buffer, filename: it.Name, mimetype: it.MimeType, metadata: { source } }))
+      nouveaux.push(await ingestUnsortedFile(user, { buffer, filename: nomFichier, mimetype: it.MimeType, metadata: { source } }))
     } catch (e) {
       refus.push(e instanceof Error ? e.message : String(e))
       vus.push(source)
