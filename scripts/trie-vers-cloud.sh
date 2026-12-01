@@ -7,5 +7,5 @@ set -eu
 src=$1; dest=$2
 sleep 2 # laisser finir la copie
 for annee in $(ls "$src" | grep -E '^[0-9]{4}-' | cut -c1-4 | sort -u); do
-  rclone --config /home/emilien/.config/rclone/rclone.conf move "$src" "$(echo "$dest" | sed "s/{annee}/$annee/")" --include "$annee-*"
+  rclone --config /home/emilien/.config/rclone/rclone.conf move "$src" "$(echo "$dest" | sed "s/{annee}/$annee/")" --include "/$annee-*" --delete-empty-src-dirs
 done
