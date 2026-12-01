@@ -10,9 +10,8 @@ export type CategoryData = {
 export const getCategories = cache(async (userId: string) => {
   return await prisma.category.findMany({
     where: { userId },
-    orderBy: {
-      name: "asc",
-    },
+    // plan comptable : par numéro de compte, puis par nom (catégories sans numéro à la fin)
+    orderBy: [{ compte: { sort: "asc", nulls: "last" } }, { name: "asc" }],
   })
 })
 

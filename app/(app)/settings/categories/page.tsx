@@ -22,13 +22,14 @@ export default async function CategoriesSettingsPage() {
     <div className="space-y-8">
       <SettingsPageHeader
         title="Catégories"
-        description="Crée des catégories pour tes recettes et dépenses. Ajoute une consigne pour que l’IA choisisse la bonne catégorie toute seule."
+        description="Crée des catégories pour tes recettes et dépenses. N° de compte : plan comptable PME suisse (3xxx recettes, 4xxx-6xxx charges). Ajoute une consigne pour que l’IA choisisse la bonne catégorie toute seule."
       />
       <CategoryDefaultForm settings={settings} categories={categories} />
       <Separator />
       <CrudTable
         items={categoriesWithActions}
         columns={[
+          { key: "compte", label: "N° de compte", editable: true },
           { key: "name", label: "Nom", editable: true },
           { key: "llm_prompt", label: "Consigne IA", editable: true },
           { key: "color", label: "Couleur", type: "color", defaultValue: randomHexColor(), editable: true },

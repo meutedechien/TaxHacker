@@ -41,6 +41,7 @@ export const categoryFormSchema = z.object({
   llm_prompt: z.string().max(512).nullable().optional(),
   color: z.string().max(7).nullable().optional(),
   icon: z.string().max(64).nullable().optional(),
+  compte: z.string().max(16).nullable().optional(),
 })
 
 export const fieldFormSchema = z.object({

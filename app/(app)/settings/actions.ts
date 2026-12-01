@@ -154,6 +154,7 @@ export async function editProjectAction(code: string, data: Prisma.ProjectUpdate
     llm_prompt: validatedForm.data.llm_prompt,
     color: validatedForm.data.color || "",
     icon: validatedForm.data.icon || null,
+    compte: validatedForm.data.compte || null,
   })
   revalidatePath("/settings/projects")
 
@@ -228,6 +229,7 @@ export async function addCategoryAction(data: Prisma.CategoryCreateInput) {
       llm_prompt: validatedForm.data.llm_prompt,
       color: validatedForm.data.color || randomHexColor(),
       icon: validatedForm.data.icon || "lucide:tag",
+      compte: validatedForm.data.compte || null,
     })
     revalidatePath("/settings/categories")
 
