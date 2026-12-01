@@ -73,8 +73,11 @@ export async function ingestUnsortedFile(
   // même fichier (octet pour octet) déjà importé → refus, avec où le retrouver
   const hash = createHash("sha256").update(input.buffer).digest("hex")
   const deja = input.force ? null : await prisma.file.findFirst({ where: { userId: user.id, metadata: { path: ["hash"], equals: hash } } })
-  if (deja) {
-    const t = await prisma.transaction.findFirst({ where: { userId: user.id, files: { array_contains: [deja.id] } } })
+  const t = deja
+    ? await prisma.transaction.findFirst({ where: { userId: user.id, files: { array_contains: [deja.id] } } })
+    : null
+  // fichier déjà trié dont la transaction a été supprimée = orphelin, pas un doublon
+  if (deja && (t || !deja.isReviewed)) {
     const le = deja.createdAt.toLocaleDateString("fr-CH")
     throw new Error(
       `« ${input.filename} » déjà importé le ${le}` + (t ? ` (transaction « ${t.name || t.merchant} »)` : " (dans À trier)")

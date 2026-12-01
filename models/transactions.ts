@@ -212,10 +212,11 @@ export const deleteTransaction = async (id: string, userId: string): Promise<Tra
   }
 }
 
+// une par une, pour supprimer aussi leurs fichiers (sinon orphelins, pris ensuite pour des doublons)
 export const bulkDeleteTransactions = async (ids: string[], userId: string) => {
-  return await prisma.transaction.deleteMany({
-    where: { id: { in: ids }, userId },
-  })
+  let count = 0
+  for (const id of ids) if (await deleteTransaction(id, userId)) count++
+  return { count }
 }
 
 const splitTransactionDataExtraFields = async (
