@@ -1,4 +1,4 @@
-// À la validation : copie renommée de la pièce dans data/trie/<année>/, envoyée ensuite au Drive/kDrive
+// À la validation : copie renommée de la pièce dans data/trie/, envoyée ensuite au Drive/kDrive
 // de l'association par rclone (voir scripts/trie-vers-cloud.sh sur le HP).
 import { File, Transaction } from "@/prisma/client"
 import { copyFile, mkdir } from "fs/promises"
@@ -14,7 +14,7 @@ export function nomTrie(t: Pick<Transaction, "issuedAt" | "merchant" | "name" | 
 }
 
 export async function copierTrie(fullPath: string, file: File, t: Transaction) {
-  const dossier = path.join(TRIE_PATH, String((t.issuedAt ?? new Date()).getFullYear()))
-  await mkdir(dossier, { recursive: true })
-  await copyFile(fullPath, path.join(dossier, nomTrie(t, path.extname(file.filename || fullPath))))
+  // à plat : le HP surveille ce dossier (taxhacker-trie.path) ; l'année est lue dans le nom
+  await mkdir(TRIE_PATH, { recursive: true })
+  await copyFile(fullPath, path.join(TRIE_PATH, nomTrie(t, path.extname(file.filename || fullPath))))
 }
