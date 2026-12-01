@@ -12,8 +12,8 @@ export function categoriesPourType<T extends { code: string; compte?: string | n
   return cats.filter((c) => c.code === actuelle || [type, null].includes(sensCompte(c.compte)))
 }
 
-// pictogrammes identiques au menu Type
+// pictogrammes identiques au menu Type ; pleins (daltonisme) : sortie = haut rouge, entrée = bas vert
 export const PICTO_SENS = {
-  income: { icon: "lucide:circle-arrow-up", color: "#16a34a", nom: "Recette" },
-  expense: { icon: "lucide:circle-arrow-down", color: "#dc2626", nom: "Dépense" },
+  income: { icon: "mdi:arrow-down-circle", color: "#16a34a", nom: "Recette" },
+  expense: { icon: "mdi:arrow-up-circle", color: "#dc2626", nom: "Dépense" },
 }
