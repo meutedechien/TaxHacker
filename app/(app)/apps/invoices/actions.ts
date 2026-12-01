@@ -76,7 +76,7 @@ export async function saveInvoiceAsTransactionAction(
 
     // Create transaction
     const rawTransactionData: TransactionData = {
-      name: `Invoice #${formData.invoiceNumber || "unknown"}`,
+      name: `Facture n° ${formData.invoiceNumber || "sans numéro"}`,
       merchant: `${formData.billTo.split("\n")[0]}`,
       total: totalAmount * 100,
       currencyCode: formData.currency,

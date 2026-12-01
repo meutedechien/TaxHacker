@@ -9,11 +9,14 @@ export interface InvoiceTemplate {
   formData: InvoiceFormData
 }
 
+// Numéro par défaut : date + heure de création (unique sauf deux factures la même minute), ex. 20261201-1432
+export const numeroParDefaut = () => format(new Date(), "yyyyMMdd-HHmm")
+
 export default function defaultTemplates(user: User, settings: SettingsMap): InvoiceTemplate[] {
   const defaultTemplate: InvoiceFormData = {
     title: "FACTURE",
     businessLogo: user.businessLogo,
-    invoiceNumber: "",
+    invoiceNumber: numeroParDefaut(),
     date: format(new Date(), "yyyy-MM-dd"),
     dueDate: format(addDays(new Date(), 30), "yyyy-MM-dd"),
     currency: settings.default_currency || "CHF",

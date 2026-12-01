@@ -14,7 +14,7 @@ import {
   generateInvoicePDF,
   saveInvoiceAsTransactionAction,
 } from "../actions"
-import defaultTemplates, { InvoiceTemplate } from "../default-templates"
+import defaultTemplates, { InvoiceTemplate, numeroParDefaut } from "../default-templates"
 import { InvoiceAppData } from "../page"
 import { InvoiceFormAction, InvoiceFormData, InvoicePage } from "./invoice-page"
 import { withQrBill } from "../qr-bill"
@@ -100,7 +100,7 @@ export function InvoiceGenerator({
     const template = templates.find((t) => t.name === templateName)
     if (template) {
       setSelectedTemplate(templateName)
-      dispatch({ type: "SET_FORM", payload: template.formData })
+      dispatch({ type: "SET_FORM", payload: { ...template.formData, invoiceNumber: template.formData.invoiceNumber || numeroParDefaut() } })
     }
   }
 
