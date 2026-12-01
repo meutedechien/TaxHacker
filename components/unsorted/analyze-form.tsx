@@ -425,7 +425,7 @@ export default function AnalyzeForm({
           required={fieldMap.note.isRequired}
         />
 
-        {extraFields.filter((f) => !(f.code === "carte" && carteInutile(formData.moyen_paiement))).map((field) =>
+        {extraFields.filter((f) => !(f.code === "carte" && carteInutile((formData as Record<string, unknown>).moyen_paiement))).map((field) =>
           Array.isArray(field.options) ? (
             <FormChoice
               key={field.code}
