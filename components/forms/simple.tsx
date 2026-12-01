@@ -24,8 +24,11 @@ type FormInputProps = InputHTMLAttributes<HTMLInputElement> & {
 
 export function FormInput({ title, hideIfEmpty = false, isRequired = false, ...props }: FormInputProps) {
   const isEmpty = (!props.defaultValue || props.defaultValue.toString().trim() === "") && !props.value
+  // un champ masqué quand il est vide reste affiché une fois rempli (sinon il disparaît pendant qu'on l'efface)
+  const dejaRempli = useRef(false)
+  if (!isEmpty) dejaRempli.current = true
 
-  if (hideIfEmpty && isEmpty) {
+  if (hideIfEmpty && isEmpty && !dejaRempli.current) {
     return null
   }
 
@@ -98,6 +101,9 @@ type FormTextareaProps = TextareaHTMLAttributes<HTMLTextAreaElement> & {
 export function FormTextarea({ title, hideIfEmpty = false, isRequired = false, ...props }: FormTextareaProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const isEmpty = (!props.defaultValue || props.defaultValue.toString().trim() === "") && !props.value
+  // un champ masqué quand il est vide reste affiché une fois rempli (sinon il disparaît pendant qu'on l'efface)
+  const dejaRempli = useRef(false)
+  if (!isEmpty) dejaRempli.current = true
 
   useEffect(() => {
     const textarea = textareaRef.current
@@ -114,7 +120,7 @@ export function FormTextarea({ title, hideIfEmpty = false, isRequired = false, .
     return () => textarea.removeEventListener("input", resize)
   }, [props.value, props.defaultValue])
 
-  if (hideIfEmpty && isEmpty) {
+  if (hideIfEmpty && isEmpty && !dejaRempli.current) {
     return null
   }
 
@@ -166,6 +172,9 @@ export const FormSelect = ({
   const isControlled = props.value !== undefined
   const selectValue = (isControlled ? (props.value as string | undefined) : internalValue) || ""
   const isEmpty = !selectValue || selectValue.toString().trim() === ""
+  // un champ masqué quand il est vide reste affiché une fois rempli (sinon il disparaît pendant qu'on l'efface)
+  const dejaRempli = useRef(false)
+  if (!isEmpty) dejaRempli.current = true
 
   const [added, setAdded] = useState<typeof items>([])
   const [creating, setCreating] = useState(false)
@@ -194,7 +203,7 @@ export const FormSelect = ({
     onValueChange?.(v)
   }
 
-  if (hideIfEmpty && isEmpty) {
+  if (hideIfEmpty && isEmpty && !dejaRempli.current) {
     return null
   }
 
