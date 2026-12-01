@@ -86,11 +86,11 @@ export function Lexique({ comptes }: { comptes: string[] }) {
         sur ＋ pour créer la catégorie (modifiable ensuite). ✓ = déjà dans tes catégories. Recette = 3xxx, achat pour l&apos;activité = 4xxx, personnel = 5xxx, tout le reste = 6xxx.
         Si rien ne colle, prends le numéro rond de la famille (ex. 6000) et demande à la fiduciaire.
       </p>
-      {LEXIQUE.map(([titre, comptes]) => (
+      {LEXIQUE.map(([titre, lignes]) => (
         <div key={titre} className="mt-4">
           <h4 className="font-medium">{titre}</h4>
           <dl className="mt-1 grid grid-cols-[5.5rem_1fr] gap-x-3 gap-y-1">
-            {comptes.map(([n, nom, ex]) => (
+            {lignes.map(([n, nom, ex]) => (
               <div key={n} className="contents">
                 <dt className="flex items-center gap-1 font-mono font-semibold">
                   <Ajouter n={n} nom={nom} ex={ex} deja={comptes.includes(n)} />
