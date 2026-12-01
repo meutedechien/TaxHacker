@@ -1,0 +1,124 @@
+import { getCurrentUser } from "@/lib/auth"
+import { formatCurrency } from "@/lib/utils"
+import { rapprochement } from "@/models/releves"
+import { Metadata } from "next"
+import Link from "next/link"
+import { BoutonCreer, BoutonDelier, BoutonLier, FormulaireImport } from "./outils"
+
+export const metadata: Metadata = { title: "Relevés", description: "Relevés bancaires et pointage" }
+
+const FILTRES = { tout: "Tout", manquant: "Sans pièce", propose: "À confirmer", pointe: "Pointé" } as const
+
+export default async function RelevesPage({ searchParams }: { searchParams: Promise<{ voir?: string; compte?: string }> }) {
+  const { voir = "tout", compte } = await searchParams
+  const user = await getCurrentUser()
+  const { lignes, candidates } = await rapprochement(user.id)
+  const comptes = [...new Set(lignes.map((l) => l.compte))]
+  const statut = (l: (typeof lignes)[number]) => (l.transactionId ? "pointe" : candidates.get(l.id)?.length ? "propose" : "manquant")
+  const compte_ = lignes.filter((l) => !compte || l.compte === compte)
+  const nb = { tout: compte_.length, pointe: 0, propose: 0, manquant: 0 }
+  for (const l of compte_) nb[statut(l)]++
+  const visibles = compte_.filter((l) => voir === "tout" || statut(l) === voir).slice(0, 500)
+  const lien = (v: string, c = compte) => `/releves?voir=${v}${c ? "&compte=" + encodeURIComponent(c) : ""}`
+
+  return (
+    <div className="space-y-6">
+      <header>
+        <h2 className="text-3xl font-bold tracking-tight">Relevés bancaires</h2>
+        <p className="text-muted-foreground">
+          Importe l&apos;export de la banque : chaque paiement est relié à sa pièce. Ce qui reste « sans pièce » est un ticket à retrouver.
+        </p>
+      </header>
+
+      <FormulaireImport comptes={comptes} />
+
+      {lignes.length > 0 && (
+        <>
+          <div className="flex flex-wrap gap-2 text-sm">
+            <Link href={lien(voir, "")} className={`rounded-full border px-3 py-1 ${!compte ? "bg-primary text-primary-foreground" : ""}`}>
+              Tous les comptes
+            </Link>
+            {comptes.map((c) => (
+              <Link key={c} href={lien(voir, c)} className={`rounded-full border px-3 py-1 ${compte === c ? "bg-primary text-primary-foreground" : ""}`}>
+                {c}
+              </Link>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {Object.entries(FILTRES).map(([k, t]) => (
+              <Link key={k} href={lien(k)} className={`rounded-md border px-3 py-2 text-sm ${voir === k ? "bg-primary text-primary-foreground" : ""}`}>
+                {k === "pointe" ? "✔ " : k === "manquant" ? "✖ " : k === "propose" ? "? " : ""}
+                {t} <b>{nb[k as keyof typeof nb]}</b>
+              </Link>
+            ))}
+          </div>
+
+          <div className="overflow-x-auto rounded-md border">
+            <table className="w-full text-sm">
+              <thead className="bg-muted/50 text-left">
+                <tr>
+                  <th className="p-2">Date</th>
+                  <th className="p-2">Libellé de la banque</th>
+                  <th className="p-2 text-right">Montant</th>
+                  <th className="p-2">Pièce</th>
+                </tr>
+              </thead>
+              <tbody>
+                {visibles.map((l) => {
+                  const c = candidates.get(l.id) || []
+                  return (
+                    <tr key={l.id} className="border-t align-top">
+                      <td className="whitespace-nowrap p-2">{l.date.toLocaleDateString("fr-CH")}</td>
+                      <td className="p-2">
+                        {l.libelle}
+                        {!compte && comptes.length > 1 && <div className="text-xs text-muted-foreground">{l.compte}</div>}
+                      </td>
+                      <td className={`whitespace-nowrap p-2 text-right font-medium ${l.montant < 0 ? "text-red-600" : "text-green-700"}`}>
+                        {/* triangles pleins : lisibles sans les couleurs */}
+                        {l.montant < 0 ? "▲ " : "▼ "}
+                        {formatCurrency(Math.abs(l.montant), l.devise)}
+                      </td>
+                      <td className="p-2">
+                        {l.transaction ? (
+                          <span className="flex flex-wrap items-center gap-2">
+                            ✔{" "}
+                            <Link className="underline" href={`/transactions/${l.transaction.id}`}>
+                              {l.transaction.merchant || l.transaction.name || "Transaction"}
+                            </Link>
+                            {Array.isArray(l.transaction.files) && l.transaction.files.length === 0 && (
+                              <span className="text-xs text-muted-foreground">(sans justificatif)</span>
+                            )}
+                            <BoutonDelier ligneId={l.id} />
+                          </span>
+                        ) : c.length ? (
+                          <span className="flex flex-col gap-1">
+                            {c.slice(0, 3).map((t) => (
+                              <span key={t.id} className="flex flex-wrap items-center gap-2">
+                                ?{" "}
+                                <Link className="underline" href={`/transactions/${t.id}`}>
+                                  {t.merchant || t.name}
+                                </Link>
+                                <span className="text-xs text-muted-foreground">{t.issuedAt?.toLocaleDateString("fr-CH")}</span>
+                                <BoutonLier ligneId={l.id} transactionId={t.id} />
+                              </span>
+                            ))}
+                          </span>
+                        ) : (
+                          <span className="flex flex-wrap items-center gap-2">
+                            ✖ sans pièce
+                            <BoutonCreer ligneId={l.id} />
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+          {visibles.length === 500 && <p className="text-sm text-muted-foreground">Affichage limité aux 500 premières lignes.</p>}
+        </>
+      )}
+    </div>
+  )
+}

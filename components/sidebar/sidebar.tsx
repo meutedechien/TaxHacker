@@ -35,6 +35,7 @@ import {
   User,
   CreditCard,
   FolderSync,
+  Landmark,
 } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
@@ -148,6 +149,15 @@ export function AppSidebar({
                       )}
                       {notification && notification.code === "sidebar.unsorted" && notification.message && <Blinker />}
                       <span></span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItemWithHighlight>
+
+                <SidebarMenuItemWithHighlight href="/releves">
+                  <SidebarMenuButton asChild>
+                    <Link href="/releves">
+                      <Landmark />
+                      <span>Relevés</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItemWithHighlight>

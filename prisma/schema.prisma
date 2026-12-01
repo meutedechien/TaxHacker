@@ -39,6 +39,7 @@ model User {
   sessions            Session[]
   appData             AppData[]
   progress            Progress[]
+  lignesBancaires     LigneBancaire[]
 
   @@map("users")
 }
@@ -193,6 +194,7 @@ model Transaction {
   createdAt             DateTime  @default(now()) @map("created_at")
   updatedAt             DateTime  @updatedAt @map("updated_at")
   text                  String?
+  lignesBancaires       LigneBancaire[]
 
   @@index([userId])
   @@index([projectCode])
@@ -238,4 +240,25 @@ model Progress {
 
   @@index([userId])
   @@map("progress")
+}
+
+// ligne d'un relevé bancaire importé (CSV ou camt.053), pointée ou non sur une transaction
+model LigneBancaire {
+  id            String       @id @default(uuid()) @db.Uuid
+  userId        String       @map("user_id") @db.Uuid
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  compte        String
+  date          DateTime
+  montant       Int // centimes, négatif = sortie
+  devise        String
+  libelle       String
+  reference     String?
+  empreinte     String
+  transactionId String?      @map("transaction_id") @db.Uuid
+  transaction   Transaction? @relation(fields: [transactionId], references: [id], onDelete: SetNull)
+  createdAt     DateTime     @default(now()) @map("created_at")
+
+  @@unique([userId, empreinte])
+  @@index([userId, date])
+  @@map("lignes_bancaires")
 }
