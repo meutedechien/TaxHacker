@@ -162,6 +162,7 @@ export function BoutonRelever() {
       if (!r.ok) return setMessage("⚠ " + r.erreur)
       setMessage(
         (r.importes ? `✓ ${r.importes} fichier(s) importé(s), analyse en cours` : "✓ Rien de nouveau dans le dossier") +
+          (r.ignores ? `\n${r.ignores} fichier(s) déjà importé(s) avant (dans À trier ou tes transactions) : ignoré(s)` : "") +
           (r.refus.length ? "\n" + r.refus.join("\n") : "")
       )
       router.refresh()

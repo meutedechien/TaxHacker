@@ -42,10 +42,10 @@ export async function listerDossiers(chemin: string): Promise<string[]> {
 const joindre = (dossier: string, nom: string) => (dossier.endsWith(":") ? dossier + nom : `${dossier.replace(/\/$/, "")}/${nom}`)
 
 // Relève le dossier d'entrée : importe les nouveaux fichiers puis les analyse un par un.
-export async function releverEntree(user: User, analyseEnFond = false): Promise<{ importes: number; refus: string[] }> {
+export async function releverEntree(user: User, analyseEnFond = false): Promise<{ importes: number; refus: string[]; ignores: number }> {
   const settings = await getSettings(user.id)
   const entree = settings.cloud_entree
-  if (!entree) return { importes: 0, refus: [] }
+  if (!entree) return { importes: 0, refus: [], ignores: 0 }
   // fichiers déjà refusés (doublons) : pas retéléchargés à chaque relevé
   const vus: string[] = JSON.parse(settings.cloud_deja_vus || "[]")
   const sous = settings.cloud_entree_sous === "1"
@@ -63,6 +63,7 @@ export async function releverEntree(user: User, analyseEnFond = false): Promise<
   ).filter((it) => !trie?.test(joindre(entree, it.Path)))
   const nouveaux: File[] = []
   const refus: string[] = []
+  let ignores = 0
   for (const it of items) {
     // nom sans extension (« Botane ») : on se fie au type annoncé par le Drive et on ajoute l'extension
     const ext = path.extname(it.Name).toLowerCase()
@@ -70,8 +71,14 @@ export async function releverEntree(user: User, analyseEnFond = false): Promise<
     if (!EXTENSIONS.includes(ext) && !extMime) continue
     const nomFichier = EXTENSIONS.includes(ext) ? it.Name : it.Name + extMime
     const source = joindre(entree, it.Path)
-    if (vus.includes(source)) continue
-    if (await prisma.file.findFirst({ where: { userId: user.id, metadata: { path: ["source"], equals: source } } })) continue
+    if (vus.includes(source)) {
+      ignores++
+      continue
+    }
+    if (await prisma.file.findFirst({ where: { userId: user.id, metadata: { path: ["source"], equals: source } } })) {
+      ignores++
+      continue
+    }
     try {
       const buffer = await rclone(["cat", source])
       nouveaux.push(await ingestUnsortedFile(user, { buffer, filename: nomFichier, mimetype: it.MimeType, metadata: { source } }))
@@ -85,7 +92,7 @@ export async function releverEntree(user: User, analyseEnFond = false): Promise<
     for (const f of nouveaux) await analyserFichier(user, f).catch((e) => console.error("Analyse :", e))
   })()
   if (!analyseEnFond) await analyses
-  return { importes: nouveaux.length, refus }
+  return { importes: nouveaux.length, refus, ignores }
 }
 
 // À la validation : copie renommée dans le dossier Trié, puis retrait du dossier d'entrée.
