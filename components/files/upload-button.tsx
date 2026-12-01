@@ -70,7 +70,7 @@ export function UploadButton({ children, ...props }: { children: React.ReactNode
         )}
       </Button>
 
-      {uploadError && <FormError>{uploadError}</FormError>}
+      {uploadError && <FormError><span className="whitespace-pre-line">{uploadError}</span></FormError>}
     </div>
   )
 }

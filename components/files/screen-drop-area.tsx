@@ -3,6 +3,7 @@
 import { useNotification } from "@/app/(app)/context"
 import { uploadFilesAction } from "@/app/(app)/files/actions"
 import { uploadTransactionFilesAction } from "@/app/(app)/transactions/actions"
+import { Button } from "@/components/ui/button"
 import { AlertCircle, CloudUpload, Loader2 } from "lucide-react"
 import { useParams, useRouter } from "next/navigation"
 import { useCallback, useEffect, useRef, useState } from "react"
@@ -13,6 +14,7 @@ export default function ScreenDropArea({ children }: { children: React.ReactNode
   const [isDragging, setIsDragging] = useState(false)
   const [isUploading, setIsUploading] = useState(false)
   const [uploadError, setUploadError] = useState("")
+  const [refuses, setRefuses] = useState<File[]>([])
   const dragCounter = useRef(0)
   const { transactionId } = useParams()
 
@@ -63,8 +65,16 @@ export default function ScreenDropArea({ children }: { children: React.ReactNode
       dragCounter.current = 0
       setIsDragging(false)
 
-      const files = e.dataTransfer.files
-      if (files && files.length > 0) {
+      const files = Array.from(e.dataTransfer.files ?? [])
+      if (files.length > 0) await envoyer(files, false)
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [transactionId, router, showNotification]
+  )
+
+  const envoyer = useCallback(
+    async (files: File[], force: boolean) => {
+      {
         setIsUploading(true)
         setUploadError("")
 
@@ -73,9 +83,8 @@ export default function ScreenDropArea({ children }: { children: React.ReactNode
           if (transactionId) {
             formData.append("transactionId", transactionId as string)
           }
-          for (let i = 0; i < files.length; i++) {
-            formData.append("files", files[i])
-          }
+          for (const f of files) formData.append("files", f)
+          if (force) formData.append("force", "1")
 
           const result = transactionId
             ? await uploadTransactionFilesAction(formData)
@@ -89,6 +98,9 @@ export default function ScreenDropArea({ children }: { children: React.ReactNode
             }
           } else {
             setUploadError(result.error ? result.error : "Un problème est survenu…")
+            const noms = (result.data as unknown as string[] | null | undefined) ?? []
+            setRefuses(files.filter((f) => noms.includes(f.name)))
+            if (noms.length < files.length) router.refresh()
           }
         } catch (error) {
           console.error("Upload error:", error)
@@ -154,7 +166,28 @@ export default function ScreenDropArea({ children }: { children: React.ReactNode
           <div className="bg-white dark:bg-gray-800 p-8 rounded-lg shadow-xl text-center">
             <AlertCircle className="h-16 w-16 mx-auto mb-4 text-red-500" />
             <h3 className="text-xl font-semibold mb-2">Erreur d’envoi</h3>
-            <p className="text-gray-600 dark:text-gray-400">{uploadError}</p>
+            <ul className="mb-6 space-y-1 text-left text-gray-600 dark:text-gray-400">
+              {uploadError.split("\n").map((l, i) => (
+                <li key={i}>• {l}</li>
+              ))}
+            </ul>
+            <div className="flex justify-center gap-2">
+              <Button variant="outline" onClick={() => (setUploadError(""), setRefuses([]))}>
+                Annuler
+              </Button>
+              {refuses.length > 0 && (
+                <Button
+                  onClick={() => {
+                    const f = refuses
+                    setUploadError("")
+                    setRefuses([])
+                    envoyer(f, true)
+                  }}
+                >
+                  Importer quand même
+                </Button>
+              )}
+            </div>
           </div>
         </div>
       )}

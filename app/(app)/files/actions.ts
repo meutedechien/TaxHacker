@@ -7,7 +7,8 @@ import { ingestUnsortedFile } from "@/lib/uploads"
 import { updateUser } from "@/models/users"
 import { revalidatePath } from "next/cache"
 
-export async function uploadFilesAction(formData: FormData): Promise<ActionState<null>> {
+export async function uploadFilesAction(formData: FormData): Promise<ActionState<string[]>> {
+  const force = formData.get("force") === "1"
   const user = await getCurrentUser()
   const files = formData.getAll("files") as File[]
 
@@ -36,6 +37,7 @@ export async function uploadFilesAction(formData: FormData): Promise<ActionState
         filename: file.name,
         mimetype: file.type,
         metadata: { lastModified: file.lastModified },
+        force,
       })
     })
   )
@@ -45,7 +47,8 @@ export async function uploadFilesAction(formData: FormData): Promise<ActionState
 
   revalidatePath("/unsorted")
 
-  const refus = resultats.flatMap((r) => (r.status === "rejected" ? [String(r.reason?.message ?? r.reason)] : []))
-  if (refus.length) return { success: false, error: refus.join("\n") }
+  // data = noms des fichiers refusés, pour « Importer quand même »
+  const refus = resultats.flatMap((r, i) => (r.status === "rejected" ? [[files[i].name, String(r.reason?.message ?? r.reason)]] : []))
+  if (refus.length) return { success: false, error: refus.map((r) => r[1]).join("\n"), data: refus.map((r) => r[0]) }
   return { success: true, error: null }
 }

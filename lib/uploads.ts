@@ -64,7 +64,7 @@ export async function uploadStaticImage(
 
 export async function ingestUnsortedFile(
   user: User,
-  input: { buffer: Buffer; filename: string; mimetype: string; metadata?: Record<string, unknown> }
+  input: { buffer: Buffer; filename: string; mimetype: string; metadata?: Record<string, unknown>; force?: boolean }
 ): Promise<PrismaFile> {
   if (!isEnoughStorageToUploadFile(user, input.buffer.length)) {
     throw new Error("Pas assez de place pour envoyer le fichier")
@@ -72,7 +72,7 @@ export async function ingestUnsortedFile(
 
   // même fichier (octet pour octet) déjà importé → refus, avec où le retrouver
   const hash = createHash("sha256").update(input.buffer).digest("hex")
-  const deja = await prisma.file.findFirst({ where: { userId: user.id, metadata: { path: ["hash"], equals: hash } } })
+  const deja = input.force ? null : await prisma.file.findFirst({ where: { userId: user.id, metadata: { path: ["hash"], equals: hash } } })
   if (deja) {
     const t = await prisma.transaction.findFirst({ where: { userId: user.id, files: { array_contains: [deja.id] } } })
     const le = deja.createdAt.toLocaleDateString("fr-CH")
