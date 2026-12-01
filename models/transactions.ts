@@ -138,14 +138,16 @@ export const findDuplicateTransaction = async (userId: string, data: Transaction
   const { standard } = await splitTransactionDataExtraFields(data, userId)
   const currencyCode = standard.currencyCode || "USD"
 
-  if (standard.total && standard.merchant && standard.issuedAt) {
+  // même montant et devise, date à 3 jours près, quel que soit le fournisseur (« JUMBO » = « Jumbo Corsier »)
+  if (standard.total && standard.issuedAt) {
+    const jour = 24 * 3600 * 1000
+    const date = new Date(standard.issuedAt as Date | string)
     const existingTransaction = await prisma.transaction.findFirst({
       where: {
         userId: userId,
         total: standard.total,
-        merchant: standard.merchant,
-        issuedAt: standard.issuedAt,
         currencyCode: currencyCode,
+        issuedAt: { gte: new Date(date.getTime() - 3 * jour), lte: new Date(date.getTime() + 3 * jour) },
       },
     })
 

@@ -22,13 +22,15 @@ export async function POST(req: NextRequest) {
   const fichiers = form.getAll("files").filter((f): f is File => f instanceof File && f.size > 0)
   if (!fichiers.length) return NextResponse.json({ success: false, error: "Aucun fichier" }, { status: 400, headers: cors(req) })
 
+  const refus: string[] = []
   for (const f of fichiers) {
     const file = await ingestUnsortedFile(user, {
       buffer: Buffer.from(await f.arrayBuffer()),
       filename: f.name,
       mimetype: f.type,
       metadata: { lastModified: f.lastModified, description },
-    })
+    }).catch((e) => void refus.push(e.message))
+    if (!file) continue
     // ponytail: analyse lancée sans file d'attente ; plusieurs envois d'un coup = analyses en parallèle sur Ollama
     void analyserFichier(user, file).then(async (r) => {
       if (description) {
@@ -36,5 +38,7 @@ export async function POST(req: NextRequest) {
       }
     })
   }
-  return NextResponse.json({ success: true, count: fichiers.length }, { headers: cors(req) })
+  const count = fichiers.length - refus.length
+  if (refus.length) return NextResponse.json({ success: false, count, error: refus.join("\n") }, { headers: cors(req) })
+  return NextResponse.json({ success: true, count }, { headers: cors(req) })
 }

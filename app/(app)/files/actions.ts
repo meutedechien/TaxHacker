@@ -25,7 +25,7 @@ export async function uploadFilesAction(formData: FormData): Promise<ActionState
   }
 
   // Process each file
-  await Promise.all(
+  const resultats = await Promise.allSettled(
     files.map(async (file) => {
       if (!(file instanceof File)) {
         return { success: false, error: "Fichier invalide" }
@@ -45,5 +45,7 @@ export async function uploadFilesAction(formData: FormData): Promise<ActionState
 
   revalidatePath("/unsorted")
 
+  const refus = resultats.flatMap((r) => (r.status === "rejected" ? [String(r.reason?.message ?? r.reason)] : []))
+  if (refus.length) return { success: false, error: refus.join("\n") }
   return { success: true, error: null }
 }

@@ -1,6 +1,7 @@
 import { File as PrismaFile, User } from "@/prisma/client"
 import { createFile } from "@/models/files"
-import { randomUUID } from "crypto"
+import { createHash, randomUUID } from "crypto"
+import { prisma } from "@/lib/db"
 import { mkdir, writeFile } from "fs/promises"
 import path from "path"
 import sharp from "sharp"
@@ -69,6 +70,17 @@ export async function ingestUnsortedFile(
     throw new Error("Pas assez de place pour envoyer le fichier")
   }
 
+  // même fichier (octet pour octet) déjà importé → refus, avec où le retrouver
+  const hash = createHash("sha256").update(input.buffer).digest("hex")
+  const deja = await prisma.file.findFirst({ where: { userId: user.id, metadata: { path: ["hash"], equals: hash } } })
+  if (deja) {
+    const t = await prisma.transaction.findFirst({ where: { userId: user.id, files: { array_contains: [deja.id] } } })
+    const le = deja.createdAt.toLocaleDateString("fr-CH")
+    throw new Error(
+      `« ${input.filename} » déjà importé le ${le}` + (t ? ` (transaction « ${t.name || t.merchant} »)` : " (dans À trier)")
+    )
+  }
+
   const fileUuid = randomUUID()
   const relativeFilePath = unsortedFilePath(fileUuid, input.filename)
   const fullFilePath = safePathJoin(getUserUploadsDirectory(user), relativeFilePath)
@@ -81,6 +93,6 @@ export async function ingestUnsortedFile(
     filename: input.filename,
     path: relativeFilePath,
     mimetype: input.mimetype,
-    metadata: { size: input.buffer.length, ...input.metadata },
+    metadata: { size: input.buffer.length, hash, ...input.metadata },
   })
 }

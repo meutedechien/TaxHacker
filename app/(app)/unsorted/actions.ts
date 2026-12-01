@@ -20,7 +20,7 @@ import {
   findDuplicateTransaction,
 } from "@/models/transactions"
 import { updateUser } from "@/models/users"
-import { Transaction } from "@/prisma/client"
+import { Prisma, Transaction } from "@/prisma/client"
 import { randomUUID } from "crypto"
 import { mkdir, readFile, rename, writeFile } from "fs/promises"
 import { revalidatePath } from "next/cache"
@@ -185,4 +185,11 @@ export async function splitFileIntoItemsAction(
     console.error("Failed to split file into items:", error)
     return { success: false, error: `Failed to split file into items: ${error}` }
   }
+}
+
+// Brouillon : les champs saisis dans « À trier » sont gardés dans le fichier (cachedParseResult)
+// jusqu'à « Enregistrer comme transaction ».
+export async function saveDraftAction(fileId: string, data: Record<string, unknown>) {
+  const user = await getCurrentUser()
+  await updateFile(fileId, user.id, { cachedParseResult: data as Prisma.InputJsonValue })
 }

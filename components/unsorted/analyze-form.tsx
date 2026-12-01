@@ -2,7 +2,7 @@
 
 import { useNotification } from "@/app/(app)/context"
 import { deleteTransactionAction } from "@/app/(app)/transactions/actions"
-import { deleteUnsortedFileAction, saveFileAsTransactionAction } from "@/app/(app)/unsorted/actions"
+import { deleteUnsortedFileAction, saveDraftAction, saveFileAsTransactionAction } from "@/app/(app)/unsorted/actions"
 import { CurrencyConverterTool } from "@/components/agents/currency-converter"
 import { ItemsDetectTool } from "@/components/agents/items-detect"
 import ToolWindow from "@/components/agents/tool-window"
@@ -19,7 +19,7 @@ import { analyzeLimiter, analyzeProgress } from "@/lib/analyze-queue"
 import { Category, Currency, Field, File, Project, Transaction } from "@/prisma/client"
 import { format } from "date-fns"
 import { ArrowDownToLine, Brain, Loader2, Trash2 } from "lucide-react"
-import { startTransition, useEffect, useActionState, useMemo, useState } from "react"
+import { startTransition, useEffect, useActionState, useMemo, useRef, useState } from "react"
 import { useFormStatus } from "react-dom"
 import { DuplicateModal } from "../transactions/duplicate-modal"
 
@@ -140,6 +140,23 @@ export default function AnalyzeForm({
     }
   }, [file.filename, settings, extraFields, file.cachedParseResult])
   const [formData, setFormData] = useState(initialFormState)
+
+  // brouillon : chaque modification est gardée (après 0,8 s sans frappe), pour la retrouver en revenant
+  const [brouillon, setBrouillon] = useState("")
+  const premier = useRef(true)
+  useEffect(() => {
+    if (premier.current) {
+      premier.current = false
+      return
+    }
+    setBrouillon("…")
+    const t = setTimeout(() => {
+      saveDraftAction(file.id, formData)
+        .then(() => setBrouillon("✓ Brouillon gardé"))
+        .catch(() => setBrouillon("⚠ Brouillon non gardé"))
+    }, 800)
+    return () => clearTimeout(t)
+  }, [formData, file.id])
 
   async function saveAsTransaction(formData: FormData) {
     setSaveError("")
@@ -467,6 +484,7 @@ export default function AnalyzeForm({
             )}
           </Button>
 
+          <span className="ml-auto self-center text-xs text-muted-foreground">{brouillon}</span>
           <SaveButton isSaving={isSaving} />
         </div>
 
