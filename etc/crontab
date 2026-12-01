@@ -5,3 +5,6 @@
 
 # Rotate log when it grows past 10 MB.
 0 0 * * * find /var/log -name "cron.log*" -size +10M -delete
+
+# Dossier d'entrée cloud (Réglages › Dossiers cloud) — toutes les 5 min, jamais deux relevés en même temps.
+*/5 * * * * set -a; . /etc/cron.env; cd /app && flock -n /tmp/cloud-import.lock npm run cloud:import >> /var/log/cron.log 2>&1

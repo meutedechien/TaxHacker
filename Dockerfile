@@ -10,7 +10,7 @@ ENV PORT=7331 \
 # Prisma CLI and tsx are also needed at runtime for migrations and email cron jobs.
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates cron ghostscript graphicsmagick libwebp-dev openssl postgresql-client \
-    tesseract-ocr tesseract-ocr-fra tesseract-ocr-deu tesseract-ocr-eng \
+    rclone tesseract-ocr tesseract-ocr-fra tesseract-ocr-deu tesseract-ocr-eng \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY package*.json ./

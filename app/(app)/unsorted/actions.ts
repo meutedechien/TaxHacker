@@ -1,6 +1,6 @@
 "use server"
 
-import { copierTrie } from "@/lib/trie"
+import { envoyerTrie } from "@/lib/cloud"
 
 import { transactionFormSchema } from "@/forms/transactions"
 import { ActionState } from "@/lib/actions"
@@ -75,8 +75,8 @@ export async function saveFileAsTransactionAction(
     const newFullFilePath = safePathJoin(userUploadsDirectory, newRelativeFilePath)
     await mkdir(path.dirname(newFullFilePath), { recursive: true })
     await rename(path.resolve(oldFullFilePath), path.resolve(newFullFilePath))
-    // copie renommée pour le dossier « Trié » du cloud (une erreur ici ne bloque pas la validation)
-    await copierTrie(newFullFilePath, file, transaction).catch((e) => console.error("Copie Trié :", e))
+    // copie renommée vers le dossier « Trié » du cloud, en arrière-plan (Google peut mettre ~1 min)
+    void envoyerTrie(user.id, newFullFilePath, file, transaction).catch((e) => console.error("Envoi Trié :", e))
 
     // Update file record
     await updateFile(file.id, user.id, {
