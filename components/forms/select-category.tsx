@@ -4,6 +4,7 @@ import { addCategoryAction } from "@/app/(app)/settings/actions"
 import { Category } from "@/prisma/client"
 import type { Prisma } from "@/prisma/client"
 import { SelectProps } from "@radix-ui/react-select"
+import { categoriesPourType } from "@/lib/compte"
 import { useMemo } from "react"
 import { FormSelect } from "./simple"
 
@@ -14,6 +15,7 @@ export const FormSelectCategory = ({
   placeholder,
   hideIfEmpty = false,
   isRequired = false,
+  type,
   ...props
 }: {
   title: string
@@ -22,16 +24,17 @@ export const FormSelectCategory = ({
   placeholder?: string
   hideIfEmpty?: boolean
   isRequired?: boolean
+  type?: string // « income » / « expense » : ne propose que les catégories de ce sens
 } & SelectProps) => {
   const items = useMemo(
     () =>
-      categories.map((category) => ({
+      categoriesPourType(categories, type, props.value ?? props.defaultValue).map((category) => ({
         code: category.code,
         name: category.name,
         color: category.color,
         icon: category.icon,
       })),
-    [categories]
+    [categories, type, props.value, props.defaultValue]
   )
   return (
     <FormSelect

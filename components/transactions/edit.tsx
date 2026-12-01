@@ -59,6 +59,7 @@ export default function TransactionEditForm({
       {} as Record<string, unknown>
     ),
   })
+  const [type, setType] = useState(String(formData.type ?? ""))
   const [moyen, setMoyen] = useState(String((formData as Record<string, unknown>).moyen_paiement ?? ""))
 
   const fieldMap = useMemo(() => {
@@ -137,6 +138,7 @@ export default function TransactionEditForm({
           title={fieldMap.type.name}
           name="type"
           defaultValue={formData.type}
+          onValueChange={setType}
           isRequired={fieldMap.type.isRequired}
         />
       </div>
@@ -181,6 +183,7 @@ export default function TransactionEditForm({
         <FormSelectCategory
           title={fieldMap.categoryCode.name}
           categories={categories}
+          type={type}
           name="categoryCode"
           defaultValue={formData.categoryCode}
           isRequired={fieldMap.categoryCode.isRequired}

@@ -6,6 +6,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Check, Edit, Trash2 } from "lucide-react"
 import { useOptimistic, useState } from "react"
 import { IconPicker, IconifyIcon } from "@/components/settings/icon-picker"
+import { PICTO_SENS, sensCompte } from "@/lib/compte"
 
 interface CrudColumn<T> {
   key: keyof T
@@ -45,6 +46,15 @@ export function CrudTable<T extends Record<string, unknown>>({ items, columns, o
           <span className="w-4 h-4 rounded-full border" style={{ backgroundColor: value || "#ffffff" }} />
           <span>{value}</span>
         </div>
+      )
+    }
+    if (column.key === "compte") {
+      const sens = sensCompte(item.compte)
+      return (
+        <span className="flex items-center gap-1.5">
+          {item.compte as string}
+          {sens && <IconifyIcon icon={PICTO_SENS[sens].icon} color={PICTO_SENS[sens].color} />}
+        </span>
       )
     }
     return item[column.key] as React.ReactNode

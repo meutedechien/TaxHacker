@@ -393,6 +393,7 @@ export default function AnalyzeForm({
           <FormSelectCategory
             title={fieldMap.categoryCode.name}
             categories={categories}
+            type={formData.type}
             name="categoryCode"
             value={formData.categoryCode}
             onValueChange={(value) => setFormData((prev) => ({ ...prev, categoryCode: value }))}
