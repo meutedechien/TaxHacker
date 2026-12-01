@@ -1,24 +1,37 @@
 import { SettingsPageHeader } from "@/components/settings/page-header"
 import { getCurrentUser } from "@/lib/auth"
+import { MODELE_DEFAUT } from "@/lib/trie"
 import { getSettings } from "@/models/settings"
-import { ChoixDossier, BoutonRelever } from "./choix-dossier"
+import { BoutonRelever, ChoixDossier, ModeleNom, SousDossiers } from "./choix-dossier"
 
-export default async function CloudSettingsPage() {
+export default async function DossiersSettingsPage() {
   const user = await getCurrentUser()
   const settings = await getSettings(user.id)
   return (
     <div className="space-y-8">
       <SettingsPageHeader
-        title="Dossiers cloud"
-        description="Dossier d'entrée : tout ticket déposé dedans arrive dans « À trier », analysé (relevé toutes les 5 min). Dossier Trié : à la validation, la pièce y est rangée renommée et retirée du dossier d'entrée."
+        title="Dossiers"
+        description="Où prendre les tickets à importer, et où ranger les pièces validées. Google Drive, kDrive ou dossier local du HP."
       />
-      <ChoixDossier code="cloud_entree" titre="Dossier d'entrée (tickets à importer)" valeur={settings.cloud_entree || ""} />
-      <BoutonRelever />
-      <ChoixDossier code="cloud_trie" titre="Dossier Trié (pièces validées, renommées)" valeur={settings.cloud_trie || ""} />
-      <p className="text-sm text-muted-foreground">
-        Astuce : écris <code>{"{annee}"}</code> dans le chemin du dossier Trié pour ranger par année, ex.{" "}
-        <code>{"tnt:Comptabilitée/{annee}/Trié"}</code>. Un nouveau compte Drive ou kDrive s&apos;ajoute une fois avec Claude.
-      </p>
+      <section className="space-y-3">
+        <ChoixDossier
+          code="cloud_entree"
+          titre="Dossier d'import"
+          aide="Tout ticket ou PDF déposé ici arrive dans « À trier », analysé (vérifié toutes les 5 min)."
+          valeur={settings.cloud_entree || ""}
+        />
+        <SousDossiers coche={settings.cloud_entree_sous === "1"} />
+        <BoutonRelever />
+      </section>
+      <section className="space-y-3">
+        <ChoixDossier
+          code="cloud_trie"
+          titre="Dossier de rangement (Trié)"
+          aide="À la validation, la pièce y est copiée renommée, puis retirée du dossier d'import. {annee} = année de la pièce."
+          valeur={settings.cloud_trie || ""}
+        />
+        <ModeleNom valeur={settings.cloud_nom || MODELE_DEFAUT} />
+      </section>
     </div>
   )
 }

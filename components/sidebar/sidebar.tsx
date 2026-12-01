@@ -34,7 +34,7 @@ import {
   Upload,
   User,
   CreditCard,
-  Cloud,
+  FolderSync,
 } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
@@ -58,7 +58,7 @@ const settingsItems = [
   { title: "Projets", href: "/settings/projects", icon: FolderKanban },
   { title: "Devises", href: "/settings/currencies", icon: Coins },
   { title: "Paiements", href: "/settings/payments", icon: CreditCard },
-  { title: "Dossiers cloud", href: "/settings/cloud", icon: Cloud },
+  { title: "Dossiers", href: "/settings/cloud", icon: FolderSync },
   { title: "Sauvegarde et restauration", href: "/settings/backups", icon: DatabaseBackup },
 ]
 
