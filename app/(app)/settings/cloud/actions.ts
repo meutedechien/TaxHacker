@@ -33,5 +33,12 @@ export async function enregistrerDossierAction(code: "cloud_entree" | "cloud_tri
 // Relevé à la demande : import immédiat, analyse en arrière-plan.
 export async function releverAction() {
   const user = await getCurrentUser()
-  void releverEntree(user).catch((e) => console.error("Relevé :", e))
+  // attend l'import (pas l'analyse, qui continue en fond)
+  try {
+    const r = await releverEntree(user, true)
+    revalidatePath("/unsorted")
+    return { ok: true as const, ...r }
+  } catch (e) {
+    return { ok: false as const, erreur: e instanceof Error ? e.message : String(e) }
+  }
 }

@@ -3,7 +3,8 @@
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { MODELE_DEFAUT, nomTrie } from "@/lib/trie"
-import { Folder, FolderUp, Loader2 } from "lucide-react"
+import { Folder, FolderSync, FolderUp, Loader2 } from "lucide-react"
+import { useRouter } from "next/navigation"
 import { useState, useTransition } from "react"
 import { dossiersAction, enregistrerDossierAction, releverAction, remotesAction } from "./actions"
 
@@ -152,10 +153,26 @@ export function ModeleNom({ valeur }: { valeur: string }) {
 }
 
 export function BoutonRelever() {
-  const [fait, setFait] = useState(false)
+  const [message, setMessage] = useState("")
+  const [enCours, demarrer] = useTransition()
+  const router = useRouter()
+  const verifier = () =>
+    demarrer(async () => {
+      const r = await releverAction()
+      if (!r.ok) return setMessage("⚠ " + r.erreur)
+      setMessage(
+        (r.importes ? `✓ ${r.importes} fichier(s) importé(s), analyse en cours` : "✓ Rien de nouveau dans le dossier") +
+          (r.refus.length ? "\n" + r.refus.join("\n") : "")
+      )
+      router.refresh()
+    })
   return (
-    <Button type="button" variant="outline" onClick={async () => (await releverAction(), setFait(true))}>
-      {fait ? "✓ Vérification lancée : regarde « À trier » dans un moment" : "Vérifier le dossier d'import maintenant"}
-    </Button>
+    <div className="space-y-2">
+      <Button type="button" variant="outline" onClick={verifier} disabled={enCours}>
+        {enCours ? <Loader2 className="h-4 w-4 animate-spin" /> : <FolderSync className="h-4 w-4" />}
+        {enCours ? "Vérification…" : "Vérifier le dossier d'import maintenant"}
+      </Button>
+      {message && <p className="whitespace-pre-line text-sm text-muted-foreground">{message}</p>}
+    </div>
   )
 }

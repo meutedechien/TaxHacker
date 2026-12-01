@@ -42,7 +42,7 @@ export async function listerDossiers(chemin: string): Promise<string[]> {
 const joindre = (dossier: string, nom: string) => (dossier.endsWith(":") ? dossier + nom : `${dossier.replace(/\/$/, "")}/${nom}`)
 
 // Relève le dossier d'entrée : importe les nouveaux fichiers puis les analyse un par un.
-export async function releverEntree(user: User): Promise<{ importes: number; refus: string[] }> {
+export async function releverEntree(user: User, analyseEnFond = false): Promise<{ importes: number; refus: string[] }> {
   const settings = await getSettings(user.id)
   const entree = settings.cloud_entree
   if (!entree) return { importes: 0, refus: [] }
@@ -77,7 +77,10 @@ export async function releverEntree(user: User): Promise<{ importes: number; ref
     }
   }
   if (refus.length) await updateSettings(user.id, "cloud_deja_vus", JSON.stringify(vus))
-  for (const f of nouveaux) await analyserFichier(user, f).catch((e) => console.error("Analyse :", e))
+  const analyses = (async () => {
+    for (const f of nouveaux) await analyserFichier(user, f).catch((e) => console.error("Analyse :", e))
+  })()
+  if (!analyseEnFond) await analyses
   return { importes: nouveaux.length, refus }
 }
 

@@ -1,3 +1,4 @@
+import { BoutonRelever } from "@/app/(app)/settings/cloud/choix-dossier"
 import { FilePreview } from "@/components/files/preview"
 import { UploadButton } from "@/components/files/upload-button"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
@@ -98,6 +99,7 @@ export default async function UnsortedPage() {
               <span>Glisse ici de nouveaux fichiers à analyser</span>
               <Upload />
             </p>
+            {settings.cloud_entree && <BoutonRelever />}
 
             <div className="flex flex-row gap-5 mt-8">
               <UploadButton>
