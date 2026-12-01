@@ -16,10 +16,11 @@ export const FormSelectType = ({
   isRequired?: boolean
 } & SelectProps) => {
   const items = [
-    { code: "expense", name: "Dépense", badge: "↓" },
-    { code: "income", name: "Recette", badge: "↑" },
-    { code: "pending", name: "En attente", badge: "⏲︎" },
-    { code: "other", name: "Autre", badge: "?" },
+    // pictogrammes (comme catégories et projets) au lieu de badges texte, qui se faisaient couper
+    { code: "expense", name: "Dépense", icon: "lucide:circle-arrow-down", color: "#dc2626" },
+    { code: "income", name: "Recette", icon: "lucide:circle-arrow-up", color: "#16a34a" },
+    { code: "pending", name: "En attente", icon: "lucide:clock", color: "#6b7280" },
+    { code: "other", name: "Autre", icon: "lucide:circle-help", color: "#6b7280" },
   ]
 
   return (

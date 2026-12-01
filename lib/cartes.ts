@@ -61,20 +61,28 @@ export async function completerPaiement(userId: string, out: Record<string, stri
   }
 }
 
-// À l'enregistrement : retenir une carte encore inconnue avec son payeur.
+// À l'enregistrement : carte connue → remplit « Payé par » et le moyen (même après coup) ;
+// carte inconnue avec un payeur → apprise ; nouveau moyen → ajouté au menu.
 export async function apprendreCarte(userId: string, extraJson: unknown) {
-  const extra = (extraJson ?? {}) as Record<string, unknown>
-  const moyen = String(extra.moyen_paiement ?? "").trim()
+  const extra = (extraJson ?? {}) as Record<string, unknown> // modifié sur place : c'est ce qui est enregistré
+  const texte = (k: string) => String(extra[k] ?? "").trim()
+  const carte = texte("carte").replace(/\D/g, "").slice(-4)
+  const carnet = lireCarnet((await getSettings(userId)).known_cards)
+  const connue = carte.length === 4 ? carnet[carte] : undefined
+  if (connue) {
+    if (!texte("paye_par") || texte("paye_par").startsWith("❓")) extra.paye_par = connue.qui
+    if (!texte("moyen_paiement")) extra.moyen_paiement = connue.moyen
+  }
+
+  const moyen = texte("moyen_paiement")
   if (moyen) {
     const f = await prisma.field.findFirst({ where: { userId, code: "moyen_paiement" } })
     const opts = Array.isArray(f?.options) ? (f.options as string[]) : null
     if (f && opts && !opts.includes(moyen)) await prisma.field.update({ where: { id: f.id }, data: { options: [...opts, moyen] } })
   }
-  const carte = String(extra?.carte ?? "").replace(/\D/g, "").slice(-4)
-  const qui = String(extra?.paye_par ?? "").trim()
-  if (carte.length !== 4 || !qui || qui.startsWith("❓")) return
-  const carnet = lireCarnet((await getSettings(userId)).known_cards)
-  if (carnet[carte]?.qui === qui) return
-  carnet[carte] = { qui, moyen: String(extra?.moyen_paiement ?? "") || carnet[carte]?.moyen || "Carte bancaire" }
+
+  const qui = texte("paye_par")
+  if (carte.length !== 4 || !qui || qui.startsWith("❓") || connue?.qui === qui) return
+  carnet[carte] = { qui, moyen: moyen || connue?.moyen || "Carte bancaire" }
   await updateSettings(userId, "known_cards", JSON.stringify(carnet))
 }
