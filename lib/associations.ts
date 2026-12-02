@@ -15,17 +15,17 @@ export async function creerAsso(nom: string, depuisId: string) {
   const u = await prisma.user.create({
     data: { email: `asso-${randomBytes(6).toString("hex")}@localhost`, name: nom, businessName: nom, membershipPlan: "unlimited" },
   })
-  const sans = <T extends { id: string; userId: string }>(xs: T[]) => xs.map(({ id: _id, ...x }) => ({ ...x, userId: u.id }))
   const [cats, champs, devises, reglages] = await Promise.all([
     prisma.category.findMany({ where: { userId: depuisId } }),
     prisma.field.findMany({ where: { userId: depuisId } }),
     prisma.currency.findMany({ where: { userId: depuisId } }),
     prisma.setting.findMany({ where: { userId: depuisId, NOT: { code: { startsWith: "cloud_" } } } }),
   ])
-  await prisma.category.createMany({ data: sans(cats) })
-  await prisma.field.createMany({ data: sans(champs).map((f) => ({ ...f, options: f.options ?? Prisma.DbNull })) })
-  await prisma.currency.createMany({ data: sans(devises) })
-  await prisma.setting.createMany({ data: sans(reglages) })
+  const userId = u.id
+  await prisma.category.createMany({ data: cats.map(({ id: _i, ...c }) => ({ ...c, userId })) })
+  await prisma.field.createMany({ data: champs.map(({ id: _i, ...f }) => ({ ...f, userId, options: f.options ?? Prisma.DbNull })) })
+  await prisma.currency.createMany({ data: devises.map(({ id: _i, ...d }) => ({ ...d, userId })) })
+  await prisma.setting.createMany({ data: reglages.map(({ id: _i, ...r }) => ({ ...r, userId })) })
   return u
 }
 
