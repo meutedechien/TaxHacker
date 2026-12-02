@@ -44,10 +44,12 @@ export function IconPicker({
   const [query, setQuery] = useState("")
   const [results, setResults] = useState<string[]>([])
 
-  useEffect(() => {
-    // la recherche Iconify est en anglais : on part du picto actuel (« shield-check » → « shield check »)
-    if (open && !query) setQuery((value?.split(":")[1] || "").replace(/-/g, " ") || "tag")
-  }, [open, query, value])
+  // à l'ouverture seulement (sinon effacer la dernière lettre remettait le texte) :
+  // la recherche Iconify est en anglais, on part du picto actuel (« shield-check » → « shield check »)
+  const ouvrir = (o: boolean) => {
+    if (o) setQuery((value?.split(":")[1] || "").replace(/-/g, " ") || "tag")
+    setOpen(o)
+  }
 
   useEffect(() => {
     if (!query.trim()) return setResults([])
@@ -63,7 +65,7 @@ export function IconPicker({
   }, [query])
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={ouvrir}>
       <PopoverTrigger asChild>
         <button type="button" title="Changer le pictogramme" className="flex items-center gap-1 rounded-md border p-1.5 hover:bg-muted">
           <IconifyIcon icon={value} color={color} />
