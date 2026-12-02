@@ -150,3 +150,8 @@ html[data-style="riso"] :is(input:not([type="checkbox"]):not([type="radio"]):not
   border-radius: 999px;
   padding-inline: 14px;
 }
+/* la zone principale (SidebarInset = main) et la barre ont leur propre fond : la trame doit y être aussi */
+html[data-style="riso"] :is(main, [data-sidebar="sidebar"]) {
+  background-image: radial-gradient(rgba(29, 58, 138, 0.1) 1px, transparent 1px);
+  background-size: 5px 5px;
+}

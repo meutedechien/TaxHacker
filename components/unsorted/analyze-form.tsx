@@ -359,6 +359,11 @@ export default function AnalyzeForm({
           />
         </div>
 
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" name="enAttente" value="1" className="h-4 w-4" />
+          Pas encore payée{formData.type === "income" ? " : le client doit encore payer (à encaisser)" : " : à payer plus tard"}
+        </label>
+
         {formData.total != 0 && formData.currencyCode && formData.currencyCode !== settings.default_currency && (
           <ToolWindow
             title={`Taux de change du ${format(

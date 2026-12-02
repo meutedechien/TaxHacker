@@ -4,7 +4,7 @@ import { rapprochement } from "@/models/releves"
 import { Metadata } from "next"
 import Link from "next/link"
 import { prisma } from "@/lib/db"
-import { BoutonAnnuler, BoutonCreer, BoutonDelier, BoutonLier, FormulaireImport } from "./outils"
+import { BoutonAnnuler, BoutonCreer, BoutonDelier, BoutonLier, FormulaireImport, LigneDepot } from "./outils"
 import { LienPiece, Piece, Visionneuse } from "./visionneuse"
 
 export const metadata: Metadata = { title: "Relevés", description: "Relevés bancaires et pointage" }
@@ -109,17 +109,23 @@ export default async function RelevesPage({
             <table className="w-full text-sm">
               <thead className="bg-muted/50 text-left">
                 <tr>
-                  <th className="p-2">Date</th>
+                  <th className="w-px p-2">Date</th>
+                  {!compte && <th className="w-px p-2">Compte</th>}
                   <th className="p-2">Libellé de la banque</th>
-                  <th className="p-2 text-right">Montant</th>
-                  <th className="p-2">Pièce</th>
+                  <th className="w-px p-2 text-right">Montant</th>
+                  <th className="w-full p-2">
+                    Pièce{" "}
+                    <span className="font-normal text-muted-foreground">
+                      · glisse un ticket sur sa ligne pour le joindre
+                    </span>
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {visibles.map((l) => {
                   const c = candidates.get(l.id) || []
                   return (
-                    <tr key={l.id} className="border-t align-top">
+                    <LigneDepot key={l.id} ligneId={l.id}>
                       <td className="whitespace-nowrap p-2">{l.date.toLocaleDateString("fr-CH")}</td>
                       <td className="p-2">
                         {l.libelle}
@@ -171,7 +177,7 @@ export default async function RelevesPage({
                           </span>
                         )}
                       </td>
-                    </tr>
+                    </LigneDepot>
                   )
                 })}
               </tbody>

@@ -2,10 +2,11 @@
 
 import { getCurrentUser } from "@/lib/auth"
 import { prisma } from "@/lib/db"
-import { importerReleve } from "@/models/releves"
+import { importerReleve, lier } from "@/models/releves"
 import { getSettings } from "@/models/settings"
 import { createTransaction, deleteTransaction } from "@/models/transactions"
 import { revalidatePath } from "next/cache"
+import { uploadTransactionFilesAction } from "../transactions/actions"
 
 export async function importerReleveAction(formData: FormData) {
   const user = await getCurrentUser()
@@ -36,15 +37,21 @@ export async function importerReleveAction(formData: FormData) {
 // transactionId null = délier
 export async function lierAction(ligneId: string, transactionId: string | null) {
   const user = await getCurrentUser()
-  await prisma.ligneBancaire.updateMany({ where: { id: ligneId, userId: user.id }, data: { transactionId } })
+  await lier(user.id, ligneId, transactionId)
   revalidatePath("/releves")
 }
 
 // paiement sans ticket (frais bancaires, virement reçu…) : crée la transaction depuis la ligne
 export async function creerDepuisLigneAction(ligneId: string) {
+  await creerDepuisLigne(ligneId, "sans justificatif")
+  revalidatePath("/releves")
+}
+
+async function creerDepuisLigne(ligneId: string, precision: string) {
   const user = await getCurrentUser()
   const l = await prisma.ligneBancaire.findFirst({ where: { id: ligneId, userId: user.id } })
-  if (!l || l.transactionId) return
+  if (!l) return null
+  if (l.transactionId) return l.transactionId
   const settings = await getSettings(user.id)
   const t = await createTransaction(user.id, {
     name: l.libelle.slice(0, 120),
@@ -54,17 +61,36 @@ export async function creerDepuisLigneAction(ligneId: string) {
     type: l.montant < 0 ? "expense" : "income",
     issuedAt: l.date,
     categoryCode: settings.default_category || null,
-    note: `Créée depuis le relevé ${l.compte}, sans justificatif.`,
+    note: `Créée depuis le relevé ${l.compte}, ${precision}.`,
   })
   await prisma.ligneBancaire.update({ where: { id: l.id }, data: { transactionId: t.id } })
+  return t.id
+}
+
+// ticket glissé sur une ligne du relevé : joint à sa transaction (créée depuis la ligne s'il n'y en a pas)
+export async function deposerSurLigneAction(ligneId: string, formData: FormData) {
+  const fichiers = formData.getAll("files").filter((f): f is File => f instanceof File && f.size > 0)
+  if (!fichiers.length) return { success: false, error: "Aucun fichier" }
+  if (fichiers.some((f) => !/^(image\/|application\/pdf)/.test(f.type)))
+    return { success: false, error: "Seulement des images ou des PDF" }
+  const id = await creerDepuisLigne(ligneId, "ticket ajouté depuis le relevé")
+  if (!id) return { success: false, error: "Ligne introuvable" }
+  const fd = new FormData()
+  fd.set("transactionId", id)
+  fichiers.forEach((f) => fd.append("files", f))
+  const r = await uploadTransactionFilesAction(fd)
   revalidatePath("/releves")
+  return { success: r.success, error: r.error }
 }
 
 // ✕ : annule une transaction créée depuis le relevé (sans justificatif) → la ligne redevient « sans pièce ».
 // Une transaction avec un ticket n'est jamais supprimée d'ici (seulement « Délier »).
 export async function annulerCreeeAction(ligneId: string) {
   const user = await getCurrentUser()
-  const l = await prisma.ligneBancaire.findFirst({ where: { id: ligneId, userId: user.id }, include: { transaction: true } })
+  const l = await prisma.ligneBancaire.findFirst({
+    where: { id: ligneId, userId: user.id },
+    include: { transaction: true },
+  })
   const t = l?.transaction
   if (!t || (Array.isArray(t.files) && t.files.length > 0)) return
   await deleteTransaction(t.id, user.id)

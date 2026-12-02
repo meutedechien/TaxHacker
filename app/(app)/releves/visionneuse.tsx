@@ -24,7 +24,11 @@ export type Piece = {
 // lien dans le tableau → ouvre la visionneuse sur la pièce n° i (un événement évite de passer tout le tableau en client)
 export function LienPiece({ i, children }: { i: number; children: React.ReactNode }) {
   return (
-    <button type="button" className="text-left underline" onClick={() => window.dispatchEvent(new CustomEvent("piece", { detail: i }))}>
+    <button
+      type="button"
+      className="text-left underline"
+      onClick={() => window.dispatchEvent(new CustomEvent("piece", { detail: i }))}
+    >
       {children}
     </button>
   )
@@ -67,7 +71,11 @@ export function Visionneuse({ pieces }: { pieces: Piece[] }) {
                   p.fichiers.map((f) => (
                     <a key={f.id} href={`/files/download/${f.id}`} target="_blank" title={f.nom}>
                       {/* eslint-disable-next-line @next/next/no-img-element -- aperçu généré par le serveur */}
-                      <img src={`/files/preview/${f.id}`} alt={f.nom} className="w-full rounded-md border object-contain" />
+                      <img
+                        src={`/files/preview/${f.id}`}
+                        alt={f.nom}
+                        className="w-full rounded-md border object-contain"
+                      />
                     </a>
                   ))
                 ) : (
@@ -98,10 +106,22 @@ export function Visionneuse({ pieces }: { pieces: Piece[] }) {
               </dl>
             </div>
             <div className="flex items-center gap-2">
-              <Button variant="outline" size="icon" onClick={() => aller(-1)} title="Précédente (←)" disabled={pieces.length < 2}>
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={() => aller(-1)}
+                title="Précédente (←)"
+                disabled={pieces.length < 2}
+              >
                 <ChevronLeft />
               </Button>
-              <Button variant="outline" size="icon" onClick={() => aller(1)} title="Suivante (→)" disabled={pieces.length < 2}>
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={() => aller(1)}
+                title="Suivante (→)"
+                disabled={pieces.length < 2}
+              >
                 <ChevronRight />
               </Button>
               <Button asChild className="ml-auto">

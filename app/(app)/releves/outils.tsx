@@ -2,7 +2,13 @@
 
 import { Button } from "@/components/ui/button"
 import { useState, useTransition } from "react"
-import { annulerCreeeAction, creerDepuisLigneAction, importerReleveAction, lierAction } from "./actions"
+import {
+  annulerCreeeAction,
+  creerDepuisLigneAction,
+  deposerSurLigneAction,
+  importerReleveAction,
+  lierAction,
+} from "./actions"
 
 export function FormulaireImport({ comptes }: { comptes: string[] }) {
   const [enCours, demarrer] = useTransition()
@@ -28,7 +34,13 @@ export function FormulaireImport({ comptes }: { comptes: string[] }) {
     >
       <label className="flex flex-col gap-1 text-sm">
         Compte
-        <input name="compte" list="comptes" required defaultValue={comptes[0] || "PostFinance"} className="rounded-md border px-3 py-2" />
+        <input
+          name="compte"
+          list="comptes"
+          required
+          defaultValue={comptes[0] || "PostFinance"}
+          className="rounded-md border px-3 py-2"
+        />
         <datalist id="comptes">
           {comptes.map((c) => (
             <option key={c} value={c} />
@@ -55,7 +67,13 @@ export function FormulaireImport({ comptes }: { comptes: string[] }) {
 function Petit({ onClick, children }: { onClick: () => Promise<unknown>; children: React.ReactNode }) {
   const [enCours, demarrer] = useTransition()
   return (
-    <Button size="sm" variant="outline" className="h-7 px-2 text-xs" disabled={enCours} onClick={() => demarrer(async () => void (await onClick()))}>
+    <Button
+      size="sm"
+      variant="outline"
+      className="h-7 px-2 text-xs"
+      disabled={enCours}
+      onClick={() => demarrer(async () => void (await onClick()))}
+    >
       {enCours ? "…" : children}
     </Button>
   )
@@ -64,7 +82,9 @@ function Petit({ onClick, children }: { onClick: () => Promise<unknown>; childre
 export const BoutonLier = ({ ligneId, transactionId }: { ligneId: string; transactionId: string }) => (
   <Petit onClick={() => lierAction(ligneId, transactionId)}>C&apos;est elle</Petit>
 )
-export const BoutonDelier = ({ ligneId }: { ligneId: string }) => <Petit onClick={() => lierAction(ligneId, null)}>Délier</Petit>
+export const BoutonDelier = ({ ligneId }: { ligneId: string }) => (
+  <Petit onClick={() => lierAction(ligneId, null)}>Délier</Petit>
+)
 export const BoutonCreer = ({ ligneId }: { ligneId: string }) => (
   <Petit onClick={() => creerDepuisLigneAction(ligneId)}>Créer la transaction</Petit>
 )
@@ -74,8 +94,40 @@ export const BoutonAnnuler = ({ ligneId }: { ligneId: string }) => (
     variant="ghost"
     title="Supprimer cette transaction sans justificatif (la ligne redevient « sans pièce »)"
     className="h-7 w-7 p-0 text-base"
-    onClick={() => confirm("Supprimer cette transaction ? La ligne redeviendra « sans pièce ».") && annulerCreeeAction(ligneId)}
+    onClick={() =>
+      confirm("Supprimer cette transaction ? La ligne redeviendra « sans pièce ».") && annulerCreeeAction(ligneId)
+    }
   >
     ✕
   </Button>
 )
+
+// ligne du tableau qui accepte un ticket glissé dessus (images, PDF)
+export function LigneDepot({ ligneId, children }: { ligneId: string; children: React.ReactNode }) {
+  const [survol, setSurvol] = useState(false)
+  const [etat, setEtat] = useState("")
+  return (
+    <tr
+      className={`border-t align-top ${survol ? "bg-primary/10 outline-2 outline-dashed outline-primary" : ""}`}
+      onDragOver={(e) => {
+        if (!e.dataTransfer.types.includes("Files")) return
+        e.preventDefault()
+        setSurvol(true)
+      }}
+      onDragLeave={() => setSurvol(false)}
+      onDrop={async (e) => {
+        e.preventDefault()
+        setSurvol(false)
+        const fd = new FormData()
+        for (const f of e.dataTransfer.files) fd.append("files", f)
+        setEtat("Envoi…")
+        const r = await deposerSurLigneAction(ligneId, fd)
+        setEtat(r.success ? "" : `✖ ${r.error}`)
+      }}
+      title="Glisse un ticket ici pour le joindre à cette ligne"
+    >
+      {children}
+      {etat && <td className="p-2 text-xs">{etat}</td>}
+    </tr>
+  )
+}

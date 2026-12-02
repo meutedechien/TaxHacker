@@ -32,7 +32,12 @@ export async function analyserFichier(user: User, file: File): Promise<ActionSta
     categories,
     projects
   )
-  const results = await analyzeTransaction(prompt, fieldsToJsonSchema(fields), attachments, file.id, user.id)
+  // qui est « nous » : sans ça, le modèle prend l'émetteur d'une facture de l'asso pour le fournisseur
+  const nous = user.businessName || user.name
+  const contexte = nous
+    ? `The organization using this software is "${nous}". If the document is an invoice ISSUED BY "${nous}" (its name or bank details appear as the sender / payable to), it is an INCOME: set type to "income" and merchant to the CUSTOMER the invoice is addressed to. Otherwise it is an expense and merchant is the shop or supplier. Never use "${nous}" as merchant.\n\n`
+    : ""
+  const results = await analyzeTransaction(contexte + prompt, fieldsToJsonSchema(fields), attachments, file.id, user.id)
   if (results.data?.tokensUsed && results.data.tokensUsed > 0) {
     await updateUser(user.id, { aiBalance: { decrement: 1 } })
   }

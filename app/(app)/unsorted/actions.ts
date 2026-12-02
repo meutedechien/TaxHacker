@@ -74,6 +74,9 @@ export async function saveFileAsTransactionAction(
       })
     }
 
+    if (formData.get("enAttente") === "1")
+      await prisma.transaction.update({ where: { id: transaction.id }, data: { enAttente: true } })
+
     // Move file to processed location
     const userUploadsDirectory = getUserUploadsDirectory(user)
     const originalFileName = path.basename(file.path)

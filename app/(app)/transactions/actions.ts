@@ -22,6 +22,7 @@ import {
   findDuplicateTransaction,
 } from "@/models/transactions"
 import { updateUser } from "@/models/users"
+import { prisma } from "@/lib/db"
 import { Transaction } from "@/prisma/client"
 import { randomUUID } from "crypto"
 import { mkdir, writeFile } from "fs/promises"
@@ -83,7 +84,15 @@ export async function saveTransactionAction(
       return { success: false, error: validatedForm.error.message }
     }
 
-    const transaction = await updateTransaction(transactionId, user.id, validatedForm.data)
+    let transaction = await updateTransaction(transactionId, user.id, validatedForm.data)
+    if (formData.get("enAttenteChamp")) {
+      const enAttente = formData.get("enAttente") === "1"
+      if (enAttente !== transaction.enAttente)
+        transaction = await prisma.transaction.update({
+          where: { id: transaction.id },
+          data: { enAttente, payeLe: enAttente ? null : new Date() },
+        })
+    }
 
     revalidatePath("/transactions")
     return { success: true, data: transaction }

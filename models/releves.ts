@@ -21,10 +21,22 @@ export async function pointerAuto(userId: string) {
   let n = 0
   for (const l of lignes)
     if (!l.transactionId && candidates.get(l.id)?.length === 1) {
-      await prisma.ligneBancaire.update({ where: { id: l.id }, data: { transactionId: candidates.get(l.id)![0].id } })
+      await lier(userId, l.id, candidates.get(l.id)![0].id)
       n++
     }
   return n
+}
+
+// relie (ou délie, transactionId null) une ligne ; une facture « pas encore payée » devient payée à la date de la banque
+export async function lier(userId: string, ligneId: string, transactionId: string | null) {
+  const l = await prisma.ligneBancaire.findFirst({ where: { id: ligneId, userId } })
+  if (!l) return
+  await prisma.ligneBancaire.update({ where: { id: l.id }, data: { transactionId } })
+  if (transactionId)
+    await prisma.transaction.updateMany({ where: { id: transactionId, userId, enAttente: true }, data: { enAttente: false, payeLe: l.date } })
+  else if (l.transactionId)
+    // délier annule le « payée » qu'avait mis cette ligne
+    await prisma.transaction.updateMany({ where: { id: l.transactionId, userId, enAttente: false, payeLe: l.date }, data: { enAttente: true, payeLe: null } })
 }
 
 // ponytail: tout en mémoire, une association = quelques milliers de lignes par an ; filtrer par année au-delà
@@ -42,9 +54,9 @@ export async function rapprochement(userId: string) {
   const tx = await prisma.transaction.findMany({
     where: {
       userId,
-      issuedAt: { gte: new Date(Math.min(...dates) - 5 * JOUR), lte: new Date(Math.max(...dates) + 5 * JOUR) },
+      OR: [{ issuedAt: { gte: new Date(Math.min(...dates) - 5 * JOUR), lte: new Date(Math.max(...dates) + 5 * JOUR) } }, { enAttente: true }],
     },
-    select: { id: true, name: true, merchant: true, issuedAt: true, total: true, convertedTotal: true, currencyCode: true, convertedCurrencyCode: true, type: true },
+    select: { id: true, name: true, merchant: true, issuedAt: true, total: true, convertedTotal: true, currencyCode: true, convertedCurrencyCode: true, type: true, enAttente: true },
   })
   for (const l of libres) {
     const sens = l.montant < 0 ? "expense" : "income"
@@ -58,7 +70,10 @@ export async function rapprochement(userId: string) {
             t.type === sens &&
             ((t.total === abs && t.currencyCode === l.devise) || (t.convertedTotal === abs && t.convertedCurrencyCode === l.devise)) &&
             t.issuedAt &&
-            Math.abs(t.issuedAt.getTime() - l.date.getTime()) <= 5 * JOUR
+            // facture pas encore payée : réglée jusqu'à 6 mois après son émission
+            (t.enAttente
+              ? l.date.getTime() - t.issuedAt.getTime() >= -5 * JOUR && l.date.getTime() - t.issuedAt.getTime() <= 180 * JOUR
+              : Math.abs(t.issuedAt.getTime() - l.date.getTime()) <= 5 * JOUR)
         )
         .sort((a, b) => Math.abs(a.issuedAt!.getTime() - l.date.getTime()) - Math.abs(b.issuedAt!.getTime() - l.date.getTime()))
     )

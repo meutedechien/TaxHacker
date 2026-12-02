@@ -143,6 +143,15 @@ export default function TransactionEditForm({
         />
       </div>
 
+      <label className="flex items-center gap-2 text-sm">
+        <input type="hidden" name="enAttenteChamp" value="1" />
+        <input type="checkbox" name="enAttente" value="1" defaultChecked={transaction.enAttente} className="h-4 w-4" />
+        Pas encore payée
+        {transaction.payeLe && !transaction.enAttente && (
+          <span className="text-muted-foreground">(payée le {new Date(transaction.payeLe).toLocaleDateString("fr-CH")})</span>
+        )}
+      </label>
+
       <div className="flex flex-row flex-grow gap-4">
         <FormInput
           title={fieldMap.issuedAt.name}

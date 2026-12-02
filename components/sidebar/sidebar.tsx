@@ -166,7 +166,7 @@ export function AppSidebar({
                   <SidebarMenuButton asChild>
                     <Link href="/remboursements">
                       <HandCoins />
-                      <span>À rembourser</span>
+                      <span>En attente</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItemWithHighlight>

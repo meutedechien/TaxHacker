@@ -200,6 +200,8 @@ model Transaction {
   membre                Membre?   @relation(fields: [membreId], references: [id], onDelete: SetNull)
   aRembourser           Boolean   @default(false) @map("a_rembourser")
   rembourseLe           DateTime? @map("rembourse_le")
+  enAttente             Boolean   @default(false) @map("en_attente") // facture pas encore payée
+  payeLe                DateTime? @map("paye_le")
 
   @@index([userId])
   @@index([projectCode])
