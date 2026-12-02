@@ -55,7 +55,7 @@ $("#fEnvoi").onsubmit = async (e) => {
   b.disabled = true; b.textContent = "Envoi…"; f.classList.add("envoi"); $("#msg").textContent = ""
   try {
     const r = await appel("envoyer", new FormData(f))
-    $("#msg").className = "ok"; $("#msg").textContent = "✔ " + r.count + " envoyé" + (r.count > 1 ? "s" : "") + ". Merci !" + (r.erreur ? "\n" + r.erreur : ""); f.reset()
+    $("#msg").className = "ok"; $("#msg").textContent = "✔ " + r.count + " envoyé" + (r.count > 1 ? "s" : "") + ". Merci !" + (r.erreur ? "\\n" + r.erreur : ""); f.reset()
   } catch (err) { $("#msg").className = "erreur"; $("#msg").textContent = err.message }
   f.classList.remove("envoi"); b.disabled = false; b.textContent = "📷 Envoyer"; liste()
 }

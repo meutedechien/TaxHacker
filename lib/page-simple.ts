@@ -7,7 +7,7 @@ export function pageSimple(titre: string, corps: string, script = "") {
 <meta name="robots" content="noindex"><title>${echapper(titre)}</title><style>
 :root { --fond:#f6f5f1; --texte:#18181b; --carte:#fff; --bord:#dcdad3; --discret:#6b6a64; --prim:#18181b; --surprim:#fff; --accent:#e8590c; }
 @media (prefers-color-scheme: dark) { :root { --fond:#141413; --texte:#ecebe6; --carte:#1f1f1d; --bord:#383733; --discret:#a3a29b; --prim:#ecebe6; --surprim:#141413; } }
-* { box-sizing:border-box } body { margin:0; background:var(--fond); color:var(--texte); font:16px/1.45 system-ui,-apple-system,sans-serif; }
+[hidden] { display:none !important } * { box-sizing:border-box } body { margin:0; background:var(--fond); color:var(--texte); font:16px/1.45 system-ui,-apple-system,sans-serif; }
 main { max-width:460px; margin:0 auto; padding:20px 16px 40px; display:flex; flex-direction:column; gap:16px; }
 h1 { font-size:24px; margin:8px 0 0; } .nb { color:var(--discret); font-size:14px; margin:0; }
 .carte { background:var(--carte); border:1px solid var(--bord); border-radius:14px; padding:16px; display:flex; flex-direction:column; gap:12px; }
