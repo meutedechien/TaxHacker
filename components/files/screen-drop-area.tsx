@@ -18,7 +18,16 @@ export default function ScreenDropArea({ children }: { children: React.ReactNode
   const dragCounter = useRef(0)
   const { transactionId } = useParams()
 
+  // page qui a ses propres zones de dépôt (lignes du relevé) : pas de grand cadre « Envoyer »,
+  // et on laisse l'événement aller jusqu'à elles ; ailleurs sur la page, le fichier n'est pas ouvert par le navigateur
+  const pageAvecDepots = (e: { preventDefault: () => void }) => {
+    if (!document.querySelector("[data-depot]")) return false
+    e.preventDefault()
+    return true
+  }
+
   const handleDragEnter = (e: React.DragEvent<HTMLDivElement>) => {
+    if (pageAvecDepots(e)) return
     e.preventDefault()
     e.stopPropagation()
 
@@ -42,11 +51,13 @@ export default function ScreenDropArea({ children }: { children: React.ReactNode
   }
 
   const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    if (pageAvecDepots(e)) return
     e.preventDefault()
     e.stopPropagation()
   }
 
   const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
+    if (pageAvecDepots(e)) return
     e.preventDefault()
     e.stopPropagation()
     dragCounter.current--
@@ -58,6 +69,7 @@ export default function ScreenDropArea({ children }: { children: React.ReactNode
 
   const handleDrop = useCallback(
     async (e: React.DragEvent<HTMLDivElement>) => {
+      if (pageAvecDepots(e)) return
       e.preventDefault()
       e.stopPropagation()
 

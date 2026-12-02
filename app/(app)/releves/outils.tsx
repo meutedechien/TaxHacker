@@ -108,6 +108,7 @@ export function LigneDepot({ ligneId, children }: { ligneId: string; children: R
   const [etat, setEtat] = useState("")
   return (
     <tr
+      data-depot
       className={`border-t align-top ${survol ? "bg-primary/10 outline-2 outline-dashed outline-primary" : ""}`}
       onDragOver={(e) => {
         if (!e.dataTransfer.types.includes("Files")) return
