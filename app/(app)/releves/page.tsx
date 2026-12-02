@@ -127,12 +127,8 @@ export default async function RelevesPage({
                   return (
                     <LigneDepot key={l.id} ligneId={l.id}>
                       <td className="whitespace-nowrap p-2">{l.date.toLocaleDateString("fr-CH")}</td>
-                      <td className="p-2">
-                        {l.libelle}
-                        {!compte && comptes.length > 1 && (
-                          <div className="text-xs text-muted-foreground">{l.compte}</div>
-                        )}
-                      </td>
+                      {!compte && <td className="whitespace-nowrap p-2 text-muted-foreground">{l.compte}</td>}
+                      <td className="min-w-64 max-w-md p-2">{l.libelle}</td>
                       <td
                         className={`whitespace-nowrap p-2 text-right font-medium ${l.montant < 0 ? "text-red-600" : "text-green-700"}`}
                       >
