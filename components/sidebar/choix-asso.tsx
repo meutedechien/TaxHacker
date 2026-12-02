@@ -7,7 +7,15 @@ import { useEffect, useRef, useState, useTransition } from "react"
 
 // passer d'une association à l'autre : discret (la plupart n'en ont qu'une),
 // en bas de la barre : le lien s'ouvre en menu vers le haut (inspiré de uselayouts smooth-dropdown, en CSS seul)
-export function ChoixAsso({ assos, assoId }: { assos: { id: string; nom: string }[]; assoId?: string }) {
+export function ChoixAsso({
+  assos,
+  assoId,
+  compte,
+}: {
+  assos: { id: string; nom: string }[]
+  assoId?: string
+  compte: { nom: string; image: string }
+}) {
   const [ouvert, setOuvert] = useState(false)
   const [enCours, demarrer] = useTransition()
   const boite = useRef<HTMLDivElement>(null)
@@ -43,7 +51,7 @@ export function ChoixAsso({ assos, assoId }: { assos: { id: string; nom: string 
     <div
       ref={boite}
       className={cn(
-        "mx-2 overflow-hidden rounded-xl border transition-[background-color,border-color,box-shadow] duration-300",
+        "overflow-hidden rounded-xl border transition-[background-color,border-color,box-shadow] duration-300",
         ouvert ? "border-border bg-background shadow-lg" : "border-transparent"
       )}
     >
@@ -77,10 +85,17 @@ export function ChoixAsso({ assos, assoId }: { assos: { id: string; nom: string 
         aria-expanded={ouvert}
         disabled={enCours}
         onClick={() => setOuvert(!ouvert)}
-        className="flex w-full items-center gap-1 px-2 py-1 text-xs text-muted-foreground hover:text-foreground"
+        title={compte.nom}
+        className="flex w-full items-center gap-2 rounded-xl p-1.5 text-left hover:bg-muted"
       >
-        <span className="truncate">{enCours ? "Changement…" : ouvert ? "Associations" : "Changer d’association"}</span>
-        <ChevronsUpDown className="ml-auto h-3.5 w-3.5 shrink-0" />
+        {/* eslint-disable-next-line @next/next/no-img-element -- avatar ou initiales de l'asso */}
+        <img src={compte.image} alt="" className="h-8 w-8 shrink-0 rounded-full border object-cover" />
+        {/* compte connecté (on voit qu'on est au bon endroit) + lien discret pour changer */}
+        <span className="grid min-w-0 flex-1 leading-tight group-data-[collapsible=icon]:hidden">
+          <span className="truncate text-sm font-semibold">{compte.nom}</span>
+          <span className="truncate text-xs text-muted-foreground">{enCours ? "Changement…" : "Changer d’association"}</span>
+        </span>
+        <ChevronsUpDown className="h-4 w-4 shrink-0 text-muted-foreground group-data-[collapsible=icon]:hidden" />
       </button>
     </div>
   )

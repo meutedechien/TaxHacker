@@ -222,7 +222,6 @@ export function AppSidebar({
         </SidebarContent>
         <SidebarRail />
         <SidebarFooter>
-          {open && <ChoixAsso assos={assos} assoId={assoId} />}
           <SidebarGroup>
             <SidebarGroupContent>
               <SidebarMenu>
@@ -263,6 +262,7 @@ export function AppSidebar({
               </SidebarGroupContent>
             </SidebarGroup>
           )}
+          <ChoixAsso assos={assos} assoId={assoId} compte={{ nom: accountTitle, image: profile.avatar || `/icone-asso?${assoId}` }} />
         </SidebarFooter>
       </Sidebar>
     </>
