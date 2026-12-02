@@ -97,3 +97,56 @@
     -moz-appearance: textfield;
   }
 }
+
+/* Style d'essai « Risographie » (sélecteur de styles), actif seulement avec le cookie th_style=riso
+   → bascule par /style-essai ; le style actuel reste celui par défaut. */
+html[data-style="riso"] {
+  --background: 40 45% 94%;
+  --foreground: 224 65% 33%;
+  --card: 42 62% 96%;
+  --card-foreground: 224 65% 33%;
+  --popover: 42 62% 96%;
+  --popover-foreground: 224 65% 33%;
+  --primary: 346 100% 65%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 345 100% 92%;
+  --secondary-foreground: 224 65% 33%;
+  --muted: 345 100% 92%;
+  --muted-foreground: 221 38% 44%;
+  --accent: 345 100% 92%;
+  --accent-foreground: 224 65% 33%;
+  --border: 224 65% 33%;
+  --input: 224 65% 33%;
+  --ring: 346 100% 65%;
+  --radius: 2px;
+  --sidebar-background: 42 62% 96%;
+  --sidebar-foreground: 224 65% 33%;
+  --sidebar-primary: 346 100% 65%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 345 100% 92%;
+  --sidebar-accent-foreground: 224 65% 33%;
+  --sidebar-border: 224 65% 33%;
+  --sidebar-ring: 346 100% 65%;
+}
+html[data-style="riso"] body {
+  font-family: "Archivo", system-ui, sans-serif;
+  background: radial-gradient(rgba(29, 58, 138, 0.1) 1px, transparent 1px) 0 0 / 5px 5px, hsl(var(--background));
+}
+html[data-style="riso"] :is(h1, h2, h3, h4) {
+  font-family: "Archivo Black", system-ui, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+html[data-style="riso"] .bg-white { background-color: hsl(var(--card)); }
+html[data-style="riso"] .text-black { color: hsl(var(--foreground)); }
+html[data-style="riso"] :is(.border, .border-t, .border-b) { border-width: 2px; }
+/* cartes « relief » */
+html[data-style="riso"] .bg-card {
+  border-width: 2px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 3px 0 hsl(var(--border)), 0 8px 16px rgba(0, 0, 0, 0.08);
+}
+/* champs « pilule » */
+html[data-style="riso"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select) {
+  border-radius: 999px;
+  padding-inline: 14px;
+}

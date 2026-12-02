@@ -1,5 +1,6 @@
 import config from "@/lib/config"
 import type { Metadata, Viewport } from "next"
+import { cookies } from "next/headers"
 import "./globals.css"
 
 export const metadata: Metadata = {
@@ -42,9 +43,16 @@ export const viewport: Viewport = {
   userScalable: false,
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const riso = (await cookies()).get("th_style")?.value === "riso" // style d'essai, voir /style-essai
   return (
-    <html lang="fr">
+    <html lang="fr" data-style={riso ? "riso" : undefined}>
+      {riso && (
+        <head>
+          {/* eslint-disable-next-line @next/next/no-page-custom-font -- seulement pour l'essai */}
+          <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;700&display=swap" />
+        </head>
+      )}
       <body className="min-h-screen bg-white antialiased">{children}</body>
     </html>
   )

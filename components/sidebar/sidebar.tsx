@@ -36,6 +36,7 @@ import {
   CreditCard,
   FolderSync,
   Landmark,
+  Palette,
   HandCoins,
   Users,
 } from "lucide-react"
@@ -225,6 +226,15 @@ export function AppSidebar({
           <SidebarGroup>
             <SidebarGroupContent>
               <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton asChild>
+                    {/* lien simple (pas Link) : la page doit se recharger pour changer de style */}
+                    <a href="/style-essai">
+                      <Palette />
+                      Style d’essai ⇄ actuel
+                    </a>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
                 <SidebarMenuItem>
                   <SidebarMenuButton asChild>
                     <Link href="/import/csv">
