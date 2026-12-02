@@ -1,5 +1,6 @@
 "use server"
 
+import { prisma } from "@/lib/db"
 import { envoyerTrie } from "@/lib/cloud"
 
 import { transactionFormSchema } from "@/forms/transactions"
@@ -64,6 +65,14 @@ export async function saveFileAsTransactionAction(
     }
 
     const transaction = await createTransaction(user.id, validatedForm.data)
+    // ticket envoyé par un membre : on garde qui, et s'il faut le rembourser
+    const meta = (file.metadata ?? {}) as Record<string, unknown>
+    if (typeof meta.membreId === "string") {
+      await prisma.transaction.update({
+        where: { id: transaction.id },
+        data: { membreId: meta.membreId, aRembourser: meta.aRembourser === true },
+      })
+    }
 
     // Move file to processed location
     const userUploadsDirectory = getUserUploadsDirectory(user)

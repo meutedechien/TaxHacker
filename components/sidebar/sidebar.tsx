@@ -36,6 +36,8 @@ import {
   CreditCard,
   FolderSync,
   Landmark,
+  HandCoins,
+  Users,
 } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
@@ -60,6 +62,7 @@ const settingsItems = [
   { title: "Devises", href: "/settings/currencies", icon: Coins },
   { title: "Paiements", href: "/settings/payments", icon: CreditCard },
   { title: "Dossiers", href: "/settings/cloud", icon: FolderSync },
+  { title: "Membres", href: "/settings/membres", icon: Users },
   { title: "Sauvegarde et restauration", href: "/settings/backups", icon: DatabaseBackup },
 ]
 
@@ -149,6 +152,15 @@ export function AppSidebar({
                       )}
                       {notification && notification.code === "sidebar.unsorted" && notification.message && <Blinker />}
                       <span></span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItemWithHighlight>
+
+                <SidebarMenuItemWithHighlight href="/remboursements">
+                  <SidebarMenuButton asChild>
+                    <Link href="/remboursements">
+                      <HandCoins />
+                      <span>À rembourser</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItemWithHighlight>

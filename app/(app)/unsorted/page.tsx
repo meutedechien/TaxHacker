@@ -79,6 +79,16 @@ export default async function UnsortedPage() {
             </div>
 
             <div className="w-full">
+              {(() => {
+                const m = (file.metadata ?? {}) as { membreNom?: string; aRembourser?: boolean; description?: string }
+                return m.membreNom ? (
+                  <p className="mb-3 rounded-md border bg-white px-3 py-2 text-sm">
+                    📨 Envoyé par <b>{m.membreNom}</b>
+                    {m.aRembourser ? " · payé avec son argent : à rembourser" : ""}
+                    {m.description ? ` · « ${m.description} »` : ""}
+                  </p>
+                ) : null
+              })()}
               <AnalyzeForm
                 file={file}
                 categories={categories}

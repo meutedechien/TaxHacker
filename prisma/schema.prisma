@@ -40,6 +40,7 @@ model User {
   appData             AppData[]
   progress            Progress[]
   lignesBancaires     LigneBancaire[]
+  membres             Membre[]
 
   @@map("users")
 }
@@ -195,6 +196,10 @@ model Transaction {
   updatedAt             DateTime  @updatedAt @map("updated_at")
   text                  String?
   lignesBancaires       LigneBancaire[]
+  membreId              String?   @map("membre_id") @db.Uuid
+  membre                Membre?   @relation(fields: [membreId], references: [id], onDelete: SetNull)
+  aRembourser           Boolean   @default(false) @map("a_rembourser")
+  rembourseLe           DateTime? @map("rembourse_le")
 
   @@index([userId])
   @@index([projectCode])
@@ -261,4 +266,19 @@ model LigneBancaire {
   @@unique([userId, empreinte])
   @@index([userId, date])
   @@map("lignes_bancaires")
+}
+
+// membre de l'asso : envoie ses tickets depuis un lien personnel + un code
+model Membre {
+  id           String        @id @default(uuid()) @db.Uuid
+  userId       String        @map("user_id") @db.Uuid
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  nom          String
+  jeton        String        @unique // partie secrète du lien
+  code         String // haché (scrypt)
+  actif        Boolean       @default(true)
+  createdAt    DateTime      @default(now()) @map("created_at")
+  transactions Transaction[]
+
+  @@map("membres")
 }
