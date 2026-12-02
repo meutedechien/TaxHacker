@@ -11,7 +11,9 @@ export function Membres({ membres }: { membres: M[] }) {
   const [nom, setNom] = useState("")
   const [codes, setCodes] = useState<Record<string, string>>({})
   const [copie, setCopie] = useState("")
-  const montrer = (r: { ok: boolean; id?: string; code?: string; erreur?: string }) => r.ok && r.id && setCodes((c) => ({ ...c, [r.id!]: r.code! }))
+  const montrer = (r: { ok: boolean; id?: string; code?: string; erreur?: string }) => {
+    if (r.ok && r.id) setCodes((c) => ({ ...c, [r.id!]: r.code! }))
+  }
   const copier = async (m: M) => {
     const code = codes[m.id]
     await navigator.clipboard.writeText(`Pour envoyer tes tickets à l'asso : ${m.lien}${code ? `\nTon code : ${code}` : ""}`)
