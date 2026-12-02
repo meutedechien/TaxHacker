@@ -22,7 +22,7 @@ export async function ajouterMembreAction(nom: string) {
 export async function nouveauCodeAction(id: string) {
   const user = await getCurrentUser()
   const code = nouveauCode()
-  await prisma.membre.updateMany({ where: { id, userId: user.id }, data: { code: hacher(code) } })
+  await prisma.membre.updateMany({ where: { id, userId: user.id }, data: { code: hacher(code), codeProvisoire: true } })
   return { ok: true as const, id, code }
 }
 
@@ -36,5 +36,12 @@ export async function activerMembreAction(id: string, actif: boolean) {
 export async function nouveauLienAction(id: string) {
   const user = await getCurrentUser()
   await prisma.membre.updateMany({ where: { id, userId: user.id }, data: { jeton: randomBytes(18).toString("base64url") } })
+  revalidatePath("/settings/membres")
+}
+
+// ses transactions restent (sans nom de membre), ses tickets en attente aussi
+export async function supprimerMembreAction(id: string) {
+  const user = await getCurrentUser()
+  await prisma.membre.deleteMany({ where: { id, userId: user.id } })
   revalidatePath("/settings/membres")
 }

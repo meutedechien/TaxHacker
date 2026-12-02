@@ -277,6 +277,7 @@ model Membre {
   jeton        String        @unique // partie secrète du lien
   code         String // haché (scrypt)
   actif        Boolean       @default(true)
+  codeProvisoire Boolean     @default(true) @map("code_provisoire") // donné par l'admin, à changer par le membre
   createdAt    DateTime      @default(now()) @map("created_at")
   transactions Transaction[]
 

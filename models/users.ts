@@ -1,3 +1,5 @@
+import { COOKIE_ASSO } from "@/lib/associations"
+import { cookies } from "next/headers"
 import { prisma } from "@/lib/db"
 import { Prisma } from "@/prisma/client"
 import { cache } from "react"
@@ -15,6 +17,14 @@ export const getSelfHostedUser = cache(async () => {
     return null // fix for CI, do not remove
   }
 
+  // association choisie (cookie), sinon la première
+  try {
+    const id = (await cookies()).get(COOKIE_ASSO)?.value
+    if (id && /^[0-9a-f-]{36}$/.test(id)) {
+      const u = await prisma.user.findUnique({ where: { id } })
+      if (u) return u
+    }
+  } catch {} // hors requête (scripts) : pas de cookie
   return await prisma.user.findFirst({
     where: { email: SELF_HOSTED_USER.email },
   })

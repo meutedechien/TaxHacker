@@ -9,16 +9,18 @@ export function FormulaireImport({ comptes }: { comptes: string[] }) {
   const [message, setMessage] = useState("")
   return (
     <form
-      className="flex flex-wrap items-end gap-3 rounded-md border p-4"
+      className="flex flex-wrap items-end gap-4 rounded-md border p-5"
       action={(fd) =>
         demarrer(async () => {
           setMessage("")
           const r = await importerReleveAction(fd)
           setMessage(
             r.ok
-              ? r.nouvelles
-                ? `✔ ${r.nouvelles} ligne(s) ajoutée(s) sur ${r.lues} lue(s).`
-                : `Rien de nouveau : les ${r.lues} ligne(s) étaient déjà là.`
+              ? (r.nouvelles
+                  ? `✔ ${r.nouvelles} ligne(s) ajoutée(s) sur ${r.lues} lue(s)`
+                  : `Rien de nouveau : les ${r.lues} ligne(s) étaient déjà là`) +
+                  ` (${r.fichiers} fichier${r.fichiers > 1 ? "s" : ""}).` +
+                  (r.refus.length ? "\n✖ " + r.refus.join("\n✖ ") : "")
               : `✖ ${r.erreur}`
           )
         })
@@ -34,13 +36,18 @@ export function FormulaireImport({ comptes }: { comptes: string[] }) {
         </datalist>
       </label>
       <label className="flex flex-col gap-1 text-sm">
-        Fichier (CSV ou camt.053 XML)
-        <input name="fichiers" type="file" multiple required accept=".csv,.xml,.txt,text/csv,application/xml,text/xml" />
+        Fichiers (CSV ou camt.053 XML)
+        <input name="fichiers" type="file" multiple accept=".csv,.xml,.txt,text/csv,application/xml,text/xml" />
+      </label>
+      <label className="flex flex-col gap-1 text-sm">
+        … ou tout un dossier de l&apos;ordinateur
+        {/* webkitdirectory : le navigateur envoie tous les fichiers du dossier choisi */}
+        <input name="dossier" type="file" multiple {...{ webkitdirectory: "" }} />
       </label>
       <Button type="submit" disabled={enCours}>
         {enCours ? "Import…" : "Importer le relevé"}
       </Button>
-      {message && <p className="w-full text-sm">{message}</p>}
+      {message && <p className="w-full whitespace-pre-line text-sm">{message}</p>}
     </form>
   )
 }

@@ -7,25 +7,30 @@ import { getSettings } from "@/models/settings"
 import { createTransaction } from "@/models/transactions"
 import { revalidatePath } from "next/cache"
 
-const erreur = (e: unknown) => ({ ok: false as const, erreur: e instanceof Error ? e.message.slice(0, 300) : String(e) })
-
 export async function importerReleveAction(formData: FormData) {
   const user = await getCurrentUser()
   const compte = String(formData.get("compte") || "").trim() || "Compte"
-  try {
-    let lues = 0,
-      nouvelles = 0
-    for (const f of formData.getAll("fichiers") as File[]) {
-      if (f.size > 10 * 1024 * 1024) throw new Error(`${f.name} : plus de 10 Mo, est-ce bien un relevé ?`)
+  // fichiers choisis un par un, ou tout un dossier (on n'y garde que les CSV et XML)
+  const fichiers = [...formData.getAll("fichiers"), ...formData.getAll("dossier")].filter(
+    (f): f is File => f instanceof File && f.size > 0 && /\.(csv|xml|txt)$/i.test(f.name)
+  )
+  if (!fichiers.length) return { ok: false as const, erreur: "Aucun relevé CSV ou XML dans ce qui a été choisi." }
+  let lues = 0,
+    nouvelles = 0
+  const refus: string[] = []
+  for (const f of fichiers) {
+    try {
+      if (f.size > 10 * 1024 * 1024) throw new Error("plus de 10 Mo, est-ce bien un relevé ?")
       const r = await importerReleve(user.id, compte, Buffer.from(await f.arrayBuffer()))
       lues += r.lues
       nouvelles += r.nouvelles
+    } catch (e) {
+      refus.push(`${f.name} : ${e instanceof Error ? e.message : e}`)
     }
-    revalidatePath("/releves")
-    return { ok: true as const, lues, nouvelles }
-  } catch (e) {
-    return erreur(e)
   }
+  revalidatePath("/releves")
+  if (refus.length && !lues) return { ok: false as const, erreur: refus.join("\n") }
+  return { ok: true as const, lues, nouvelles, fichiers: fichiers.length, refus }
 }
 
 // transactionId null = délier

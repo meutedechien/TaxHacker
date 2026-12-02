@@ -6,24 +6,24 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { Toaster } from "@/components/ui/sonner"
 import { getCurrentUser, isSubscriptionExpired } from "@/lib/auth"
 import config from "@/lib/config"
+import { listerAssos, nomAsso } from "@/lib/associations"
+import { getSelfHostedUser } from "@/models/users"
 import { getApps } from "@/app/(app)/apps/common"
 import { getUnsortedFilesCount } from "@/models/files"
 import type { Metadata, Viewport } from "next"
 import "../globals.css"
 import { NotificationProvider } from "./context"
 
-export const metadata: Metadata = {
-  title: {
-    template: "%s | TaxHacker",
-    default: config.app.title,
-  },
-  description: config.app.description,
-  icons: {
-    icon: "/favicon.ico",
-    shortcut: "/favicon.ico",
-    apple: "/apple-touch-icon.png",
-  },
-  manifest: "/site.webmanifest",
+// onglet : « Transactions · Tambour ni Trompette », icône aux initiales de l'association ouverte
+export async function generateMetadata(): Promise<Metadata> {
+  const u = await getSelfHostedUser()
+  const nom = u ? nomAsso(u) : config.app.title
+  return {
+    title: { template: `%s · ${nom}`, default: `Comptabilité · ${nom}` },
+    description: config.app.description,
+    icons: { icon: { url: `/icone-asso?${u?.id || ""}`, type: "image/svg+xml" }, apple: "/apple-touch-icon.png" },
+    manifest: "/site.webmanifest",
+  }
 }
 
 export const viewport: Viewport = {
@@ -32,7 +32,7 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser()
-  const [unsortedFilesCount, apps] = await Promise.all([getUnsortedFilesCount(user.id), getApps()])
+  const [unsortedFilesCount, apps, assos] = await Promise.all([getUnsortedFilesCount(user.id), getApps(), listerAssos()])
 
   const userProfile = {
     id: user.id,
@@ -55,6 +55,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             profile={userProfile}
             unsortedFilesCount={unsortedFilesCount}
             isSelfHosted={config.selfHosted.isEnabled}
+            assos={assos.map((a) => ({ id: a.id, nom: nomAsso(a) }))}
+            assoId={user.id}
             apps={apps.map((app) => ({
               id: app.id,
               name: app.manifest.name,

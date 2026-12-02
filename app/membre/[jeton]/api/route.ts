@@ -1,6 +1,6 @@
 // API de la page membre : chaque appel vérifie le lien + le code (en-tête X-Code).
 import { analyserFichier } from "@/ai/analyze-file"
-import { bloque } from "@/lib/secret"
+import { bloque, hacher } from "@/lib/secret"
 import { membreAutorise, ticketsDuMembre } from "@/lib/membres"
 import { ingestUnsortedFile } from "@/lib/uploads"
 import { prisma } from "@/lib/db"
@@ -16,7 +16,14 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ jet
   if (!user) return NextResponse.json({ erreur: "Association introuvable" }, { status: 404 })
   const form = await req.formData()
 
-  if (form.get("action") === "liste") return NextResponse.json({ tickets: await ticketsDuMembre(m.id, user.id) })
+  if (form.get("action") === "liste") return NextResponse.json({ tickets: await ticketsDuMembre(m.id, user.id), provisoire: m.codeProvisoire })
+
+  if (form.get("action") === "code") {
+    const nouveau = String(form.get("nouveau") || "").trim()
+    if (!/^\d{4,8}$/.test(nouveau)) return NextResponse.json({ erreur: "Le code : 4 à 8 chiffres." }, { status: 400 })
+    await prisma.membre.update({ where: { id: m.id }, data: { code: hacher(nouveau), codeProvisoire: false } })
+    return NextResponse.json({ ok: true })
+  }
 
   if (form.get("action") === "envoyer") {
     const description = String(form.get("description") || "").trim().slice(0, 300)

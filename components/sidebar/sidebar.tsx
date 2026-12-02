@@ -45,6 +45,7 @@ import { usePathname } from "next/navigation"
 import { useEffect } from "react"
 import { Blinker } from "./blinker"
 import { SidebarMenuItemWithHighlight } from "./sidebar-item"
+import { ChoixAsso } from "./choix-asso"
 import SidebarUser from "./sidebar-user"
 
 type SidebarApp = {
@@ -71,11 +72,15 @@ export function AppSidebar({
   unsortedFilesCount,
   isSelfHosted,
   apps,
+  assos = [],
+  assoId,
 }: {
   profile: UserProfile
   unsortedFilesCount: number
   isSelfHosted: boolean
   apps: SidebarApp[]
+  assos?: { id: string; nom: string }[]
+  assoId?: string
 }) {
   const { open, setOpenMobile } = useSidebar()
   const pathname = usePathname()
@@ -107,6 +112,7 @@ export function AppSidebar({
               </div>
             </Link>
           )}
+          {open && <ChoixAsso assos={assos} assoId={assoId} />}
         </SidebarHeader>
         <SidebarContent>
           <SidebarGroup>
