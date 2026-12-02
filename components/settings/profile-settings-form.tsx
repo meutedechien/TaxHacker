@@ -8,14 +8,12 @@ import { Separator } from "@/components/ui/separator"
 import { User } from "@/prisma/client"
 import { CircleCheckBig } from "lucide-react"
 import { useActionState } from "react"
-import { SubscriptionPlan } from "./subscription-plan"
 
 export default function ProfileSettingsForm({ user }: { user: User }) {
   const [saveState, saveAction, pending] = useActionState(saveProfileAction, null)
 
   return (
     <div className="space-y-8">
-      <SubscriptionPlan user={user} />
 
       <form action={saveAction} className="space-y-8">
         <div className="space-y-4">
