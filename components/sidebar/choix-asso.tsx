@@ -6,7 +6,7 @@ import { Check, ChevronsUpDown, Plus } from "lucide-react"
 import { useEffect, useRef, useState, useTransition } from "react"
 
 // passer d'une association à l'autre : discret (la plupart n'en ont qu'une),
-// le bouton s'ouvre en menu sur place (inspiré de uselayouts smooth-dropdown, en CSS seul)
+// en bas de la barre : le lien s'ouvre en menu vers le haut (inspiré de uselayouts smooth-dropdown, en CSS seul)
 export function ChoixAsso({ assos, assoId }: { assos: { id: string; nom: string }[]; assoId?: string }) {
   const [ouvert, setOuvert] = useState(false)
   const [enCours, demarrer] = useTransition()
@@ -43,20 +43,10 @@ export function ChoixAsso({ assos, assoId }: { assos: { id: string; nom: string 
     <div
       ref={boite}
       className={cn(
-        "mt-1 overflow-hidden rounded-xl border transition-[background-color,border-color,box-shadow] duration-300",
+        "mx-2 overflow-hidden rounded-xl border transition-[background-color,border-color,box-shadow] duration-300",
         ouvert ? "border-border bg-background shadow-lg" : "border-transparent"
       )}
     >
-      <button
-        type="button"
-        aria-expanded={ouvert}
-        disabled={enCours}
-        onClick={() => setOuvert(!ouvert)}
-        className="flex w-full items-center gap-1 px-2 py-1 text-xs text-muted-foreground hover:text-foreground"
-      >
-        <span className="truncate">{enCours ? "Changement…" : ouvert ? "Associations" : "Changer d’association"}</span>
-        <ChevronsUpDown className="ml-auto h-3.5 w-3.5 shrink-0" />
-      </button>
       {/* hauteur 0fr → 1fr : la boîte grandit, les lignes arrivent l'une après l'autre */}
       <div className={cn("grid transition-[grid-template-rows] duration-300 ease-out", ouvert ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
         <ul className="min-h-0 overflow-hidden px-1">
@@ -64,7 +54,7 @@ export function ChoixAsso({ assos, assoId }: { assos: { id: string; nom: string 
             <li
               key={it.cle}
               style={{ transitionDelay: ouvert ? `${60 + i * 40}ms` : "0ms" }}
-              className={cn("transition-all duration-300", ouvert ? "translate-y-0 opacity-100" : "-translate-y-1 opacity-0", i === items.length - 1 && "mb-1 border-t pt-1")}
+              className={cn("transition-all duration-300", ouvert ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0", i === items.length - 1 && "border-t pt-1", i === 0 && "pt-1")}
             >
               <button
                 type="button"
@@ -82,6 +72,16 @@ export function ChoixAsso({ assos, assoId }: { assos: { id: string; nom: string 
           ))}
         </ul>
       </div>
+      <button
+        type="button"
+        aria-expanded={ouvert}
+        disabled={enCours}
+        onClick={() => setOuvert(!ouvert)}
+        className="flex w-full items-center gap-1 px-2 py-1 text-xs text-muted-foreground hover:text-foreground"
+      >
+        <span className="truncate">{enCours ? "Changement…" : ouvert ? "Associations" : "Changer d’association"}</span>
+        <ChevronsUpDown className="ml-auto h-3.5 w-3.5 shrink-0" />
+      </button>
     </div>
   )
 }

@@ -3,22 +3,62 @@ import { formatCurrency } from "@/lib/utils"
 import { rapprochement } from "@/models/releves"
 import { Metadata } from "next"
 import Link from "next/link"
-import { BoutonCreer, BoutonDelier, BoutonLier, FormulaireImport } from "./outils"
+import { prisma } from "@/lib/db"
+import { BoutonAnnuler, BoutonCreer, BoutonDelier, BoutonLier, FormulaireImport } from "./outils"
+import { LienPiece, Piece, Visionneuse } from "./visionneuse"
 
 export const metadata: Metadata = { title: "Relevés", description: "Relevés bancaires et pointage" }
 
 const FILTRES = { tout: "Tout", manquant: "Sans pièce", propose: "À confirmer", pointe: "Pointé" } as const
 
-export default async function RelevesPage({ searchParams }: { searchParams: Promise<{ voir?: string; compte?: string }> }) {
+export default async function RelevesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ voir?: string; compte?: string }>
+}) {
   const { voir = "tout", compte } = await searchParams
   const user = await getCurrentUser()
   const { lignes, candidates } = await rapprochement(user.id)
   const comptes = [...new Set(lignes.map((l) => l.compte))]
-  const statut = (l: (typeof lignes)[number]) => (l.transactionId ? "pointe" : candidates.get(l.id)?.length ? "propose" : "manquant")
+  const statut = (l: (typeof lignes)[number]) =>
+    l.transactionId ? "pointe" : candidates.get(l.id)?.length ? "propose" : "manquant"
   const compte_ = lignes.filter((l) => !compte || l.compte === compte)
   const nb = { tout: compte_.length, pointe: 0, propose: 0, manquant: 0 }
   for (const l of compte_) nb[statut(l)]++
   const visibles = compte_.filter((l) => voir === "tout" || statut(l) === voir).slice(0, 500)
+  // pièces liées, dans l'ordre du tableau, pour la visionneuse (◀ ▶)
+  const liees = visibles.filter((l) => l.transactionId)
+  const tx = await prisma.transaction.findMany({
+    where: { userId: user.id, id: { in: liees.map((l) => l.transactionId!) } },
+    include: { category: { select: { name: true } }, project: { select: { name: true } } },
+  })
+  const ids = (f: unknown) => (Array.isArray(f) ? f.filter((x): x is string => typeof x === "string") : [])
+  const fichiers = await prisma.file.findMany({
+    where: { userId: user.id, id: { in: tx.flatMap((t) => ids(t.files)) } },
+    select: { id: true, filename: true },
+  })
+  const nomFichier = new Map(fichiers.map((f) => [f.id, f.filename]))
+  const parId = new Map(tx.map((t) => [t.id, t]))
+  const pieces: Piece[] = liees.flatMap((l) => {
+    const t = parId.get(l.transactionId!)
+    if (!t) return []
+    return [
+      {
+        id: t.id,
+        titre: t.merchant || t.name || "Transaction",
+        montant: t.total,
+        devise: t.currencyCode,
+        sortie: t.type !== "income",
+        date: t.issuedAt?.toISOString() ?? null,
+        categorie: t.category?.name ?? null,
+        projet: t.project?.name ?? null,
+        note: t.note,
+        libelle: l.libelle,
+        fichiers: ids(t.files).map((id) => ({ id, nom: nomFichier.get(id) || "fichier" })),
+      },
+    ]
+  })
+  const rang = new Map(pieces.map((p, i) => [p.id, i]))
   const lien = (v: string, c = compte) => `/releves?voir=${v}${c ? "&compte=" + encodeURIComponent(c) : ""}`
 
   return (
@@ -26,7 +66,8 @@ export default async function RelevesPage({ searchParams }: { searchParams: Prom
       <header>
         <h2 className="text-3xl font-bold tracking-tight">Relevés bancaires</h2>
         <p className="text-muted-foreground">
-          Importe l&apos;export de la banque : chaque paiement est relié à sa pièce. Ce qui reste « sans pièce » est un ticket à retrouver.
+          Importe l&apos;export de la banque : chaque paiement est relié à sa pièce. Ce qui reste « sans pièce » est un
+          ticket à retrouver.
         </p>
       </header>
 
@@ -35,18 +76,29 @@ export default async function RelevesPage({ searchParams }: { searchParams: Prom
       {lignes.length > 0 && (
         <>
           <div className="flex flex-wrap gap-2 text-sm">
-            <Link href={lien(voir, "")} className={`rounded-full border px-3 py-1 ${!compte ? "bg-primary text-primary-foreground" : ""}`}>
+            <Link
+              href={lien(voir, "")}
+              className={`rounded-full border px-3 py-1 ${!compte ? "bg-primary text-primary-foreground" : ""}`}
+            >
               Tous les comptes
             </Link>
             {comptes.map((c) => (
-              <Link key={c} href={lien(voir, c)} className={`rounded-full border px-3 py-1 ${compte === c ? "bg-primary text-primary-foreground" : ""}`}>
+              <Link
+                key={c}
+                href={lien(voir, c)}
+                className={`rounded-full border px-3 py-1 ${compte === c ? "bg-primary text-primary-foreground" : ""}`}
+              >
                 {c}
               </Link>
             ))}
           </div>
           <div className="flex flex-wrap gap-2">
             {Object.entries(FILTRES).map(([k, t]) => (
-              <Link key={k} href={lien(k)} className={`rounded-md border px-3 py-2 text-sm ${voir === k ? "bg-primary text-primary-foreground" : ""}`}>
+              <Link
+                key={k}
+                href={lien(k)}
+                className={`rounded-md border px-3 py-2 text-sm ${voir === k ? "bg-primary text-primary-foreground" : ""}`}
+              >
                 {k === "pointe" ? "✔ " : k === "manquant" ? "✖ " : k === "propose" ? "? " : ""}
                 {t} <b>{nb[k as keyof typeof nb]}</b>
               </Link>
@@ -71,9 +123,13 @@ export default async function RelevesPage({ searchParams }: { searchParams: Prom
                       <td className="whitespace-nowrap p-2">{l.date.toLocaleDateString("fr-CH")}</td>
                       <td className="p-2">
                         {l.libelle}
-                        {!compte && comptes.length > 1 && <div className="text-xs text-muted-foreground">{l.compte}</div>}
+                        {!compte && comptes.length > 1 && (
+                          <div className="text-xs text-muted-foreground">{l.compte}</div>
+                        )}
                       </td>
-                      <td className={`whitespace-nowrap p-2 text-right font-medium ${l.montant < 0 ? "text-red-600" : "text-green-700"}`}>
+                      <td
+                        className={`whitespace-nowrap p-2 text-right font-medium ${l.montant < 0 ? "text-red-600" : "text-green-700"}`}
+                      >
                         {/* triangles pleins : lisibles sans les couleurs */}
                         {l.montant < 0 ? "▲ " : "▼ "}
                         {formatCurrency(Math.abs(l.montant), l.devise)}
@@ -82,13 +138,16 @@ export default async function RelevesPage({ searchParams }: { searchParams: Prom
                         {l.transaction ? (
                           <span className="flex flex-wrap items-center gap-2">
                             ✔{" "}
-                            <Link className="underline" href={`/transactions/${l.transaction.id}`}>
+                            <LienPiece i={rang.get(l.transaction.id) ?? 0}>
                               {l.transaction.merchant || l.transaction.name || "Transaction"}
-                            </Link>
+                            </LienPiece>
                             {Array.isArray(l.transaction.files) && l.transaction.files.length === 0 && (
                               <span className="text-xs text-muted-foreground">(sans justificatif)</span>
                             )}
                             <BoutonDelier ligneId={l.id} />
+                            {Array.isArray(l.transaction.files) && l.transaction.files.length === 0 && (
+                              <BoutonAnnuler ligneId={l.id} />
+                            )}
                           </span>
                         ) : c.length ? (
                           <span className="flex flex-col gap-1">
@@ -98,7 +157,9 @@ export default async function RelevesPage({ searchParams }: { searchParams: Prom
                                 <Link className="underline" href={`/transactions/${t.id}`}>
                                   {t.merchant || t.name}
                                 </Link>
-                                <span className="text-xs text-muted-foreground">{t.issuedAt?.toLocaleDateString("fr-CH")}</span>
+                                <span className="text-xs text-muted-foreground">
+                                  {t.issuedAt?.toLocaleDateString("fr-CH")}
+                                </span>
                                 <BoutonLier ligneId={l.id} transactionId={t.id} />
                               </span>
                             ))}
@@ -116,7 +177,10 @@ export default async function RelevesPage({ searchParams }: { searchParams: Prom
               </tbody>
             </table>
           </div>
-          {visibles.length === 500 && <p className="text-sm text-muted-foreground">Affichage limité aux 500 premières lignes.</p>}
+          <Visionneuse pieces={pieces} />
+          {visibles.length === 500 && (
+            <p className="text-sm text-muted-foreground">Affichage limité aux 500 premières lignes.</p>
+          )}
         </>
       )}
     </div>

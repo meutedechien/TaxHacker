@@ -112,7 +112,6 @@ export function AppSidebar({
               </div>
             </Link>
           )}
-          {open && <ChoixAsso assos={assos} assoId={assoId} />}
         </SidebarHeader>
         <SidebarContent>
           <SidebarGroup>
@@ -223,6 +222,7 @@ export function AppSidebar({
         </SidebarContent>
         <SidebarRail />
         <SidebarFooter>
+          {open && <ChoixAsso assos={assos} assoId={assoId} />}
           <SidebarGroup>
             <SidebarGroupContent>
               <SidebarMenu>

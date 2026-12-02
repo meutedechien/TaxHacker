@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button"
 import { useState, useTransition } from "react"
-import { creerDepuisLigneAction, importerReleveAction, lierAction } from "./actions"
+import { annulerCreeeAction, creerDepuisLigneAction, importerReleveAction, lierAction } from "./actions"
 
 export function FormulaireImport({ comptes }: { comptes: string[] }) {
   const [enCours, demarrer] = useTransition()
@@ -67,4 +67,15 @@ export const BoutonLier = ({ ligneId, transactionId }: { ligneId: string; transa
 export const BoutonDelier = ({ ligneId }: { ligneId: string }) => <Petit onClick={() => lierAction(ligneId, null)}>Délier</Petit>
 export const BoutonCreer = ({ ligneId }: { ligneId: string }) => (
   <Petit onClick={() => creerDepuisLigneAction(ligneId)}>Créer la transaction</Petit>
+)
+export const BoutonAnnuler = ({ ligneId }: { ligneId: string }) => (
+  <Button
+    size="sm"
+    variant="ghost"
+    title="Supprimer cette transaction sans justificatif (la ligne redevient « sans pièce »)"
+    className="h-7 w-7 p-0 text-base"
+    onClick={() => confirm("Supprimer cette transaction ? La ligne redeviendra « sans pièce ».") && annulerCreeeAction(ligneId)}
+  >
+    ✕
+  </Button>
 )

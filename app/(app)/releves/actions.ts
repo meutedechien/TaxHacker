@@ -4,7 +4,7 @@ import { getCurrentUser } from "@/lib/auth"
 import { prisma } from "@/lib/db"
 import { importerReleve } from "@/models/releves"
 import { getSettings } from "@/models/settings"
-import { createTransaction } from "@/models/transactions"
+import { createTransaction, deleteTransaction } from "@/models/transactions"
 import { revalidatePath } from "next/cache"
 
 export async function importerReleveAction(formData: FormData) {
@@ -57,5 +57,16 @@ export async function creerDepuisLigneAction(ligneId: string) {
     note: `Créée depuis le relevé ${l.compte}, sans justificatif.`,
   })
   await prisma.ligneBancaire.update({ where: { id: l.id }, data: { transactionId: t.id } })
+  revalidatePath("/releves")
+}
+
+// ✕ : annule une transaction créée depuis le relevé (sans justificatif) → la ligne redevient « sans pièce ».
+// Une transaction avec un ticket n'est jamais supprimée d'ici (seulement « Délier »).
+export async function annulerCreeeAction(ligneId: string) {
+  const user = await getCurrentUser()
+  const l = await prisma.ligneBancaire.findFirst({ where: { id: ligneId, userId: user.id }, include: { transaction: true } })
+  const t = l?.transaction
+  if (!t || (Array.isArray(t.files) && t.files.length > 0)) return
+  await deleteTransaction(t.id, user.id)
   revalidatePath("/releves")
 }
