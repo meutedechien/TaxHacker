@@ -70,7 +70,7 @@ export default async function UnsortedPage() {
           <Card
             key={file.id}
             id={file.id}
-            className="flex flex-row flex-wrap md:flex-nowrap justify-center items-start gap-5 p-5 bg-gradient-to-br from-violet-50/80 via-indigo-50/80 to-white border-violet-200/60 rounded-2xl"
+            className="flex flex-row flex-wrap md:flex-nowrap justify-center items-start gap-5 p-5 bg-gradient-to-br from-violet-50/80 via-indigo-50/80 to-white dark:from-violet-950/40 dark:via-indigo-950/30 dark:to-card dark:border-violet-900/60 border-violet-200/60 rounded-2xl"
           >
             <div className="w-full max-w-[500px]">
               <Card>

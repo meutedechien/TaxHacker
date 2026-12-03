@@ -22,7 +22,7 @@ export function ProjectsWidget({
               <CardTitle>
                 <Badge
                   className="text-lg shadow-md hover:shadow-lg transition-all duration-300"
-                  style={{ backgroundColor: project.color }}
+                  style={{ backgroundColor: project.color, color: texteSur(project.color) }}
                 >
                   {project.name}
                 </Badge>
@@ -30,7 +30,7 @@ export function ProjectsWidget({
             </CardHeader>
             <CardContent className="group-hover:translate-y-[-1px] transition-transform duration-300">
               <div className="flex flex-wrap gap-4 justify-between items-center">
-                <div className="bg-gradient-to-br from-green-50/80 to-emerald-50/60 p-3 rounded-xl border border-green-100/50">
+                <div className="bg-gradient-to-br from-green-50/80 to-emerald-50/60 p-3 rounded-xl border border-green-100/50 dark:from-green-950/50 dark:to-emerald-950/20 dark:border-green-900/60">
                   <div className="text-sm font-medium text-muted-foreground">Recette</div>
                   <div className="text-2xl font-bold text-green-500">
                     {Object.entries(statsPerProject[project.code]?.totalIncomePerCurrency).map(([currency, total]) => (
@@ -46,7 +46,7 @@ export function ProjectsWidget({
                     )}
                   </div>
                 </div>
-                <div className="bg-gradient-to-br from-red-50/80 to-rose-50/60 p-3 rounded-xl border border-red-100/50">
+                <div className="bg-gradient-to-br from-red-50/80 to-rose-50/60 p-3 rounded-xl border border-red-100/50 dark:from-red-950/50 dark:to-rose-950/20 dark:border-red-900/60">
                   <div className="text-sm font-medium text-muted-foreground">Dépenses</div>
                   <div className="text-2xl font-bold text-red-500">
                     {Object.entries(statsPerProject[project.code]?.totalExpensesPerCurrency).map(
@@ -64,7 +64,7 @@ export function ProjectsWidget({
                     )}
                   </div>
                 </div>
-                <div className="bg-gradient-to-br from-violet-50/80 to-indigo-50/60 p-3 rounded-xl border border-violet-100/50">
+                <div className="bg-gradient-to-br from-violet-50/80 to-indigo-50/60 p-3 rounded-xl border border-violet-100/50 dark:from-violet-950/50 dark:to-indigo-950/20 dark:border-violet-900/60">
                   <div className="text-sm font-medium text-muted-foreground">Bénéfice</div>
                   <div className="text-2xl font-bold">
                     {Object.entries(statsPerProject[project.code]?.profitPerCurrency).map(([currency, total]) => (
@@ -96,4 +96,12 @@ export function ProjectsWidget({
       </Link>
     </div>
   )
+}
+
+// texte noir ou blanc selon la couleur du projet (un projet bleu nuit était illisible)
+function texteSur(couleur: string) {
+  const m = couleur.match(/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i)
+  if (!m) return undefined
+  const [r, g, b] = m.slice(1).map((x) => parseInt(x, 16))
+  return 0.299 * r + 0.587 * g + 0.114 * b > 150 ? "#111" : "#fff"
 }
