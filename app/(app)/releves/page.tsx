@@ -15,6 +15,7 @@ import {
   BoutonDelier,
   BoutonLier,
   EnteteMois,
+  FormulaireCaisse,
   FormulaireImport,
   LigneDepot,
 } from "./outils"

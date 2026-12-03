@@ -127,13 +127,16 @@ export async function enregistrerLigneAction(
 
 // ✨ lit le dernier ticket joint par l'IA et remplit nom, fournisseur, description, catégorie, projet.
 // Montant et date restent ceux de la banque (c'est elle qui fait foi).
-export async function analyserLigneAction(ligneId: string) {
+export async function analyserLigneAction(ligneId: string | null, txId: string | null = null) {
   const user = await getCurrentUser()
-  const l = await prisma.ligneBancaire.findFirst({
-    where: { id: ligneId, userId: user.id },
-    include: { transaction: true },
-  })
-  const t = l?.transaction
+  const t = ligneId
+    ? (
+        await prisma.ligneBancaire.findFirst({
+          where: { id: ligneId, userId: user.id },
+          include: { transaction: true },
+        })
+      )?.transaction
+    : await prisma.transaction.findFirst({ where: { id: txId ?? "", userId: user.id } })
   const fichiers = Array.isArray(t?.files)
     ? (t!.files as unknown[]).filter((x): x is string => typeof x === "string")
     : []
