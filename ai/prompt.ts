@@ -20,7 +20,7 @@ export function buildLLMPrompt(
     "{categories}",
     categories
       .filter((category) => category.llm_prompt)
-      .map((category) => `- ${category.code}: for ${category.llm_prompt}`)
+      .map((category) => `- ${category.code} : pour ${category.llm_prompt}`)
       .join("\n")
   )
 
@@ -28,7 +28,7 @@ export function buildLLMPrompt(
     "{projects}",
     projects
       .filter((project) => project.llm_prompt)
-      .map((project) => `- ${project.code}: for ${project.llm_prompt}`)
+      .map((project) => `- ${project.code} : pour ${project.llm_prompt}`)
       .join("\n")
   )
 
