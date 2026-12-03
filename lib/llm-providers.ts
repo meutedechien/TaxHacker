@@ -52,7 +52,7 @@ export const PROVIDERS: ProviderMeta[] = [
     label: "Mistral",
     apiKeyName: "mistral_api_key",
     modelName: "mistral_model_name",
-    defaultModelName: "mistral-medium-latest",
+    defaultModelName: "mistral-small-latest",
     maxConcurrencyName: "mistral_max_concurrency",
     apiDoc: "https://admin.mistral.ai/organization/api-keys",
     apiDocLabel: "Mistral Admin Console",
