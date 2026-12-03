@@ -75,6 +75,29 @@ export async function restoreBackupAction(
     }
 
     const counters: Record<string, number> = {}
+    const ids = new Map<string, string>() // anciens ids → nouveaux (fichiers, membres, transactions)
+
+    // profil de l'association (nom, adresse, coordonnées bancaires, logo) ; l'e-mail interne ne change pas
+    const profil = zip.file("data/profile.json")
+    if (profil) {
+      try {
+        const p = JSON.parse(await profil.async("string"))
+        await prisma.user.update({
+          where: { id: user.id },
+          data: {
+            name: p.name || undefined,
+            businessName: p.businessName ?? undefined,
+            businessAddress: p.businessAddress ?? undefined,
+            businessBankDetails: p.businessBankDetails ?? undefined,
+            businessLogo: p.businessLogo ?? undefined,
+            avatar: p.avatar ?? undefined,
+          },
+        })
+        counters["profile.json"] = 1
+      } catch (error) {
+        console.error("Profil non restauré :", error)
+      }
+    }
 
     // Restore tables
     for (const backup of MODEL_BACKUP) {
@@ -82,7 +105,7 @@ export async function restoreBackupAction(
         const jsonFile = zip.file(`data/${backup.filename}`)
         if (jsonFile) {
           const jsonContent = await jsonFile.async("string")
-          const restoredCount = await modelFromJSON(user.id, backup, jsonContent)
+          const restoredCount = await modelFromJSON(user.id, backup, jsonContent, ids)
           console.log(`Restored ${restoredCount} records from ${backup.filename}`)
           counters[backup.filename] = restoredCount
         }
@@ -133,6 +156,15 @@ export async function restoreBackupAction(
             path: filePathWithoutPrefix,
           },
         })
+      }
+      // images du profil (logo, avatar) : dans uploads/static, hors de la table des fichiers
+      for (const [nom, entree] of Object.entries(zip.files)) {
+        if (entree.dir || !nom.startsWith("data/uploads/static/")) continue
+        const relatif = path.normalize(nom.slice("data/uploads/".length))
+        const cible = safePathJoin(userUploadsDirectory, relatif)
+        if (!cible.startsWith(path.normalize(userUploadsDirectory))) continue
+        await fs.mkdir(path.dirname(cible), { recursive: true })
+        await fs.writeFile(cible, await entree.async("nodebuffer"))
       }
       counters["Uploaded attachments"] = restoredFilesCount
     } catch (error) {

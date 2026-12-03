@@ -1,10 +1,20 @@
 import { prisma } from "@/lib/db"
+import { randomBytes, randomUUID } from "crypto"
+
+// ids : ancien id → nouvel id. On ne garde jamais les ids de la sauvegarde, pour pouvoir la charger
+// dans une autre association de la même machine (les ids sont uniques dans toute la base).
+type Ids = Map<string, string>
+const nouvel = (ids: Ids, ancien: string) => {
+  const n = randomUUID()
+  if (ancien) ids.set(ancien, n)
+  return n
+}
 
 type BackupSetting = {
   filename: string
   model: any
   backup: (userId: string, row: any) => Record<string, any>
-  restore: (userId: string, json: Record<string, any>) => any
+  restore: (userId: string, json: Record<string, any>, ids: Ids) => any
 }
 
 // Ordering is important here
@@ -163,9 +173,9 @@ export const MODEL_BACKUP: BackupSetting[] = [
         createdAt: row.createdAt,
       }
     },
-    restore: (userId: string, json: any) => {
+    restore: (userId: string, json: any, ids: Ids) => {
       return {
-        id: json.id,
+        id: nouvel(ids, json.id),
         filename: json.filename,
         path: json.path ? json.path.replace(/^.*\/uploads\//, "") : "",
         metadata: json.metadata,
@@ -180,33 +190,33 @@ export const MODEL_BACKUP: BackupSetting[] = [
     },
   },
   {
+    filename: "membres.json",
+    model: prisma.membre,
+    backup: (userId: string, row: any) => {
+      const { userId: _u, ...reste } = row
+      return reste
+    },
+    // nouveau lien secret (jeton unique dans toute la base) : les liens des membres changent, leur code reste
+    restore: (userId: string, json: any, ids: Ids) => ({
+      id: nouvel(ids, json.id),
+      userId,
+      nom: json.nom,
+      jeton: randomBytes(18).toString("base64url"),
+      code: json.code,
+      actif: json.actif ?? true,
+      codeProvisoire: json.codeProvisoire ?? true,
+    }),
+  },
+  {
     filename: "transactions.json",
     model: prisma.transaction,
     backup: (userId: string, row: any) => {
-      return {
-        id: row.id,
-        name: row.name,
-        description: row.description,
-        merchant: row.merchant,
-        total: row.total,
-        currencyCode: row.currencyCode,
-        convertedTotal: row.convertedTotal,
-        convertedCurrencyCode: row.convertedCurrencyCode,
-        type: row.type,
-        note: row.note,
-        files: row.files,
-        extra: row.extra,
-        categoryCode: row.categoryCode,
-        projectCode: row.projectCode,
-        issuedAt: row.issuedAt,
-        createdAt: row.createdAt,
-        updatedAt: row.updatedAt,
-        text: row.text,
-      }
+      const { userId: _u, ...reste } = row // tout, y compris en attente, remboursement, membre…
+      return reste
     },
-    restore: (userId: string, json: any) => {
+    restore: (userId: string, json: any, ids: Ids) => {
       return {
-        id: json.id,
+        id: nouvel(ids, json.id),
         name: json.name,
         description: json.description,
         merchant: json.merchant,
@@ -215,27 +225,51 @@ export const MODEL_BACKUP: BackupSetting[] = [
         convertedTotal: json.convertedTotal,
         convertedCurrencyCode: json.convertedCurrencyCode,
         type: json.type,
+        items: json.items ?? [],
         note: json.note,
-        files: json.files,
-        extra: json.extra,
+        files: Array.isArray(json.files) ? json.files.map((f: string) => ids.get(f) ?? f) : [],
+        extra: json.extra ?? undefined,
+        text: json.text,
         issuedAt: json.issuedAt,
-        user: {
-          connect: {
-            id: userId,
-          },
-        },
-        category: {
-          connect: {
-            userId_code: { userId, code: json.categoryCode },
-          },
-        },
-        project: {
-          connect: {
-            userId_code: { userId, code: json.projectCode },
-          },
-        },
+        createdAt: json.createdAt ?? undefined,
+        aRembourser: json.aRembourser ?? false,
+        rembourseLe: json.rembourseLe ?? null,
+        enAttente: json.enAttente ?? false,
+        payeLe: json.payeLe ?? null,
+        user: { connect: { id: userId } },
+        // sans catégorie ou projet : pas de « connect » (sinon la transaction était perdue à la restauration)
+        ...(json.categoryCode ? { category: { connect: { userId_code: { userId, code: json.categoryCode } } } } : {}),
+        ...(json.projectCode ? { project: { connect: { userId_code: { userId, code: json.projectCode } } } } : {}),
+        ...(json.membreId && ids.get(json.membreId) ? { membre: { connect: { id: ids.get(json.membreId) } } } : {}),
       }
     },
+  },
+  {
+    filename: "lignes_bancaires.json",
+    model: prisma.ligneBancaire,
+    backup: (userId: string, row: any) => {
+      const { userId: _u, ...reste } = row
+      return reste
+    },
+    restore: (userId: string, json: any, ids: Ids) => ({
+      id: nouvel(ids, json.id),
+      userId,
+      compte: json.compte,
+      date: json.date,
+      montant: json.montant,
+      devise: json.devise,
+      libelle: json.libelle,
+      reference: json.reference,
+      empreinte: json.empreinte,
+      transactionId: json.transactionId ? (ids.get(json.transactionId) ?? null) : null,
+      createdAt: json.createdAt ?? undefined,
+    }),
+  },
+  {
+    filename: "app_data.json",
+    model: prisma.appData,
+    backup: (userId: string, row: any) => ({ app: row.app, data: row.data }),
+    restore: (userId: string, json: any) => ({ app: json.app, data: json.data, userId }),
   },
 ]
 
@@ -256,7 +290,8 @@ export async function modelToJSON(userId: string, backupSettings: BackupSetting)
 export async function modelFromJSON(
   userId: string,
   backupSettings: BackupSetting,
-  jsonContent: string
+  jsonContent: string,
+  ids: Ids = new Map()
 ): Promise<number> {
   if (!jsonContent) return 0
 
@@ -272,12 +307,12 @@ export async function modelFromJSON(
       const record = preprocessRowData(rawRecord)
 
       try {
-        const data = await backupSettings.restore(userId, record)
+        const data = await backupSettings.restore(userId, record, ids)
         await backupSettings.model.create({ data })
+        insertedCount++ // seulement ce qui est vraiment entré
       } catch (error) {
         console.error(`Error importing record:`, error)
       }
-      insertedCount++
     }
 
     return insertedCount

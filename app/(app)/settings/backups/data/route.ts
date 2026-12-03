@@ -39,6 +39,23 @@ export async function GET(request: Request) {
       )
     )
 
+    // profil de l'association (pas l'e-mail interne ni l'abonnement)
+    rootFolder.file(
+      "profile.json",
+      JSON.stringify(
+        {
+          name: user.name,
+          businessName: user.businessName,
+          businessAddress: user.businessAddress,
+          businessBankDetails: user.businessBankDetails,
+          businessLogo: user.businessLogo,
+          avatar: user.avatar,
+        },
+        null,
+        2
+      )
+    )
+
     // Backup models
     for (const backup of MODEL_BACKUP) {
       try {
