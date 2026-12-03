@@ -45,7 +45,6 @@ import { usePathname } from "next/navigation"
 import { useEffect } from "react"
 import { Blinker } from "./blinker"
 import { BasculeNuit } from "./bascule-nuit"
-import { DepotAttente } from "./depot-attente"
 import { IndicateurActif, SidebarMenuItemWithHighlight } from "./sidebar-item"
 import { ChoixAsso } from "./choix-asso"
 import SidebarUser from "./sidebar-user"
@@ -170,21 +169,19 @@ export function AppSidebar({
                   </SidebarMenuButton>
                 </SidebarMenuItemWithHighlight>
 
-                <DepotAttente>
-                  <SidebarMenuItemWithHighlight href="/remboursements">
-                    <SidebarMenuButton asChild>
-                      <Link href="/remboursements">
-                        <HandCoins />
-                        <span>En attente</span>
-                        {compteurs.attente > 0 && (
-                          <span className="ml-auto rounded-md border border-primary/20 bg-primary/10 px-1.5 py-0.5 text-[10px] leading-none tabular-nums text-primary">
-                            {compteurs.attente}
-                          </span>
-                        )}
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItemWithHighlight>
-                </DepotAttente>
+                <SidebarMenuItemWithHighlight href="/remboursements">
+                  <SidebarMenuButton asChild>
+                    <Link href="/remboursements">
+                      <HandCoins />
+                      <span>En attente</span>
+                      {compteurs.attente > 0 && (
+                        <span className="ml-auto rounded-md border border-primary/20 bg-primary/10 px-1.5 py-0.5 text-[10px] leading-none tabular-nums text-primary">
+                          {compteurs.attente}
+                        </span>
+                      )}
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItemWithHighlight>
 
                 <SidebarMenuItemWithHighlight href="/releves">
                   <SidebarMenuButton asChild>

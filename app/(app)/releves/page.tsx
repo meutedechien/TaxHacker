@@ -9,17 +9,9 @@ import { getCategories } from "@/models/categories"
 import { getProjects } from "@/models/projects"
 import { getSettings } from "@/models/settings"
 import { Fragment } from "react"
-import {
-  BoutonAnnuler,
-  BoutonCreer,
-  BoutonDelier,
-  BoutonLier,
-  EnteteMois,
-  FormulaireCaisse,
-  FormulaireImport,
-  LigneDepot,
-} from "./outils"
+import { EnteteMois, FormulaireCaisse, FormulaireImport, LigneDepot } from "./outils"
 import { LienPiece, Piece, Visionneuse } from "./visionneuse"
+import { MenuLigne } from "./menu-ligne"
 
 export const metadata: Metadata = { title: "Relevés", description: "Relevés bancaires et pointage" }
 
@@ -167,7 +159,7 @@ export default async function RelevesPage({
               </Link>
             ))}
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {Object.entries(FILTRES).map(([k, t]) => (
               <Link
                 key={k}
@@ -178,29 +170,28 @@ export default async function RelevesPage({
                 {t} <b>{nb[k as keyof typeof nb]}</b>
               </Link>
             ))}
-          </div>
-
-          {/* rangement par mois : seulement avec le tri par date (l'activer y revient) */}
-          <Link
-            href={
-              parMoisActif
-                ? lien(voir, compte, tri, sens, ouvert, "0")
-                : lien(voir, compte, "date", "desc", ouvert, "1")
-            }
-            role="checkbox"
-            aria-checked={parMoisActif}
-            className="flex w-fit items-center gap-2 text-sm"
-          >
-            <span
-              className={`flex h-5 w-5 items-center justify-center rounded border-2 text-xs ${parMoisActif ? "border-primary bg-primary text-primary-foreground" : "border-muted-foreground/50"}`}
+            {/* rangement par mois : seulement avec le tri par date (l'activer y revient) */}
+            <Link
+              href={
+                parMoisActif
+                  ? lien(voir, compte, tri, sens, ouvert, "0")
+                  : lien(voir, compte, "date", "desc", ouvert, "1")
+              }
+              role="checkbox"
+              aria-checked={parMoisActif}
+              className="ml-3 flex items-center gap-2 rounded-md border px-3 py-2 text-sm"
             >
-              {parMoisActif ? "✔" : ""}
-            </span>
-            Ranger par mois
-            {!parMoisActif && rangerMois !== "0" && (
-              <span className="text-muted-foreground">(avec le tri par date)</span>
-            )}
-          </Link>
+              <span
+                className={`flex h-5 w-5 items-center justify-center rounded border-2 text-xs ${parMoisActif ? "border-primary bg-primary text-primary-foreground" : "border-muted-foreground/50"}`}
+              >
+                {parMoisActif ? "✔" : ""}
+              </span>
+              Ranger par mois
+              {!parMoisActif && rangerMois !== "0" && (
+                <span className="text-muted-foreground">(avec le tri par date)</span>
+              )}
+            </Link>
+          </div>
 
           <div className="overflow-x-auto rounded-md border">
             <table className="w-full text-sm">
@@ -275,41 +266,46 @@ export default async function RelevesPage({
                             {formatCurrency(Math.abs(l.montant), l.devise)}
                           </td>
                           <td className="p-2">
-                            {l.transaction ? (
-                              <span className="flex flex-wrap items-center gap-2">
-                                ✔{" "}
-                                <LienPiece ligneId={l.id}>
-                                  {l.transaction.merchant || l.transaction.name || "Transaction"}
-                                </LienPiece>
-                                {Array.isArray(l.transaction.files) && l.transaction.files.length === 0 && (
-                                  <span className="text-xs text-muted-foreground">(sans justificatif)</span>
-                                )}
-                                <BoutonDelier ligneId={l.id} />
-                                {Array.isArray(l.transaction.files) && l.transaction.files.length === 0 && (
-                                  <BoutonAnnuler ligneId={l.id} />
-                                )}
-                              </span>
-                            ) : c.length ? (
-                              <span className="flex flex-col gap-1">
-                                {c.slice(0, 3).map((t) => (
-                                  <span key={t.id} className="flex flex-wrap items-center gap-2">
-                                    ?{" "}
-                                    <Link className="underline" href={`/transactions/${t.id}`}>
-                                      {t.merchant || t.name}
-                                    </Link>
-                                    <span className="text-xs text-muted-foreground">
-                                      {t.issuedAt?.toLocaleDateString("fr-CH")}
-                                    </span>
-                                    <BoutonLier ligneId={l.id} transactionId={t.id} />
+                            <span className="flex items-center gap-2">
+                              <span className="flex min-w-0 flex-1 flex-col gap-1">
+                                {l.transaction ? (
+                                  <span className="flex flex-wrap items-center gap-2">
+                                    ✔{" "}
+                                    <LienPiece ligneId={l.id}>
+                                      {l.transaction.merchant || l.transaction.name || "Transaction"}
+                                    </LienPiece>
+                                    {Array.isArray(l.transaction.files) && l.transaction.files.length === 0 && (
+                                      <span className="text-xs text-muted-foreground">(sans justificatif)</span>
+                                    )}
                                   </span>
-                                ))}
+                                ) : c.length ? (
+                                  c.slice(0, 3).map((t) => (
+                                    <span key={t.id} className="flex flex-wrap items-center gap-2">
+                                      ? <span>{t.merchant || t.name}</span>
+                                      <span className="text-xs text-muted-foreground">
+                                        {t.issuedAt?.toLocaleDateString("fr-CH")}
+                                      </span>
+                                    </span>
+                                  ))
+                                ) : (
+                                  <span>✖ sans pièce</span>
+                                )}
                               </span>
-                            ) : (
-                              <span className="flex flex-wrap items-center gap-2">
-                                ✖ sans pièce
-                                <BoutonCreer ligneId={l.id} />
-                              </span>
-                            )}
+                              <MenuLigne
+                                ligneId={l.id}
+                                etat={statut(l)}
+                                peutSupprimer={
+                                  !!l.transaction &&
+                                  Array.isArray(l.transaction.files) &&
+                                  l.transaction.files.length === 0
+                                }
+                                candidats={
+                                  l.transaction
+                                    ? []
+                                    : c.slice(0, 3).map((t) => ({ id: t.id, nom: t.merchant || t.name || "?" }))
+                                }
+                              />
+                            </span>
                           </td>
                         </LigneDepot>
                       )}

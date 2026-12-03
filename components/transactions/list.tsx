@@ -311,14 +311,6 @@ export function TransactionList({ transactions, fields = [] }: { transactions: T
           {transactions.map((transaction) => (
             <TableRow
               key={transaction.id}
-              // glisser sur « En attente » (menu de gauche) : la ligne, ou toute la sélection si elle en fait partie
-              draggable
-              onDragStart={(e) =>
-                e.dataTransfer.setData(
-                  "application/x-transactions",
-                  JSON.stringify(selectedIds.includes(transaction.id) ? selectedIds : [transaction.id])
-                )
-              }
               className={cn(
                 isTransactionIncomplete(fields, transaction) && "bg-yellow-50",
                 selectedIds.includes(transaction.id) && "bg-muted",
