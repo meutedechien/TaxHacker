@@ -36,7 +36,8 @@ export const MODEL_BACKUP: BackupSetting[] = [
         code: json.code,
         name: json.name,
         description: json.description,
-        value: json.value,
+        // les réglages en JSON (règles, cartes…) sont relus comme objets par preprocessRowData : on les remet en texte
+        value: json.value === null || typeof json.value === "string" ? json.value : JSON.stringify(json.value),
         user: {
           connect: {
             id: userId,
