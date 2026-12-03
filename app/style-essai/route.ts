@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from "next/server"
 
-// bascule le style d'essai (Risographie) ↔ le style actuel, puis revient à la page d'où l'on vient
+// bascule le style d'essai (Memphis) ↔ le style actuel, ou avec ?nuit le mode nuit ↔ jour,
+// puis revient à la page d'où l'on vient
 export async function GET(req: NextRequest) {
-  const actif = req.cookies.get("th_style")?.value === "riso"
-  const retour = req.headers.get("referer") || "/dashboard"
-  const r = NextResponse.redirect(new URL(retour, req.url))
-  if (actif) r.cookies.delete("th_style")
-  else r.cookies.set("th_style", "riso", { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" })
+  const [cle, valeur] = req.nextUrl.searchParams.has("nuit") ? ["th_nuit", "1"] : ["th_style", "memphis"]
+  const r = NextResponse.redirect(new URL(req.headers.get("referer") || "/dashboard", req.url))
+  if (req.cookies.get(cle)?.value === valeur) r.cookies.delete(cle)
+  else r.cookies.set(cle, valeur, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" })
   return r
 }

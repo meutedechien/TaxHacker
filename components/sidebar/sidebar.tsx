@@ -36,6 +36,7 @@ import {
   CreditCard,
   FolderSync,
   Landmark,
+  Moon,
   Palette,
   HandCoins,
   Users,
@@ -232,6 +233,14 @@ export function AppSidebar({
                     <a href="/style-essai">
                       <Palette />
                       Style d’essai ⇄ actuel
+                    </a>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <SidebarMenuButton asChild>
+                    <a href="/style-essai?nuit">
+                      <Moon />
+                      Mode nuit ⇄ jour
                     </a>
                   </SidebarMenuButton>
                 </SidebarMenuItem>

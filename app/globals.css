@@ -98,60 +98,77 @@
   }
 }
 
-/* Style d'essai « Risographie » (sélecteur de styles), actif seulement avec le cookie th_style=riso
+/* Mode nuit (cookie th_nuit, classe .dark) : couleurs codées en dur dans les composants */
+.dark .bg-white { background-color: hsl(var(--card)); }
+.dark .text-black { color: hsl(var(--foreground)); }
+.dark { color-scheme: dark; }
+
+/* Style d'essai « Memphis (perso) » (sélecteur de styles), actif seulement avec le cookie th_style=memphis
    → bascule par /style-essai ; le style actuel reste celui par défaut. */
-html[data-style="riso"] {
-  --background: 40 45% 94%;
-  --foreground: 224 65% 33%;
-  --card: 42 62% 96%;
-  --card-foreground: 224 65% 33%;
-  --popover: 42 62% 96%;
-  --popover-foreground: 224 65% 33%;
-  --primary: 346 100% 65%;
+html[data-style="memphis"] {
+  --background: 41 100% 95%;
+  --foreground: 240 36% 17%;
+  --card: 0 0% 100%;
+  --card-foreground: 240 36% 17%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 240 36% 17%;
+  --primary: 251 100% 68%;
   --primary-foreground: 0 0% 100%;
-  --secondary: 345 100% 92%;
-  --secondary-foreground: 224 65% 33%;
-  --muted: 345 100% 92%;
-  --muted-foreground: 221 38% 44%;
-  --accent: 345 100% 92%;
-  --accent-foreground: 224 65% 33%;
-  --border: 224 65% 33%;
-  --input: 224 65% 33%;
-  --ring: 346 100% 65%;
-  --radius: 2px;
-  --sidebar-background: 42 62% 96%;
-  --sidebar-foreground: 224 65% 33%;
-  --sidebar-primary: 346 100% 65%;
+  --secondary: 6 100% 66%;
+  --secondary-foreground: 0 0% 100%;
+  --muted: 139 73% 87%;
+  --muted-foreground: 240 18% 36%;
+  --accent: 139 73% 87%;
+  --accent-foreground: 240 36% 17%;
+  --border: 240 36% 17%;
+  --input: 240 36% 17%;
+  --ring: 6 100% 66%;
+  --radius: 0px;
+  --sidebar-background: 41 100% 95%;
+  --sidebar-foreground: 240 36% 17%;
+  --sidebar-primary: 251 100% 68%;
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 345 100% 92%;
-  --sidebar-accent-foreground: 224 65% 33%;
-  --sidebar-border: 224 65% 33%;
-  --sidebar-ring: 346 100% 65%;
+  --sidebar-accent: 139 73% 87%;
+  --sidebar-accent-foreground: 240 36% 17%;
+  --sidebar-border: 240 36% 17%;
+  --sidebar-ring: 6 100% 66%;
+  --m-principale: #7b5cff;
+  --m-accent: #ff6251;
 }
-html[data-style="riso"] body {
-  font-family: "Archivo", system-ui, sans-serif;
-  background: radial-gradient(rgba(29, 58, 138, 0.1) 1px, transparent 1px) 0 0 / 5px 5px, hsl(var(--background));
+html.dark[data-style="memphis"] {
+  --background: 252 12% 8%;
+  --foreground: 240 10% 92%;
+  --card: 249 11% 12%;
+  --card-foreground: 240 10% 92%;
+  --popover: 249 11% 12%;
+  --popover-foreground: 240 10% 92%;
+  --secondary-foreground: 0 0% 7%;
+  --muted: 251 13% 17%;
+  --muted-foreground: 253 8% 66%;
+  --accent: 251 13% 17%;
+  --accent-foreground: 240 10% 92%;
+  --border: 250 10% 24%;
+  --input: 250 10% 24%;
+  --sidebar-background: 252 12% 8%;
+  --sidebar-foreground: 240 10% 92%;
+  --sidebar-accent: 251 13% 17%;
+  --sidebar-accent-foreground: 240 10% 92%;
+  --sidebar-border: 250 10% 24%;
 }
-html[data-style="riso"] :is(h1, h2, h3, h4) {
-  font-family: "Archivo Black", system-ui, sans-serif;
+html[data-style="memphis"] body {
+  font-family: "Rubik", system-ui, sans-serif;
+}
+html[data-style="memphis"] :is(h1, h2, h3, h4) {
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
 }
-html[data-style="riso"] .bg-white { background-color: hsl(var(--card)); }
-html[data-style="riso"] .text-black { color: hsl(var(--foreground)); }
-html[data-style="riso"] :is(.border, .border-t, .border-b) { border-width: 2px; }
-/* cartes « relief » */
-html[data-style="riso"] .bg-card {
-  border-width: 2px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 3px 0 hsl(var(--border)), 0 8px 16px rgba(0, 0, 0, 0.08);
-}
-/* champs « pilule » */
-html[data-style="riso"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select) {
-  border-radius: 999px;
-  padding-inline: 14px;
-}
-/* la zone principale (SidebarInset = main) et la barre ont leur propre fond : la trame doit y être aussi */
-html[data-style="riso"] :is(main, [data-sidebar="sidebar"]) {
-  background-image: radial-gradient(rgba(29, 58, 138, 0.1) 1px, transparent 1px);
-  background-size: 5px 5px;
+html[data-style="memphis"] :is(.border, .border-t, .border-b, .border-r, .border-l) { border-width: 2px; }
+html[data-style="memphis"] .bg-card { border-width: 2px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+/* motif : deux halos dans les coins (principale en haut à gauche, accent en bas à droite), fixés à l'écran */
+html[data-style="memphis"] :is(body, main) {
+  background:
+    radial-gradient(circle at 0 0, color-mix(in srgb, var(--m-principale) 80%, transparent), transparent 48%) fixed,
+    radial-gradient(circle at 100% 100%, color-mix(in srgb, var(--m-accent) 80%, transparent), transparent 48%) fixed,
+    hsl(var(--background));
 }
