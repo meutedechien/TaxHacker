@@ -38,6 +38,7 @@ import {
   Landmark,
   HandCoins,
   Users,
+  MessageSquareWarning,
 } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
@@ -45,6 +46,7 @@ import { usePathname } from "next/navigation"
 import { useEffect } from "react"
 import { Blinker } from "./blinker"
 import { BasculeNuit } from "./bascule-nuit"
+import { Signaler } from "./signaler"
 import { IndicateurActif, SidebarMenuItemWithHighlight } from "./sidebar-item"
 import { ChoixAsso } from "./choix-asso"
 import SidebarUser from "./sidebar-user"
@@ -66,6 +68,7 @@ const settingsItems = [
   { title: "Dossiers", href: "/settings/cloud", icon: FolderSync },
   { title: "Membres", href: "/settings/membres", icon: Users },
   { title: "Sauvegarde et restauration", href: "/settings/backups", icon: DatabaseBackup },
+  { title: "Bugs et idées", href: "/settings/retours", icon: MessageSquareWarning },
 ]
 
 export function AppSidebar({

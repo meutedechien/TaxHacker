@@ -285,3 +285,17 @@ model Membre {
 
   @@map("membres")
 }
+
+// « Signaler un bug / proposer une idée » (bouton en bas du menu)
+model Retour {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String?  @map("user_id") @db.Uuid
+  type      String // bug | idee
+  nom       String?
+  message   String
+  page      String?
+  traite    Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("retours")
+}
