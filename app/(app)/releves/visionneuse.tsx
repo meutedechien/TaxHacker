@@ -3,107 +3,234 @@
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { formatCurrency } from "@/lib/utils"
-import { ChevronLeft, ChevronRight, Pencil } from "lucide-react"
+import { ChevronLeft, ChevronRight, ExternalLink, Sparkles } from "lucide-react"
 import Link from "next/link"
-import { useEffect, useState } from "react"
+import { useEffect, useState, useTransition } from "react"
+import { analyserLigneAction, deposerSurLigneAction, enregistrerLigneAction } from "./actions"
 
+// une ligne du relevé, avec sa transaction si elle en a une
 export type Piece = {
-  id: string
-  titre: string
-  montant: number | null
-  devise: string | null
-  sortie: boolean
-  date: string | null
-  categorie: string | null
-  projet: string | null
-  note: string | null
-  libelle: string // libellé de la banque, pour se repérer
-  fichiers: { id: string; nom: string }[]
+  ligneId: string
+  libelle: string
+  compte: string
+  montant: number // centimes, négatif = sortie
+  devise: string
+  date: string
+  tx: {
+    id: string
+    name: string | null
+    merchant: string | null
+    categoryCode: string | null
+    projectCode: string | null
+    note: string | null
+    fichiers: { id: string; nom: string }[]
+  } | null
 }
+type Choix = { code: string; name: string }[]
 
-// lien dans le tableau → ouvre la visionneuse sur la pièce n° i (un événement évite de passer tout le tableau en client)
-export function LienPiece({ i, children }: { i: number; children: React.ReactNode }) {
+// clic dans le tableau → ouvre la fenêtre sur la ligne (un événement évite de passer tout le tableau en client)
+export function LienPiece({
+  ligneId,
+  children,
+  className = "text-left underline",
+}: {
+  ligneId: string
+  children: React.ReactNode
+  className?: string
+}) {
   return (
     <button
       type="button"
-      className="text-left underline"
-      onClick={() => window.dispatchEvent(new CustomEvent("piece", { detail: i }))}
+      className={className}
+      onClick={() => window.dispatchEvent(new CustomEvent("piece", { detail: ligneId }))}
     >
       {children}
     </button>
   )
 }
 
-export function Visionneuse({ pieces }: { pieces: Piece[] }) {
-  const [i, setI] = useState<number | null>(null)
-  const p = i === null ? null : pieces[i]
-  const aller = (d: number) => setI((x) => (x === null ? x : (x + d + pieces.length) % pieces.length))
+export function Visionneuse({ pieces, categories, projets }: { pieces: Piece[]; categories: Choix; projets: Choix }) {
+  const [id, setId] = useState<string | null>(null)
+  const i = pieces.findIndex((p) => p.ligneId === id)
+  const p = i < 0 ? null : pieces[i]
+  const aller = (d: number) => pieces.length && setId(pieces[(i + d + pieces.length) % pieces.length].ligneId)
+  const [enCours, demarrer] = useTransition()
+  const [message, setMessage] = useState("")
+  const [survol, setSurvol] = useState(false)
 
   useEffect(() => {
-    const ouvrir = (e: Event) => setI((e as CustomEvent<number>).detail)
+    const ouvrir = (e: Event) => setId((e as CustomEvent<string>).detail)
     window.addEventListener("piece", ouvrir)
     return () => window.removeEventListener("piece", ouvrir)
   }, [])
+  useEffect(() => setMessage(""), [id])
   useEffect(() => {
-    if (i === null) return
-    const touche = (e: KeyboardEvent) => (e.key === "ArrowLeft" ? aller(-1) : e.key === "ArrowRight" ? aller(1) : null)
+    if (!p) return
+    const touche = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement).closest("input, textarea, select")) return // on écrit : les flèches restent au champ
+      if (e.key === "ArrowLeft") aller(-1)
+      else if (e.key === "ArrowRight") aller(1)
+    }
     window.addEventListener("keydown", touche)
     return () => window.removeEventListener("keydown", touche)
   })
 
+  const lancer = (
+    texte: string,
+    f: () => Promise<{ ok?: boolean; success?: boolean; erreur?: string; error?: string }>
+  ) =>
+    demarrer(async () => {
+      setMessage(texte)
+      const r = await f()
+      setMessage(r.ok || r.success ? "" : "Erreur : " + (r.erreur || r.error || "inconnue"))
+    })
+  const deposer = (fichiers: FileList | null) => {
+    if (!p || !fichiers?.length) return
+    const fd = new FormData()
+    Array.from(fichiers).forEach((f) => fd.append("files", f))
+    lancer("Envoi du ticket…", () => deposerSurLigneAction(p.ligneId, fd))
+  }
+  const enregistrer = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    if (!p) return
+    const f = new FormData(e.currentTarget)
+    const v = (k: string) => String(f.get(k) ?? "")
+    lancer("Enregistrement…", async () => {
+      const r = await enregistrerLigneAction(p.ligneId, {
+        name: v("name"),
+        merchant: v("merchant"),
+        categoryCode: v("categoryCode"),
+        projectCode: v("projectCode"),
+        note: v("note"),
+      })
+      if (r.ok) setTimeout(() => setMessage("✔ Enregistré"), 0)
+      return r
+    })
+  }
+
+  const t = p?.tx
+  const champ = "w-full rounded-md border bg-background px-2 py-1.5 text-sm"
   return (
-    <Dialog open={!!p} onOpenChange={(o) => !o && setI(null)}>
+    <Dialog open={!!p} onOpenChange={(o) => !o && setId(null)}>
       <DialogContent className="max-w-3xl">
         {p && (
           <>
             <div className="flex items-start gap-3 pr-6">
               <div className="min-w-0 flex-1">
-                <DialogTitle className="truncate">{p.titre}</DialogTitle>
-                <DialogDescription className="truncate">Banque : {p.libelle}</DialogDescription>
+                <DialogTitle className="truncate">
+                  {t ? t.merchant || t.name || "Transaction" : "Sans pièce"}
+                </DialogTitle>
+                <DialogDescription className="truncate">
+                  {p.compte} : {p.libelle}
+                </DialogDescription>
               </div>
               <span className="text-sm text-muted-foreground">
-                {i! + 1} / {pieces.length}
+                {i + 1} / {pieces.length}
               </span>
             </div>
             <div className="grid gap-4 sm:grid-cols-[1fr_1.2fr]">
               <div className="flex max-h-[60vh] flex-col gap-2 overflow-y-auto">
-                {p.fichiers.length ? (
-                  p.fichiers.map((f) => (
-                    <a key={f.id} href={`/files/download/${f.id}`} target="_blank" title={f.nom}>
-                      {/* eslint-disable-next-line @next/next/no-img-element -- aperçu généré par le serveur */}
-                      <img
-                        src={`/files/preview/${f.id}`}
-                        alt={f.nom}
-                        className="w-full rounded-md border object-contain"
-                      />
-                    </a>
-                  ))
-                ) : (
-                  <div className="flex aspect-[3/4] items-center justify-center rounded-md border border-dashed text-sm text-muted-foreground">
-                    Pas de justificatif
-                  </div>
+                {t?.fichiers.map((f) => (
+                  <a key={f.id} href={`/files/download/${f.id}`} target="_blank" title={f.nom}>
+                    {/* eslint-disable-next-line @next/next/no-img-element -- aperçu généré par le serveur */}
+                    <img
+                      src={`/files/preview/${f.id}`}
+                      alt={f.nom}
+                      className="w-full rounded-md border object-contain"
+                    />
+                  </a>
+                ))}
+                {/* case pour glisser (ou choisir) un ticket ; data-depot : la zone de dépôt globale laisse faire */}
+                <label
+                  data-depot
+                  onDragOver={(e) => (e.preventDefault(), setSurvol(true))}
+                  onDragLeave={() => setSurvol(false)}
+                  onDrop={(e) => (e.preventDefault(), setSurvol(false), deposer(e.dataTransfer.files))}
+                  className={`flex cursor-pointer flex-col items-center justify-center gap-1 rounded-md border-2 border-dashed p-4 text-center text-sm text-muted-foreground ${t?.fichiers.length ? "min-h-24" : "aspect-[3/4]"} ${survol ? "border-primary bg-primary/10" : ""}`}
+                >
+                  <b className="text-foreground">Glisse un ticket ici</b>
+                  <span>ou clique pour en choisir un (image ou PDF)</span>
+                  <input
+                    type="file"
+                    accept="image/*,application/pdf"
+                    multiple
+                    className="sr-only"
+                    onChange={(e) => deposer(e.target.files)}
+                  />
+                </label>
+                {!!t?.fichiers.length && (
+                  <Button
+                    variant="outline"
+                    disabled={enCours}
+                    onClick={() =>
+                      lancer("Analyse du ticket par l'IA… (1 à 2 minutes)", () => analyserLigneAction(p.ligneId))
+                    }
+                  >
+                    <Sparkles /> Analyser le ticket par IA
+                  </Button>
                 )}
               </div>
-              <dl className="grid grid-cols-[auto_1fr] content-start gap-x-4 gap-y-2 text-sm">
-                <dt className="text-muted-foreground">Montant</dt>
-                <dd className="font-semibold">
-                  {p.sortie ? "▲ " : "▼ "}
-                  {p.montant !== null && p.devise ? formatCurrency(p.montant, p.devise) : "—"}
-                  <span className="ml-1 font-normal text-muted-foreground">{p.sortie ? "(sortie)" : "(entrée)"}</span>
-                </dd>
-                <dt className="text-muted-foreground">Date</dt>
-                <dd>{p.date ? new Date(p.date).toLocaleDateString("fr-CH") : "—"}</dd>
-                <dt className="text-muted-foreground">Catégorie</dt>
-                <dd>{p.categorie || "—"}</dd>
-                <dt className="text-muted-foreground">Projet</dt>
-                <dd>{p.projet || "—"}</dd>
-                {p.note && (
-                  <>
-                    <dt className="text-muted-foreground">Note</dt>
-                    <dd className="whitespace-pre-line">{p.note}</dd>
-                  </>
-                )}
-              </dl>
+              {/* key : le formulaire se remet à jour quand la transaction change (enregistrée, analysée) */}
+              <form
+                key={p.ligneId + JSON.stringify(t)}
+                onSubmit={enregistrer}
+                className="grid content-start gap-3 text-sm"
+              >
+                <div className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+                  <span className="text-muted-foreground">Montant</span>
+                  <span className="font-semibold">
+                    {p.montant < 0 ? "▲ " : "▼ "}
+                    {formatCurrency(Math.abs(p.montant), p.devise)}
+                    <span className="ml-1 font-normal text-muted-foreground">
+                      {p.montant < 0 ? "(sortie)" : "(entrée)"}
+                    </span>
+                  </span>
+                  <span className="text-muted-foreground">Date</span>
+                  <span>{new Date(p.date).toLocaleDateString("fr-CH")}</span>
+                </div>
+                <label className="grid gap-1">
+                  Nom
+                  <input name="name" defaultValue={t?.name ?? p.libelle.slice(0, 120)} className={champ} />
+                </label>
+                <label className="grid gap-1">
+                  Fournisseur ou client
+                  <input name="merchant" defaultValue={t?.merchant ?? ""} className={champ} />
+                </label>
+                <div className="grid grid-cols-2 gap-3">
+                  <label className="grid gap-1">
+                    Catégorie
+                    <select name="categoryCode" defaultValue={t?.categoryCode ?? ""} className={champ}>
+                      <option value="">—</option>
+                      {categories.map((c) => (
+                        <option key={c.code} value={c.code}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="grid gap-1">
+                    Projet
+                    <select name="projectCode" defaultValue={t?.projectCode ?? ""} className={champ}>
+                      <option value="">—</option>
+                      {projets.map((c) => (
+                        <option key={c.code} value={c.code}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+                <label className="grid gap-1">
+                  Note
+                  <textarea name="note" rows={3} defaultValue={t?.note ?? ""} className={champ} />
+                </label>
+                <Button type="submit" disabled={enCours}>
+                  {t ? "Enregistrer" : "Créer la transaction"}
+                </Button>
+                <p className="min-h-5 text-muted-foreground" aria-live="polite">
+                  {message}
+                </p>
+              </form>
             </div>
             <div className="flex items-center gap-2">
               <Button
@@ -124,11 +251,14 @@ export function Visionneuse({ pieces }: { pieces: Piece[] }) {
               >
                 <ChevronRight />
               </Button>
-              <Button asChild className="ml-auto">
-                <Link href={`/transactions/${p.id}`}>
-                  <Pencil /> Éditer
+              {t && (
+                <Link
+                  href={`/transactions/${t.id}`}
+                  className="ml-auto flex items-center gap-1 text-sm text-muted-foreground underline"
+                >
+                  Tous les champs <ExternalLink className="h-3 w-3" />
                 </Link>
-              </Button>
+              )}
             </div>
           </>
         )}

@@ -1,9 +1,11 @@
 "use server"
 
+import { analyserFichier } from "@/ai/analyze-file"
 import { getCurrentUser } from "@/lib/auth"
 import { prisma } from "@/lib/db"
+import { getFileById } from "@/models/files"
 import { importerReleve, lier } from "@/models/releves"
-import { getSettings } from "@/models/settings"
+import { getSettings, updateSettings } from "@/models/settings"
 import { createTransaction, deleteTransaction } from "@/models/transactions"
 import { revalidatePath } from "next/cache"
 import { uploadTransactionFilesAction } from "../transactions/actions"
@@ -94,5 +96,74 @@ export async function annulerCreeeAction(ligneId: string) {
   const t = l?.transaction
   if (!t || (Array.isArray(t.files) && t.files.length > 0)) return
   await deleteTransaction(t.id, user.id)
+  revalidatePath("/releves")
+}
+
+// fenêtre d'une ligne : enregistre nom, fournisseur, catégorie, projet, note (crée la transaction s'il n'y en a pas)
+export async function enregistrerLigneAction(
+  ligneId: string,
+  d: { name: string; merchant: string; categoryCode: string; projectCode: string; note: string }
+) {
+  const user = await getCurrentUser()
+  const id = await creerDepuisLigne(ligneId, "complétée depuis le relevé")
+  if (!id) return { ok: false, erreur: "Ligne introuvable" }
+  await prisma.transaction.updateMany({
+    where: { id, userId: user.id },
+    data: {
+      name: d.name.trim() || null,
+      merchant: d.merchant.trim() || null,
+      categoryCode: d.categoryCode || null,
+      projectCode: d.projectCode || null,
+      note: d.note.trim() || null,
+    },
+  })
+  revalidatePath("/releves")
+  return { ok: true }
+}
+
+// ✨ lit le dernier ticket joint par l'IA et remplit nom, fournisseur, description, catégorie, projet.
+// Montant et date restent ceux de la banque (c'est elle qui fait foi).
+export async function analyserLigneAction(ligneId: string) {
+  const user = await getCurrentUser()
+  const l = await prisma.ligneBancaire.findFirst({
+    where: { id: ligneId, userId: user.id },
+    include: { transaction: true },
+  })
+  const t = l?.transaction
+  const fichiers = Array.isArray(t?.files)
+    ? (t!.files as unknown[]).filter((x): x is string => typeof x === "string")
+    : []
+  if (!t || !fichiers.length) return { ok: false, erreur: "Pas de ticket à analyser" }
+  const file = await getFileById(fichiers[fichiers.length - 1], user.id)
+  if (!file) return { ok: false, erreur: "Fichier introuvable" }
+  const r = await analyserFichier(user, file)
+  const o = r.data?.output
+  if (!r.success || !o) return { ok: false, erreur: r.error || "L'analyse n'a rien donné" }
+  const [cats, projs] = await Promise.all([
+    prisma.category.findMany({ where: { userId: user.id }, select: { code: true } }),
+    prisma.project.findMany({ where: { userId: user.id }, select: { code: true } }),
+  ])
+  const texte = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : undefined)
+  await prisma.transaction.update({
+    where: { id: t.id },
+    data: {
+      name: texte(o.name),
+      merchant: texte(o.merchant),
+      description: texte(o.description),
+      categoryCode: cats.some((c) => c.code === o.categoryCode) ? o.categoryCode : undefined,
+      projectCode: projs.some((p) => p.code === o.projectCode) ? o.projectCode : undefined,
+    },
+  })
+  revalidatePath("/releves")
+  return { ok: true }
+}
+
+// mois validés, par compte : réglage « releves_mois_valides » = liste JSON de « compte|AAAA-MM »
+export async function validerMoisAction(mois: string, comptes: string[], valide: boolean) {
+  const user = await getCurrentUser()
+  const settings = await getSettings(user.id)
+  const liste = new Set<string>(JSON.parse(settings.releves_mois_valides || "[]"))
+  for (const c of comptes) valide ? liste.add(`${c}|${mois}`) : liste.delete(`${c}|${mois}`)
+  await updateSettings(user.id, "releves_mois_valides", JSON.stringify([...liste].sort()))
   revalidatePath("/releves")
 }

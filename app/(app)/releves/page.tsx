@@ -4,7 +4,19 @@ import { rapprochement } from "@/models/releves"
 import { Metadata } from "next"
 import Link from "next/link"
 import { prisma } from "@/lib/db"
-import { BoutonAnnuler, BoutonCreer, BoutonDelier, BoutonLier, FormulaireImport, LigneDepot } from "./outils"
+import { getCategories } from "@/models/categories"
+import { getProjects } from "@/models/projects"
+import { getSettings } from "@/models/settings"
+import { Fragment } from "react"
+import {
+  BoutonAnnuler,
+  BoutonCreer,
+  BoutonDelier,
+  BoutonLier,
+  EnteteMois,
+  FormulaireImport,
+  LigneDepot,
+} from "./outils"
 import { LienPiece, Piece, Visionneuse } from "./visionneuse"
 
 export const metadata: Metadata = { title: "Relevés", description: "Relevés bancaires et pointage" }
@@ -14,9 +26,9 @@ const FILTRES = { tout: "Tout", manquant: "Sans pièce", propose: "À confirmer"
 export default async function RelevesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ voir?: string; compte?: string; tri?: string; sens?: string }>
+  searchParams: Promise<{ voir?: string; compte?: string; tri?: string; sens?: string; ouvert?: string }>
 }) {
-  const { voir = "tout", compte, tri = "date", sens = "desc" } = await searchParams
+  const { voir = "tout", compte, tri = "date", sens = "desc", ouvert } = await searchParams
   const user = await getCurrentUser()
   const { lignes, candidates } = await rapprochement(user.id)
   const comptes = [...new Set(lignes.map((l) => l.compte))]
@@ -47,12 +59,14 @@ export default async function RelevesPage({
       return c * signe || b.date.getTime() - a.date.getTime()
     })
     .slice(0, 500)
-  // pièces liées, dans l'ordre du tableau, pour la visionneuse (◀ ▶)
+  // toutes les lignes, dans l'ordre du tableau, pour la fenêtre (◀ ▶)
   const liees = visibles.filter((l) => l.transactionId)
-  const tx = await prisma.transaction.findMany({
-    where: { userId: user.id, id: { in: liees.map((l) => l.transactionId!) } },
-    include: { category: { select: { name: true } }, project: { select: { name: true } } },
-  })
+  const [tx, categories, projets, settings] = await Promise.all([
+    prisma.transaction.findMany({ where: { userId: user.id, id: { in: liees.map((l) => l.transactionId!) } } }),
+    getCategories(user.id),
+    getProjects(user.id),
+    getSettings(user.id),
+  ])
   const ids = (f: unknown) => (Array.isArray(f) ? f.filter((x): x is string => typeof x === "string") : [])
   const fichiers = await prisma.file.findMany({
     where: { userId: user.id, id: { in: tx.flatMap((t) => ids(t.files)) } },
@@ -60,28 +74,44 @@ export default async function RelevesPage({
   })
   const nomFichier = new Map(fichiers.map((f) => [f.id, f.filename]))
   const parId = new Map(tx.map((t) => [t.id, t]))
-  const pieces: Piece[] = liees.flatMap((l) => {
-    const t = parId.get(l.transactionId!)
-    if (!t) return []
-    return [
-      {
-        id: t.id,
-        titre: t.merchant || t.name || "Transaction",
-        montant: t.total,
-        devise: t.currencyCode,
-        sortie: t.type !== "income",
-        date: t.issuedAt?.toISOString() ?? null,
-        categorie: t.category?.name ?? null,
-        projet: t.project?.name ?? null,
-        note: t.note,
-        libelle: l.libelle,
-        fichiers: ids(t.files).map((id) => ({ id, nom: nomFichier.get(id) || "fichier" })),
-      },
-    ]
+  const pieces: Piece[] = visibles.map((l) => {
+    const t = l.transactionId ? parId.get(l.transactionId) : undefined
+    return {
+      ligneId: l.id,
+      libelle: l.libelle,
+      compte: l.compte,
+      montant: l.montant,
+      devise: l.devise,
+      date: l.date.toISOString(),
+      tx: t
+        ? {
+            id: t.id,
+            name: t.name,
+            merchant: t.merchant,
+            categoryCode: t.categoryCode,
+            projectCode: t.projectCode,
+            note: t.note,
+            fichiers: ids(t.files).map((id) => ({ id, nom: nomFichier.get(id) || "fichier" })),
+          }
+        : null,
+    }
   })
-  const rang = new Map(pieces.map((p, i) => [p.id, i]))
-  const lien = (v: string, c = compte, t = tri, s = sens) =>
-    `/releves?voir=${v}${c ? "&compte=" + encodeURIComponent(c) : ""}&tri=${t}&sens=${s}`
+  // séparateurs par mois (tri par date seulement) ; un mois validé (tous ses comptes) se replie
+  const valides = new Set<string>(JSON.parse(settings.releves_mois_valides || "[]"))
+  const moisDe = (l: (typeof lignes)[number]) => l.date.toISOString().slice(0, 7)
+  const parMois = new Map<string, typeof visibles>()
+  for (const l of visibles) parMois.set(moisDe(l), [...(parMois.get(moisDe(l)) || []), l])
+  const comptesDuMois = (m: string) => [...new Set(compte_.filter((l) => moisDe(l) === m).map((l) => l.compte))]
+  const estValide = (m: string) => comptesDuMois(m).every((c) => valides.has(`${c}|${m}`))
+  const ouverts = new Set((ouvert || "").split(",").filter(Boolean))
+  const parMoisActif = tri === "date"
+  const lien = (v: string, c = compte, t = tri, s = sens, o = ouvert) =>
+    `/releves?voir=${v}${c ? "&compte=" + encodeURIComponent(c) : ""}&tri=${t}&sens=${s}${o ? "&ouvert=" + o : ""}`
+  const basculerOuvert = (m: string) => {
+    const o = new Set(ouverts)
+    if (!o.delete(m)) o.add(m)
+    return lien(voir, compte, tri, sens, [...o].join(","))
+  }
   // en-tête cliquable : 1er clic = du plus grand au plus petit (Z→A pour le texte : A→Z), 2e clic = inverse
   const Tri = ({ t, children }: { t: string; children: React.ReactNode }) => {
     const premier = t === "libelle" || t === "compte" ? "asc" : "desc"
@@ -169,64 +199,93 @@ export default async function RelevesPage({
                 </tr>
               </thead>
               <tbody>
-                {visibles.map((l) => {
+                {visibles.map((l, n) => {
                   const c = candidates.get(l.id) || []
+                  const m = moisDe(l)
+                  const debutMois = parMoisActif && (n === 0 || moisDe(visibles[n - 1]) !== m)
+                  const replie = parMoisActif && estValide(m) && !ouverts.has(m)
+                  const duMois = parMois.get(m) || []
                   return (
-                    <LigneDepot key={l.id} ligneId={l.id}>
-                      <td className="whitespace-nowrap p-2">{l.date.toLocaleDateString("fr-CH")}</td>
-                      {!compte && <td className="whitespace-nowrap p-2 text-muted-foreground">{l.compte}</td>}
-                      <td className="min-w-64 max-w-md p-2">{l.libelle}</td>
-                      <td
-                        className={`whitespace-nowrap p-2 text-right font-medium ${l.montant < 0 ? "text-red-600" : "text-green-700"}`}
-                      >
-                        {/* triangles pleins : lisibles sans les couleurs */}
-                        {l.montant < 0 ? "▲ " : "▼ "}
-                        {formatCurrency(Math.abs(l.montant), l.devise)}
-                      </td>
-                      <td className="p-2">
-                        {l.transaction ? (
-                          <span className="flex flex-wrap items-center gap-2">
-                            ✔{" "}
-                            <LienPiece i={rang.get(l.transaction.id) ?? 0}>
-                              {l.transaction.merchant || l.transaction.name || "Transaction"}
+                    <Fragment key={l.id}>
+                      {debutMois && (
+                        <EnteteMois
+                          mois={m}
+                          titre={l.date.toLocaleDateString("fr-CH", {
+                            month: "long",
+                            year: "numeric",
+                            timeZone: "UTC",
+                          })}
+                          comptes={comptesDuMois(m)}
+                          nb={duMois.length}
+                          sansPiece={duMois.filter((x) => statut(x) === "manquant").length}
+                          valide={estValide(m)}
+                          ouvert={ouverts.has(m)}
+                          lienOuvrir={basculerOuvert(m)}
+                          colonnes={compte ? 4 : 5}
+                        />
+                      )}
+                      {!replie && (
+                        <LigneDepot ligneId={l.id}>
+                          <td className="whitespace-nowrap p-2">{l.date.toLocaleDateString("fr-CH")}</td>
+                          {!compte && <td className="whitespace-nowrap p-2 text-muted-foreground">{l.compte}</td>}
+                          <td className="min-w-64 max-w-md p-2">
+                            <LienPiece ligneId={l.id} className="text-left hover:underline">
+                              {l.libelle}
                             </LienPiece>
-                            {Array.isArray(l.transaction.files) && l.transaction.files.length === 0 && (
-                              <span className="text-xs text-muted-foreground">(sans justificatif)</span>
-                            )}
-                            <BoutonDelier ligneId={l.id} />
-                            {Array.isArray(l.transaction.files) && l.transaction.files.length === 0 && (
-                              <BoutonAnnuler ligneId={l.id} />
-                            )}
-                          </span>
-                        ) : c.length ? (
-                          <span className="flex flex-col gap-1">
-                            {c.slice(0, 3).map((t) => (
-                              <span key={t.id} className="flex flex-wrap items-center gap-2">
-                                ?{" "}
-                                <Link className="underline" href={`/transactions/${t.id}`}>
-                                  {t.merchant || t.name}
-                                </Link>
-                                <span className="text-xs text-muted-foreground">
-                                  {t.issuedAt?.toLocaleDateString("fr-CH")}
-                                </span>
-                                <BoutonLier ligneId={l.id} transactionId={t.id} />
+                          </td>
+                          <td
+                            className={`whitespace-nowrap p-2 text-right font-medium ${l.montant < 0 ? "text-red-600" : "text-green-700"}`}
+                          >
+                            {/* triangles pleins : lisibles sans les couleurs */}
+                            {l.montant < 0 ? "▲ " : "▼ "}
+                            {formatCurrency(Math.abs(l.montant), l.devise)}
+                          </td>
+                          <td className="p-2">
+                            {l.transaction ? (
+                              <span className="flex flex-wrap items-center gap-2">
+                                ✔{" "}
+                                <LienPiece ligneId={l.id}>
+                                  {l.transaction.merchant || l.transaction.name || "Transaction"}
+                                </LienPiece>
+                                {Array.isArray(l.transaction.files) && l.transaction.files.length === 0 && (
+                                  <span className="text-xs text-muted-foreground">(sans justificatif)</span>
+                                )}
+                                <BoutonDelier ligneId={l.id} />
+                                {Array.isArray(l.transaction.files) && l.transaction.files.length === 0 && (
+                                  <BoutonAnnuler ligneId={l.id} />
+                                )}
                               </span>
-                            ))}
-                          </span>
-                        ) : (
-                          <span className="flex flex-wrap items-center gap-2">
-                            ✖ sans pièce
-                            <BoutonCreer ligneId={l.id} />
-                          </span>
-                        )}
-                      </td>
-                    </LigneDepot>
+                            ) : c.length ? (
+                              <span className="flex flex-col gap-1">
+                                {c.slice(0, 3).map((t) => (
+                                  <span key={t.id} className="flex flex-wrap items-center gap-2">
+                                    ?{" "}
+                                    <Link className="underline" href={`/transactions/${t.id}`}>
+                                      {t.merchant || t.name}
+                                    </Link>
+                                    <span className="text-xs text-muted-foreground">
+                                      {t.issuedAt?.toLocaleDateString("fr-CH")}
+                                    </span>
+                                    <BoutonLier ligneId={l.id} transactionId={t.id} />
+                                  </span>
+                                ))}
+                              </span>
+                            ) : (
+                              <span className="flex flex-wrap items-center gap-2">
+                                ✖ sans pièce
+                                <BoutonCreer ligneId={l.id} />
+                              </span>
+                            )}
+                          </td>
+                        </LigneDepot>
+                      )}
+                    </Fragment>
                   )
                 })}
               </tbody>
             </table>
           </div>
-          <Visionneuse pieces={pieces} />
+          <Visionneuse pieces={pieces} categories={categories} projets={projets} />
           {visibles.length === 500 && (
             <p className="text-sm text-muted-foreground">Affichage limité aux 500 premières lignes.</p>
           )}

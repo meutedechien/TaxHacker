@@ -8,7 +8,9 @@ import {
   deposerSurLigneAction,
   importerReleveAction,
   lierAction,
+  validerMoisAction,
 } from "./actions"
+import Link from "next/link"
 
 export function FormulaireImport({ comptes }: { comptes: string[] }) {
   const [enCours, demarrer] = useTransition()
@@ -129,6 +131,74 @@ export function LigneDepot({ ligneId, children }: { ligneId: string; children: R
     >
       {children}
       {etat && <td className="p-2 text-xs">{etat}</td>}
+    </tr>
+  )
+}
+
+// ligne de séparation d'un mois (tri par date) : bilan + « Valider le mois » ; un mois validé se replie
+export function EnteteMois({
+  mois,
+  titre,
+  comptes,
+  nb,
+  sansPiece,
+  valide,
+  ouvert,
+  lienOuvrir,
+  colonnes,
+}: {
+  mois: string
+  titre: string
+  comptes: string[]
+  nb: number
+  sansPiece: number
+  valide: boolean
+  ouvert: boolean
+  lienOuvrir: string
+  colonnes: number
+}) {
+  const [enCours, demarrer] = useTransition()
+  const [fete, setFete] = useState(false)
+  const basculer = () =>
+    demarrer(async () => {
+      if (!valide && sansPiece && !confirm(`${sansPiece} ligne(s) sans pièce. Valider le mois quand même ?`)) return
+      await validerMoisAction(mois, comptes, !valide)
+      if (!valide) {
+        setFete(true)
+        setTimeout(() => setFete(false), 1600)
+      }
+    })
+  return (
+    <tr className={`border-t-2 ${valide ? "bg-primary/5" : "bg-muted/40"}`}>
+      <td colSpan={colonnes} className="p-2">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="relative flex items-center gap-2 font-semibold capitalize">
+            {valide && (
+              <span className="relative inline-flex h-6 w-6 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground animate-in zoom-in-50 spin-in-45 duration-500">
+                ✔{fete && <span className="absolute inset-0 rounded-full bg-primary animate-ping" />}
+              </span>
+            )}
+            {titre}
+          </span>
+          <span className="text-xs text-muted-foreground">
+            {nb} ligne{nb > 1 ? "s" : ""}
+            {sansPiece ? ` · ✖ ${sansPiece} sans pièce` : " · tout est pointé"}
+          </span>
+          {fete && (
+            <span className="text-sm font-medium animate-in fade-in slide-in-from-left-2">Mois validé, bravo !</span>
+          )}
+          <span className="ml-auto flex items-center gap-3">
+            {valide && (
+              <Link href={lienOuvrir} className="text-xs underline">
+                {ouvert ? "Replier" : "Afficher les lignes"}
+              </Link>
+            )}
+            <Button size="sm" variant={valide ? "ghost" : "default"} disabled={enCours} onClick={basculer}>
+              {valide ? "Rouvrir" : "✔ Valider le mois"}
+            </Button>
+          </span>
+        </div>
+      </td>
     </tr>
   )
 }
