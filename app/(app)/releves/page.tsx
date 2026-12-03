@@ -14,9 +14,9 @@ const FILTRES = { tout: "Tout", manquant: "Sans pièce", propose: "À confirmer"
 export default async function RelevesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ voir?: string; compte?: string }>
+  searchParams: Promise<{ voir?: string; compte?: string; tri?: string; sens?: string }>
 }) {
-  const { voir = "tout", compte } = await searchParams
+  const { voir = "tout", compte, tri = "date", sens = "desc" } = await searchParams
   const user = await getCurrentUser()
   const { lignes, candidates } = await rapprochement(user.id)
   const comptes = [...new Set(lignes.map((l) => l.compte))]
@@ -25,7 +25,28 @@ export default async function RelevesPage({
   const compte_ = lignes.filter((l) => !compte || l.compte === compte)
   const nb = { tout: compte_.length, pointe: 0, propose: 0, manquant: 0 }
   for (const l of compte_) nb[statut(l)]++
-  const visibles = compte_.filter((l) => voir === "tout" || statut(l) === voir).slice(0, 500)
+  // tri par colonne (clic sur l'en-tête) ; à égalité, la date la plus récente d'abord
+  const ORDRE_STATUT = { manquant: 0, propose: 1, pointe: 2 }
+  const cle = (l: (typeof lignes)[number]): string | number =>
+    tri === "montant"
+      ? l.montant
+      : tri === "libelle"
+        ? l.libelle.toLowerCase()
+        : tri === "compte"
+          ? l.compte.toLowerCase()
+          : tri === "piece"
+            ? ORDRE_STATUT[statut(l)]
+            : l.date.getTime()
+  const signe = sens === "asc" ? 1 : -1
+  const visibles = compte_
+    .filter((l) => voir === "tout" || statut(l) === voir)
+    .sort((a, b) => {
+      const x = cle(a),
+        y = cle(b)
+      const c = typeof x === "string" ? x.localeCompare(y as string, "fr") : x - (y as number)
+      return c * signe || b.date.getTime() - a.date.getTime()
+    })
+    .slice(0, 500)
   // pièces liées, dans l'ordre du tableau, pour la visionneuse (◀ ▶)
   const liees = visibles.filter((l) => l.transactionId)
   const tx = await prisma.transaction.findMany({
@@ -59,7 +80,23 @@ export default async function RelevesPage({
     ]
   })
   const rang = new Map(pieces.map((p, i) => [p.id, i]))
-  const lien = (v: string, c = compte) => `/releves?voir=${v}${c ? "&compte=" + encodeURIComponent(c) : ""}`
+  const lien = (v: string, c = compte, t = tri, s = sens) =>
+    `/releves?voir=${v}${c ? "&compte=" + encodeURIComponent(c) : ""}&tri=${t}&sens=${s}`
+  // en-tête cliquable : 1er clic = du plus grand au plus petit (Z→A pour le texte : A→Z), 2e clic = inverse
+  const Tri = ({ t, children }: { t: string; children: React.ReactNode }) => {
+    const premier = t === "libelle" || t === "compte" ? "asc" : "desc"
+    const actif = tri === t
+    return (
+      <Link
+        href={lien(voir, compte, t, actif ? (sens === "asc" ? "desc" : "asc") : premier)}
+        className="hover:underline"
+        title="Trier"
+      >
+        {children}{" "}
+        <span className={actif ? "" : "text-muted-foreground/50"}>{actif ? (sens === "asc" ? "↑" : "↓") : "↕"}</span>
+      </Link>
+    )
+  }
 
   return (
     <div className="space-y-6">
@@ -109,12 +146,22 @@ export default async function RelevesPage({
             <table className="w-full text-sm">
               <thead className="bg-muted/50 text-left">
                 <tr>
-                  <th className="w-px p-2">Date</th>
-                  {!compte && <th className="w-px p-2">Compte</th>}
-                  <th className="p-2">Libellé de la banque</th>
-                  <th className="w-px p-2 text-right">Montant</th>
+                  <th className="w-px whitespace-nowrap p-2">
+                    <Tri t="date">Date</Tri>
+                  </th>
+                  {!compte && (
+                    <th className="w-px whitespace-nowrap p-2">
+                      <Tri t="compte">Compte</Tri>
+                    </th>
+                  )}
+                  <th className="whitespace-nowrap p-2">
+                    <Tri t="libelle">Libellé de la banque</Tri>
+                  </th>
+                  <th className="w-px whitespace-nowrap p-2 text-right">
+                    <Tri t="montant">Montant</Tri>
+                  </th>
                   <th className="w-full p-2">
-                    Pièce{" "}
+                    <Tri t="piece">Pièce</Tri>{" "}
                     <span className="font-normal text-muted-foreground">
                       · glisse un ticket sur sa ligne pour le joindre
                     </span>
