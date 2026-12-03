@@ -33,9 +33,11 @@ export function CrudTable<T extends Record<string, unknown>>({
   onEdit,
 }: CrudProps<T>) {
   const [isAdding, setIsAdding] = useState(false)
-  const [editingId, setEditingId] = useState<string | null>(null)
+  // lignes en cours de modification (une seule, ou toutes avec « Tout modifier »)
+  const [edits, setEdits] = useState<Record<string, Partial<T>>>({})
+  const [enregistrement, setEnregistrement] = useState(false)
+  const idOf = (item: T) => (item.code || item.id) as string
   const [newItem, setNewItem] = useState<Partial<T>>(itemDefaults(columns))
-  const [editingItem, setEditingItem] = useState<Partial<T>>(itemDefaults(columns))
   const [optimisticItems, _addOptimisticItem] = useOptimistic(items, (state, newItem: T) => [...state, newItem])
 
   const FormCell = (item: T, column: CrudColumn<T>) => {
@@ -67,6 +69,9 @@ export function CrudTable<T extends Record<string, unknown>>({
   }
 
   const EditFormCell = (item: T, column: CrudColumn<T>) => {
+    const id = idOf(item)
+    const editingItem = edits[id] ?? item
+    const setEditingItem = (v: Partial<T>) => setEdits((s) => ({ ...s, [id]: v }))
     if (column.type === "icon") {
       return (
         <IconPicker
@@ -271,24 +276,43 @@ export function CrudTable<T extends Record<string, unknown>>({
     }
   }
 
+  const arreter = (id: string) =>
+    setEdits((s) => {
+      const { [id]: _, ...reste } = s
+      return reste
+    })
+
   const handleEdit = async (id: string) => {
     if (!onEdit) return
     try {
-      const result = await onEdit(id, editingItem)
-      if (result.success) {
-        setEditingId(null)
-        setEditingItem({})
-      } else {
-        alert(result.error)
-      }
+      const result = await onEdit(id, edits[id])
+      if (result.success) arreter(id)
+      else alert(result.error)
     } catch (error) {
       console.error("Failed to edit item:", error)
     }
   }
 
-  const startEditing = (item: T) => {
-    setEditingId((item.code || item.id) as string)
-    setEditingItem(item)
+  const startEditing = (item: T) => setEdits((s) => ({ ...s, [idOf(item)]: item }))
+  const enEdition = Object.keys(edits).length
+  const toutModifier = () => {
+    setIsAdding(false)
+    setEdits(Object.fromEntries(items.map((i) => [idOf(i), i])))
+  }
+  // enregistre seulement les lignes réellement changées
+  const toutEnregistrer = async () => {
+    if (!onEdit) return
+    setEnregistrement(true)
+    const erreurs: string[] = []
+    for (const item of items) {
+      const e = edits[idOf(item)]
+      if (!e || !columns.some((c) => c.editable && (e[c.key] ?? "") !== (item[c.key] ?? ""))) continue
+      const r = await onEdit(idOf(item), e)
+      if (!r.success) erreurs.push(`${String(item.name || idOf(item))} : ${r.error}`)
+    }
+    setEnregistrement(false)
+    if (erreurs.length) alert(erreurs.join("\n"))
+    else setEdits({})
   }
 
   const handleDelete = async (id: string) => {
@@ -304,6 +328,24 @@ export function CrudTable<T extends Record<string, unknown>>({
 
   return (
     <div className="space-y-4">
+      {onEdit && items.length > 1 && (
+        <div className="flex justify-end gap-2">
+          {enEdition > 1 ? (
+            <>
+              <Button onClick={toutEnregistrer} disabled={enregistrement}>
+                {enregistrement ? "Enregistrement…" : "Tout enregistrer"}
+              </Button>
+              <Button variant="outline" onClick={() => setEdits({})} disabled={enregistrement}>
+                Tout annuler
+              </Button>
+            </>
+          ) : (
+            <Button variant="outline" onClick={toutModifier}>
+              <Edit /> Tout modifier
+            </Button>
+          )}
+        </div>
+      )}
       <Table>
         <TableHeader>
           <TableRow>
@@ -318,14 +360,12 @@ export function CrudTable<T extends Record<string, unknown>>({
             <TableRow key={index}>
               {columns.map((column) => (
                 <TableCell key={String(column.key)} className="first:font-semibold">
-                  {editingId === (item.code || item.id) && column.editable
-                    ? EditFormCell(item, column)
-                    : FormCell(item, column)}
+                  {edits[idOf(item)] && column.editable ? EditFormCell(item, column) : FormCell(item, column)}
                 </TableCell>
               ))}
               <TableCell>
                 <div className="flex gap-2">
-                  {editingId === (item.code || item.id) ? (
+                  {edits[idOf(item)] ? (
                     <>
                       <Button
                         size="sm"
@@ -337,7 +377,7 @@ export function CrudTable<T extends Record<string, unknown>>({
                       <Button
                         size="sm"
                         variant="outline"
-                        onClick={() => setEditingId(null)}
+                        onClick={() => arreter(idOf(item))}
                         aria-label="Annuler la modification"
                       >
                         Annuler
@@ -399,7 +439,7 @@ export function CrudTable<T extends Record<string, unknown>>({
         <Button
           onClick={() => {
             setIsAdding(true)
-            setEditingId(null)
+            setEdits({})
           }}
           aria-label="Ajouter un élément"
         >
