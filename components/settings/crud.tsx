@@ -25,7 +25,13 @@ interface CrudProps<T> {
   onEdit?: (id: string, data: Partial<T>) => Promise<{ success: boolean; error?: string }>
 }
 
-export function CrudTable<T extends Record<string, unknown>>({ items, columns, onDelete, onAdd, onEdit }: CrudProps<T>) {
+export function CrudTable<T extends Record<string, unknown>>({
+  items,
+  columns,
+  onDelete,
+  onAdd,
+  onEdit,
+}: CrudProps<T>) {
   const [isAdding, setIsAdding] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [newItem, setNewItem] = useState<Partial<T>>(itemDefaults(columns))
@@ -321,10 +327,19 @@ export function CrudTable<T extends Record<string, unknown>>({ items, columns, o
                 <div className="flex gap-2">
                   {editingId === (item.code || item.id) ? (
                     <>
-                      <Button size="sm" onClick={() => handleEdit((item.code || item.id) as string)} aria-label="Enregistrer">
+                      <Button
+                        size="sm"
+                        onClick={() => handleEdit((item.code || item.id) as string)}
+                        aria-label="Enregistrer"
+                      >
                         Enregistrer
                       </Button>
-                      <Button size="sm" variant="outline" onClick={() => setEditingId(null)} aria-label="Annuler la modification">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setEditingId(null)}
+                        aria-label="Annuler la modification"
+                      >
                         Annuler
                       </Button>
                     </>
@@ -338,7 +353,7 @@ export function CrudTable<T extends Record<string, unknown>>({ items, columns, o
                             startEditing(item)
                             setIsAdding(false)
                           }}
-                          aria-label={`Edit ${String(item.name || item.code || 'item')}`}
+                          aria-label={`Edit ${String(item.name || item.code || "item")}`}
                         >
                           <Edit />
                         </Button>
@@ -348,7 +363,7 @@ export function CrudTable<T extends Record<string, unknown>>({ items, columns, o
                           variant="ghost"
                           size="icon"
                           onClick={() => handleDelete((item.code || item.id) as string)}
-                          aria-label={`Delete ${String(item.name || item.code || 'item')}`}
+                          aria-label={`Delete ${String(item.name || item.code || "item")}`}
                         >
                           <Trash2 />
                         </Button>

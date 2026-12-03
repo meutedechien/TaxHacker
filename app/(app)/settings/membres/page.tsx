@@ -16,9 +16,21 @@ export default async function MembresPage() {
         title="Membres"
         description="Chaque membre reçoit un lien et un code : il envoie ses tickets depuis son téléphone, même hors de la maison, et voit où en sont ses remboursements. Il ne voit rien d'autre."
       />
-      <Membres asso={nomAsso(user)} membres={membres.map((m) => ({ id: m.id, nom: m.nom, actif: m.actif, lien: `${BASE}/membre/${m.jeton}`, provisoire: m.codeProvisoire }))} />
+      <Membres
+        asso={nomAsso(user)}
+        membres={membres.map((m) => ({
+          id: m.id,
+          nom: m.nom,
+          actif: m.actif,
+          lien: `${BASE}/membre/${m.jeton}`,
+          provisoire: m.codeProvisoire,
+        }))}
+      />
       <p className="text-sm text-muted-foreground">
-        Ton espace à toi est protégé par ton mot de passe. <a className="underline" href="/connexion?sortir">Se déconnecter</a>
+        Ton espace à toi est protégé par ton mot de passe.{" "}
+        <a className="underline" href="/connexion?sortir">
+          Se déconnecter
+        </a>
       </p>
     </div>
   )

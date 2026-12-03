@@ -8,15 +8,7 @@ import { enregistrerRegleAction, supprimerRegleAction } from "./actions"
 type Choix = { code: string; name: string }[]
 
 // une règle (ou, sans regle, le formulaire « nouvelle règle »)
-export function FicheRegle({
-  regle,
-  categories,
-  projets,
-}: {
-  regle?: Regle
-  categories: Choix
-  projets: Choix
-}) {
+export function FicheRegle({ regle, categories, projets }: { regle?: Regle; categories: Choix; projets: Choix }) {
   const [enCours, demarrer] = useTransition()
   const [message, setMessage] = useState("")
   const ref = useRef<HTMLFormElement>(null)

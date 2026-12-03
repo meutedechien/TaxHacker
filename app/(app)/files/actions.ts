@@ -15,13 +15,13 @@ export async function uploadFilesAction(formData: FormData): Promise<ActionState
   // Check limits
   const totalFileSize = files.reduce((acc, file) => acc + file.size, 0)
   if (!isEnoughStorageToUploadFile(user, totalFileSize)) {
-    return { success: false, error: `Insufficient storage to upload these files` }
+    return { success: false, error: `Plus assez de place pour ces fichiers` }
   }
 
   if (isSubscriptionExpired(user)) {
     return {
       success: false,
-      error: "Your subscription has expired, please upgrade your account or buy new subscription plan",
+      error: "Abonnement expiré",
     }
   }
 

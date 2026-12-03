@@ -26,14 +26,17 @@ export const transactionFormSchema = z
         const num = parseFloat(val)
         if (isNaN(num)) {
           throw new z.ZodError([
-            { message: "Invalid coverted total", path: ["convertedTotal"], code: z.ZodIssueCode.custom },
+            { message: "Total converti invalide", path: ["convertedTotal"], code: z.ZodIssueCode.custom },
           ])
         }
         return Math.round(num * 100) // convert to cents
       }),
     convertedCurrencyCode: z.string().max(5).optional(),
     categoryCode: z.string().optional(),
-    projectCode: z.string().optional().transform((v) => (!v || v === "-" ? null : v)), // « Aucun projet »
+    projectCode: z
+      .string()
+      .optional()
+      .transform((v) => (!v || v === "-" ? null : v)), // « Aucun projet »
     issuedAt: z
       .union([
         z.date(),

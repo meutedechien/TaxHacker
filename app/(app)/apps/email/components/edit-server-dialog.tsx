@@ -19,10 +19,10 @@ export function EditServerDialog({ server, isOpen, onClose, isPending }: EditSer
 
     const result = await updateEmailServerAction(server.id, serverData)
     if (result.success) {
-      toast.success("Email server updated successfully")
+      toast.success("Serveur mail mis à jour")
       onClose()
     } else {
-      toast.error(result.error || "Failed to update email server")
+      toast.error(result.error || "Mise à jour du serveur impossible")
     }
   }
 
@@ -32,7 +32,7 @@ export function EditServerDialog({ server, isOpen, onClose, isPending }: EditSer
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Edit Email Server</DialogTitle>
+          <DialogTitle>Modifier le serveur mail</DialogTitle>
           <DialogDescription>Modifier la boîte mail</DialogDescription>
         </DialogHeader>
         <ServerConfigForm server={server} onSubmit={handleUpdateServer} onCancel={onClose} isPending={isPending} />

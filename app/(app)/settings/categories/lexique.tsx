@@ -83,8 +83,9 @@ export function Lexique({ comptes }: { comptes: string[] }) {
       <summary className="cursor-pointer font-medium">Lexique des références comptables</summary>
       <p className="mt-2 text-muted-foreground">
         Pour une nouvelle dépense : cherche ci-dessous le compte qui décrit le mieux ce que tu as acheté, puis clique
-        sur ＋ pour créer la catégorie (modifiable ensuite). ✓ = déjà dans tes catégories. Recette = 3xxx, achat pour l&apos;activité = 4xxx, personnel = 5xxx, tout le reste = 6xxx.
-        Si rien ne colle, prends le numéro rond de la famille (ex. 6000) et demande à la fiduciaire.
+        sur ＋ pour créer la catégorie (modifiable ensuite). ✓ = déjà dans tes catégories. Recette = 3xxx, achat pour
+        l&apos;activité = 4xxx, personnel = 5xxx, tout le reste = 6xxx. Si rien ne colle, prends le numéro rond de la
+        famille (ex. 6000) et demande à la fiduciaire.
       </p>
       {LEXIQUE.map(([titre, lignes]) => (
         <div key={titre} className="mt-4">

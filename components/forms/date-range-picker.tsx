@@ -80,9 +80,9 @@ export function DateRangePicker({
           ? `${format(dateRange.from, "d MMM y")} - ${format(dateRange.to, "d MMM y")}`
           : format(dateRange.from, "d MMM y")
       }
-      return "Select dates"
+      return "Choisir les dates"
     }
-    return predefinedRanges.find((range) => range.code === rangeName)?.label || "Select dates"
+    return predefinedRanges.find((range) => range.code === rangeName)?.label || "Choisir les dates"
   }
 
   return (

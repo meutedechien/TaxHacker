@@ -87,7 +87,7 @@ export async function saveProfileAction(
       const uploadedAvatarPath = await uploadStaticImage(user, avatarFile, "avatar.webp", 500, 500)
       avatarUrl = `/files/static/${path.basename(uploadedAvatarPath)}`
     } catch (error) {
-      return { success: false, error: "Failed to upload avatar: " + error }
+      return { success: false, error: "Envoi de l’avatar impossible : " + error }
     }
   }
 
@@ -99,7 +99,7 @@ export async function saveProfileAction(
       const uploadedBusinessLogoPath = await uploadStaticImage(user, businessLogoFile, "businessLogo.png", 500, 500)
       businessLogoUrl = `/files/static/${path.basename(uploadedBusinessLogoPath)}`
     } catch (error) {
-      return { success: false, error: "Failed to upload business logo: " + error }
+      return { success: false, error: "Envoi du logo impossible : " + error }
     }
   }
 
@@ -237,7 +237,7 @@ export async function addCategoryAction(data: Prisma.CategoryCreateInput) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
       return {
         success: false,
-        error: `Category with the code "${code}" already exists. Try a different name.`,
+        error: `La catégorie « ${code} » existe déjà. Choisis un autre nom.`,
       }
     }
     return { success: false, error: "Impossible de créer la catégorie" }

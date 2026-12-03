@@ -82,7 +82,9 @@ export function ExportTransactionsDialog({
       <DialogContent className="max-w-xl">
         <DialogHeader>
           <DialogTitle className="text-2xl font-bold">Export {total} Transactions</DialogTitle>
-          <DialogDescription>Exporter les transactions choisies et leurs fichiers en CSV ou en archive ZIP</DialogDescription>
+          <DialogDescription>
+            Exporter les transactions choisies et leurs fichiers en CSV ou en archive ZIP
+          </DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-4">

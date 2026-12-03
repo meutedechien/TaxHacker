@@ -9,10 +9,7 @@ import { NextRequest, NextResponse } from "next/server"
 export async function POST(request: NextRequest) {
   const session = await getSession()
   if (!session || !session.user) {
-    return NextResponse.json<ActionState<AnalysisResult>>(
-      { success: false, error: "Accès refusé" },
-      { status: 401 }
-    )
+    return NextResponse.json<ActionState<AnalysisResult>>({ success: false, error: "Accès refusé" }, { status: 401 })
   }
 
   const user = await getUserById(session.user.id)
@@ -44,7 +41,7 @@ export async function POST(request: NextRequest) {
   const file = await getFileById(fileId, user.id)
   if (!file) {
     return NextResponse.json<ActionState<AnalysisResult>>(
-      { success: false, error: "File not found or does not belong to the user" },
+      { success: false, error: "Fichier introuvable" },
       { status: 404 }
     )
   }
@@ -53,7 +50,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json<ActionState<AnalysisResult>>(
       {
         success: false,
-        error: "You used all of your pre-paid AI scans, please upgrade your account or buy new subscription plan",
+        error: "Plus de crédit d’analyse IA",
       },
       { status: 402 }
     )
@@ -63,7 +60,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json<ActionState<AnalysisResult>>(
       {
         success: false,
-        error: "Your subscription has expired, please upgrade your account or buy new subscription plan",
+        error: "Abonnement expiré",
       },
       { status: 402 }
     )

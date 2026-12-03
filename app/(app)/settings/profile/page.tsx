@@ -7,10 +7,7 @@ export default async function ProfileSettingsPage() {
 
   return (
     <div className="space-y-6">
-      <SettingsPageHeader
-        title="Profil"
-        description="Gère ton compte et les coordonnées utilisées sur les factures."
-      />
+      <SettingsPageHeader title="Profil" description="Gère ton compte et les coordonnées utilisées sur les factures." />
       <div className="w-full max-w-2xl">
         <ProfileSettingsForm user={user} />
       </div>

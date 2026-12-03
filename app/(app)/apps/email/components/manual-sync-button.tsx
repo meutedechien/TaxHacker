@@ -28,11 +28,11 @@ export function ManualSyncButton({ isPending }: ManualSyncButtonProps) {
       if (response.ok) {
         toast.success(data.message || "Email sync completed successfully")
       } else {
-        toast.error(data.error || "Failed to sync emails")
+        toast.error(data.error || "Synchro des mails impossible")
       }
     } catch (error) {
       console.error("Error during manual sync:", error)
-      toast.error("Failed to sync emails")
+      toast.error("Synchro des mails impossible")
     } finally {
       setIsSyncing(false)
     }

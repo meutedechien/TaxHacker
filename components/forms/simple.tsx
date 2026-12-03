@@ -71,7 +71,14 @@ export function FormChoice({
     <label className="flex flex-col gap-1">
       <span className="text-sm font-medium">{title}</span>
       {autre ? (
-        <Input name={name} value={val} autoFocus placeholder="Nouveau choix…" onChange={(e) => set(e.target.value)} className="bg-background" />
+        <Input
+          name={name}
+          value={val}
+          autoFocus
+          placeholder="Nouveau choix…"
+          onChange={(e) => set(e.target.value)}
+          className="bg-background"
+        />
       ) : (
         <select
           name={name}
@@ -154,9 +161,11 @@ export const FormSelect = ({
 }: {
   items: Array<{ code: string; name: string; color?: string; badge?: string; logo?: string; icon?: string | null }>
   // Création à la volée (catégorie, projet…) : renvoie l'élément créé, ou un message d'erreur.
-  onCreate?: (data: { name: string; color: string; icon: string }) => Promise<
-    { code: string; name: string; color?: string; icon?: string | null } | string
-  >
+  onCreate?: (data: {
+    name: string
+    color: string
+    icon: string
+  }) => Promise<{ code: string; name: string; color?: string; icon?: string | null } | string>
   createLabel?: string
   title?: string
   emptyValue?: string
@@ -267,11 +276,7 @@ export const FormSelect = ({
               <DialogTitle>{createLabel}</DialogTitle>
             </DialogHeader>
             <div className="flex items-center gap-2">
-              <IconPicker
-                value={draft.icon}
-                color={draft.color}
-                onChange={(icon) => setDraft({ ...draft, icon })}
-              />
+              <IconPicker value={draft.icon} color={draft.color} onChange={(icon) => setDraft({ ...draft, icon })} />
               <input
                 type="color"
                 aria-label="Couleur"

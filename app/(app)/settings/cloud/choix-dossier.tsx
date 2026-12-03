@@ -12,7 +12,17 @@ const LOCAL = "/app/data/dossiers"
 const nomRacine = (r: string) => (r === LOCAL ? "Dossier local du HP" : r.replace(/:$/, ""))
 
 // Navigateur : on part d'un compte (« tnt: ») ou du dossier local, on descend, puis « Choisir ce dossier ».
-export function ChoixDossier({ code, titre, aide, valeur }: { code: "cloud_entree" | "cloud_trie"; titre: string; aide: string; valeur: string }) {
+export function ChoixDossier({
+  code,
+  titre,
+  aide,
+  valeur,
+}: {
+  code: "cloud_entree" | "cloud_trie"
+  titre: string
+  aide: string
+  valeur: string
+}) {
   const [chemin, setChemin] = useState(valeur)
   const [liste, setListe] = useState<string[] | null>(null)
   const [racines, setRacines] = useState<string[]>([])
@@ -37,7 +47,12 @@ export function ChoixDossier({ code, titre, aide, valeur }: { code: "cloud_entre
       setListe(r.liste)
     })
   const dans = (nom: string) => (!ici ? nom : ici.endsWith(":") ? ici + nom : `${ici}/${nom}`)
-  const parent = () => (racines.includes(ici) ? "" : ici.includes("/") && !ici.endsWith(":") ? ici.slice(0, ici.lastIndexOf("/")) || "" : ici.slice(0, ici.indexOf(":") + 1))
+  const parent = () =>
+    racines.includes(ici)
+      ? ""
+      : ici.includes("/") && !ici.endsWith(":")
+        ? ici.slice(0, ici.lastIndexOf("/")) || ""
+        : ici.slice(0, ici.indexOf(":") + 1)
   const depart = chemin.replace(/\/?\{annee\}.*$/, "")
 
   return (
@@ -68,7 +83,11 @@ export function ChoixDossier({ code, titre, aide, valeur }: { code: "cloud_entre
           </div>
           <div className={enCours ? "pointer-events-none opacity-50" : ""}>
             {ici && (
-              <button type="button" className="flex w-full items-center gap-2 rounded px-2 py-1 hover:bg-muted" onClick={() => ouvrir(parent())}>
+              <button
+                type="button"
+                className="flex w-full items-center gap-2 rounded px-2 py-1 hover:bg-muted"
+                onClick={() => ouvrir(parent())}
+              >
                 <FolderUp className="h-4 w-4" /> ..
               </button>
             )}
@@ -110,7 +129,19 @@ export function SousDossiers({ coche }: { coche: boolean }) {
   )
 }
 
-const BALISES = ["date", "jour", "mois", "annee", "fournisseur", "nom", "description", "montant", "devise", "categorie", "projet"]
+const BALISES = [
+  "date",
+  "jour",
+  "mois",
+  "annee",
+  "fournisseur",
+  "nom",
+  "description",
+  "montant",
+  "devise",
+  "categorie",
+  "projet",
+]
 const EXEMPLE = {
   issuedAt: new Date("2026-02-11"),
   merchant: "Jumbo",
@@ -129,20 +160,30 @@ export function ModeleNom({ valeur }: { valeur: string }) {
     <div className="space-y-2">
       <div>
         <span className="text-sm font-medium">Nom des fichiers rangés</span>
-        <p className="text-xs text-muted-foreground">Clique sur une balise pour l&apos;ajouter. Exemple : {nomTrie(EXEMPLE, ".pdf", m)}</p>
+        <p className="text-xs text-muted-foreground">
+          Clique sur une balise pour l&apos;ajouter. Exemple : {nomTrie(EXEMPLE, ".pdf", m)}
+        </p>
       </div>
       <div className="flex gap-2">
         <Input value={m} onChange={(e) => (setM(e.target.value), setMessage(""))} />
         <Button type="button" variant="outline" onClick={() => setM(MODELE_DEFAUT)}>
           Par défaut
         </Button>
-        <Button type="button" onClick={async () => (await enregistrerDossierAction("cloud_nom", m), setMessage("✓ Enregistré"))}>
+        <Button
+          type="button"
+          onClick={async () => (await enregistrerDossierAction("cloud_nom", m), setMessage("✓ Enregistré"))}
+        >
           Enregistrer
         </Button>
       </div>
       <div className="flex flex-wrap gap-1">
         {BALISES.map((b) => (
-          <button key={b} type="button" className="rounded border px-2 py-0.5 text-xs hover:bg-muted" onClick={() => setM((x) => `${x} {${b}}`.trim())}>
+          <button
+            key={b}
+            type="button"
+            className="rounded border px-2 py-0.5 text-xs hover:bg-muted"
+            onClick={() => setM((x) => `${x} {${b}}`.trim())}
+          >
             {`{${b}}`}
           </button>
         ))}
@@ -162,7 +203,9 @@ export function BoutonRelever() {
       if (!r.ok) return setMessage("⚠ " + r.erreur)
       setMessage(
         (r.importes ? `✓ ${r.importes} fichier(s) importé(s), analyse en cours` : "✓ Rien de nouveau dans le dossier") +
-          (r.ignores ? `\n${r.ignores} fichier(s) déjà importé(s) avant (dans À trier ou tes transactions) : ignoré(s)` : "") +
+          (r.ignores
+            ? `\n${r.ignores} fichier(s) déjà importé(s) avant (dans À trier ou tes transactions) : ignoré(s)`
+            : "") +
           (r.refus.length ? "\n" + r.refus.join("\n") : "")
       )
       router.refresh()

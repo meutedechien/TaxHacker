@@ -14,7 +14,6 @@ export default function ProfileSettingsForm({ user }: { user: User }) {
 
   return (
     <div className="space-y-8">
-
       <form action={saveAction} className="space-y-8">
         <div className="space-y-4">
           <h3 className="text-lg font-semibold">Ton profil</h3>
@@ -43,9 +42,7 @@ export default function ProfileSettingsForm({ user }: { user: User }) {
         <div className="space-y-4">
           <div className="space-y-1">
             <h3 className="text-lg font-semibold">Tes coordonnées</h3>
-            <p className="text-sm text-muted-foreground">
-              Utilisé sur les factures et comme valeur par défaut.
-            </p>
+            <p className="text-sm text-muted-foreground">Utilisé sur les factures et comme valeur par défaut.</p>
           </div>
           <FormInput
             title="Nom (asso, entreprise)"
@@ -65,12 +62,7 @@ export default function ProfileSettingsForm({ user }: { user: User }) {
             placeholder="Banque, numéro de compte, BIC, IBAN, modalités de paiement…"
             defaultValue={user.businessBankDetails ?? ""}
           />
-          <FormAvatar
-            title="Logo"
-            name="businessLogo"
-            className="w-52 h-52"
-            defaultValue={user.businessLogo ?? ""}
-          />
+          <FormAvatar title="Logo" name="businessLogo" className="w-52 h-52" defaultValue={user.businessLogo ?? ""} />
         </div>
 
         <div className="flex flex-row items-center gap-4">

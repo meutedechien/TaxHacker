@@ -68,7 +68,7 @@ export function ImportCSVTable({ fields }: { fields: Field[] }) {
     if (csvData.length === 0) return
 
     if (!isAtLeastOneFieldMapped(columnMappings)) {
-      alert("Please map at least one column to a field")
+      alert("Associe au moins une colonne à un champ")
       return
     }
 

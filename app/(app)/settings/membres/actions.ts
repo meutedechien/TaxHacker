@@ -14,7 +14,9 @@ export async function ajouterMembreAction(nom: string) {
   nom = nom.trim().slice(0, 60)
   if (!nom) return { ok: false as const, erreur: "Il faut un nom." }
   const code = nouveauCode()
-  const m = await prisma.membre.create({ data: { userId: user.id, nom, jeton: randomBytes(18).toString("base64url"), code: hacher(code) } })
+  const m = await prisma.membre.create({
+    data: { userId: user.id, nom, jeton: randomBytes(18).toString("base64url"), code: hacher(code) },
+  })
   revalidatePath("/settings/membres")
   return { ok: true as const, id: m.id, code }
 }
@@ -35,7 +37,10 @@ export async function activerMembreAction(id: string, actif: boolean) {
 // nouveau lien : l'ancien ne marche plus (lien perdu, téléphone volé…)
 export async function nouveauLienAction(id: string) {
   const user = await getCurrentUser()
-  await prisma.membre.updateMany({ where: { id, userId: user.id }, data: { jeton: randomBytes(18).toString("base64url") } })
+  await prisma.membre.updateMany({
+    where: { id, userId: user.id },
+    data: { jeton: randomBytes(18).toString("base64url") },
+  })
   revalidatePath("/settings/membres")
 }
 

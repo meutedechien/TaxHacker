@@ -13,12 +13,7 @@ export async function NewTransactionDialog({ children }: { children: React.React
   const projects = await getProjects(user.id)
 
   return (
-    <NewTransactionDialogClient
-      categories={categories}
-      currencies={currencies}
-      settings={settings}
-      projects={projects}
-    >
+    <NewTransactionDialogClient categories={categories} currencies={currencies} settings={settings} projects={projects}>
       {children}
     </NewTransactionDialogClient>
   )

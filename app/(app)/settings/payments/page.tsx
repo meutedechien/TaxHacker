@@ -31,7 +31,10 @@ async function ecrireCarnet(change: (c: ReturnType<typeof lireCarnet>) => void) 
   return { success: true }
 }
 
-const quatre = (v: unknown) => String(v ?? "").replace(/\D/g, "").slice(-4)
+const quatre = (v: unknown) =>
+  String(v ?? "")
+    .replace(/\D/g, "")
+    .slice(-4)
 
 export default async function PaymentsSettingsPage() {
   const user = await getCurrentUser()
@@ -62,7 +65,9 @@ export default async function PaymentsSettingsPage() {
           "use server"
           const n = quatre(d.code)
           if (n.length !== 4) return { success: false, error: "Il faut 4 chiffres" }
-          return ecrireCarnet((c) => void (c[n] = { qui: String(d.qui ?? ""), moyen: String(d.moyen || "Carte bancaire") }))
+          return ecrireCarnet(
+            (c) => void (c[n] = { qui: String(d.qui ?? ""), moyen: String(d.moyen || "Carte bancaire") })
+          )
         }}
         onEdit={async (code, d) => {
           "use server"

@@ -81,7 +81,11 @@ export function CategoryBreakdownChart({ expenses, income, currency, averages, f
     <Card className="flex flex-col gap-4 p-4 lg:h-[400px]">
       <div className="flex items-center justify-between gap-3">
         <h3 className="text-sm font-semibold">Par catégorie</h3>
-        <div role="tablist" aria-label="Répartition par catégorie" className="grid grid-cols-2 rounded-lg bg-muted p-0.5">
+        <div
+          role="tablist"
+          aria-label="Répartition par catégorie"
+          className="grid grid-cols-2 rounded-lg bg-muted p-0.5"
+        >
           {TABS.map((t, index) => {
             const isSelected = t.value === selected
             return (

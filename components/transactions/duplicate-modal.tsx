@@ -40,8 +40,7 @@ export function DuplicateModal({
             Transaction en double
           </DialogTitle>
           <DialogDescription className="text-base">
-            Une transaction avec la même date, le même montant et le même fournisseur existe déjà.
-            Que veux-tu faire ?
+            Une transaction avec la même date, le même montant et le même fournisseur existe déjà. Que veux-tu faire ?
           </DialogDescription>
         </DialogHeader>
 
@@ -63,7 +62,7 @@ export function DuplicateModal({
               </div>
               <div className="flex justify-between border-b pb-1">
                 <span className="text-muted-foreground">Fournisseur</span>
-                <span className="font-medium truncate ml-4 text-right">{existingData.merchant || "Unknown"}</span>
+                <span className="font-medium truncate ml-4 text-right">{existingData.merchant || "Inconnu"}</span>
               </div>
               <div className="flex justify-between border-b pb-1">
                 <span className="text-muted-foreground">Montant</span>
@@ -96,7 +95,7 @@ export function DuplicateModal({
               <div className="flex justify-between border-b pb-1">
                 <span className="text-muted-foreground">Fournisseur</span>
                 <span className="font-medium truncate ml-4 text-right">
-                  {(newData.merchant as string) || "Unknown"}
+                  {(newData.merchant as string) || "Inconnu"}
                 </span>
               </div>
               <div className="flex justify-between border-b pb-1">

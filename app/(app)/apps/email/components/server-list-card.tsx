@@ -63,7 +63,7 @@ const getStatusBadge = (status: EmailServer["status"]) => {
         </Badge>
       )
     default:
-      return <Badge variant="secondary">Unknown</Badge>
+      return <Badge variant="secondary">Inconnu</Badge>
   }
 }
 
@@ -73,7 +73,7 @@ export function ServerListCard({ servers, onEditServer, isPending }: ServerListC
     if (result.success) {
       toast.success("Email server deleted successfully")
     } else {
-      toast.error(result.error || "Failed to delete email server")
+      toast.error(result.error || "Suppression du serveur impossible")
     }
   }
 
@@ -82,7 +82,7 @@ export function ServerListCard({ servers, onEditServer, isPending }: ServerListC
     if (result.success) {
       toast.success("Connection test successful")
     } else {
-      toast.error(result.error || "Connection test failed")
+      toast.error(result.error || "Test de connexion raté")
     }
   }
 
@@ -91,7 +91,7 @@ export function ServerListCard({ servers, onEditServer, isPending }: ServerListC
     if (result.success) {
       toast.success("Email sync completed")
     } else {
-      toast.error(result.error || "Failed to sync emails")
+      toast.error(result.error || "Synchro des mails impossible")
     }
   }
 
@@ -102,7 +102,7 @@ export function ServerListCard({ servers, onEditServer, isPending }: ServerListC
       isActive: newStatus !== "paused",
     })
     if (!result.success) {
-      toast.error(result.error || "Failed to update server status")
+      toast.error(result.error || "Changement d’état impossible")
     }
   }
 
@@ -112,7 +112,7 @@ export function ServerListCard({ servers, onEditServer, isPending }: ServerListC
         <CardContent className="flex flex-col items-center justify-center py-12">
           <div className="text-muted-foreground text-center">
             <h3 className="font-medium mb-2">No email servers configured</h3>
-            <p className="text-sm">Add your first email server to start monitoring incoming emails</p>
+            <p className="text-sm">Ajoute un premier serveur mail pour surveiller les messages reçus</p>
           </div>
         </CardContent>
       </Card>

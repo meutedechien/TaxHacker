@@ -5,6 +5,7 @@ This app allows you to connect to email servers and automatically monitor incomi
 ## 🔧 **Setup**
 
 ### 1. Add Email Server
+
 1. Go to **Apps → Email Server Monitor**
 2. Click **"Add Server"**
 3. Choose your email provider (Gmail, Outlook, etc.)
@@ -15,33 +16,39 @@ This app allows you to connect to email servers and automatically monitor incomi
 ### 2. Email Provider Settings
 
 #### Gmail
+
 - **Host**: `imap.gmail.com`
 - **Port**: `993` (SSL)
 - **Note**: You need to use an **App Password**, not your regular password
 - **Setup**: Go to Google Account → Security → 2-Step Verification → App Passwords
 
 #### Outlook/Hotmail
+
 - **Host**: `outlook.office365.com`
 - **Port**: `993` (SSL)
 - **Note**: You may need to enable IMAP in Outlook settings
 
 #### Apple iCloud
+
 - **Host**: `imap.mail.me.com`
 - **Port**: `993` (SSL)
 - **Note**: You need to use an **App-Specific Password**
 
 #### Other Providers
+
 - Choose "Custom IMAP" and enter your provider's IMAP settings
 
 ## ⚙️ **How It Works**
 
 ### Automatic Sync
+
 - **Cron Job**: A heartbeat fires every 5 minutes, but each server is only synced once its per-server **Sync frequency** (set in the UI, 15 min – daily) has elapsed (the app throttles; a manual "Sync Now" bypasses it). The 5-minute heartbeat is the resolution floor — the per-mailbox frequency is the real cadence.
 - **File Processing**: Only downloads attachments with allowed extensions
 - **Duplication Prevention**: Tracks highest processed IMAP UID per server; mail is fetched read-only and never marked as read
 - **Status Updates**: Updates server status and last sync time
 
 ### Manual Sync
+
 - **"Sync Now" Button**: Trigger immediate sync from the UI
 - **API Endpoint**: `POST /api/email/sync` for programmatic access
 - **Independent Script**: `npm run email:sync` can be run manually
@@ -67,6 +74,7 @@ cron:
 ### Cron Configuration
 
 File: `etc/crontab`
+
 ```bash
 # Cron jobs source /etc/cron.env (written at container startup).
 */5 * * * * set -a; . /etc/cron.env; cd /app && npm run email:sync >> /var/log/cron.log 2>&1
@@ -80,17 +88,20 @@ File: `etc/crontab`
 ## 📊 **Data Storage**
 
 ### Email Servers
+
 - Stored in `appData` table with `app = 'email'`
 - Each user can have multiple email servers
 - Settings include sync interval, file extensions, credentials
 
 ### Downloaded Files
+
 - Saved to `UPLOAD_PATH` directory
 - Created as `File` records in database
 - Metadata includes email details (subject, sender, date)
 - Source marked as `'email'` for tracking
 
 ### Sync Status
+
 - `lastSyncedAt`: When server was last checked
 - `lastProcessedUid`: Highest IMAP UID processed per server (prevents duplicates; mail is never marked as read)
 - `status`: `connected`, `error`, `pending`, `paused`
@@ -111,22 +122,26 @@ docker exec taxhacker_cron crontab -l
 ## 🚨 **Troubleshooting**
 
 ### Authentication Issues
+
 - **Gmail**: Make sure you're using an App Password, not your regular password
 - **Outlook**: Enable IMAP access in settings
 - **2FA**: Most providers require app-specific passwords when 2FA is enabled
 
 ### Connection Issues
+
 - Check firewall settings for IMAP ports (usually 993 or 143)
 - Verify server settings match your provider's documentation
 - Test connection using "Test Connection" button
 
 ### No Emails Found
+
 - Check if the sync frequency has elapsed since the last sync
 - Verify the mailbox has new messages (above the last processed UID) carrying attachments — fetch is read-only and does not depend on unread status
 - Check allowed file extensions match your attachments
 - Review logs: `docker logs taxhacker_cron`
 
 ### Performance
+
 - Default sync frequency is Hourly — pick a shorter one (down to every 15 min) in the UI if needed
 - Large attachments may take time to download
 - Monitor storage usage for attachment files
@@ -134,6 +149,7 @@ docker exec taxhacker_cron crontab -l
 ## 📝 **Logs**
 
 Email sync logs are available:
+
 - **Container logs**: `docker logs taxhacker_cron`
 - **Cron log**: `/var/log/cron.log` inside container
 - **Manual sync**: Output shown in terminal when running `npm run email:sync`

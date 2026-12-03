@@ -127,7 +127,7 @@ export async function deleteTransactionFileAction(
   fileId: string
 ): Promise<ActionState<Transaction>> {
   if (!fileId || !transactionId) {
-    return { success: false, error: "File ID and transaction ID are required" }
+    return { success: false, error: "Fichier et transaction requis" }
   }
 
   const user = await getCurrentUser()
@@ -158,7 +158,7 @@ export async function uploadTransactionFilesAction(formData: FormData): Promise<
     const files = formData.getAll("files") as File[]
 
     if (!files || !transactionId) {
-      return { success: false, error: "No files or transaction ID provided" }
+      return { success: false, error: "Aucun fichier ni transaction" }
     }
 
     const user = await getCurrentUser()
@@ -172,13 +172,13 @@ export async function uploadTransactionFilesAction(formData: FormData): Promise<
     // Check limits
     const totalFileSize = files.reduce((acc, file) => acc + file.size, 0)
     if (!isEnoughStorageToUploadFile(user, totalFileSize)) {
-      return { success: false, error: `Insufficient storage to upload new files` }
+      return { success: false, error: `Plus assez de place pour ces fichiers` }
     }
 
     if (isSubscriptionExpired(user)) {
       return {
         success: false,
-        error: "Your subscription has expired, please upgrade your account or buy new subscription plan",
+        error: "Abonnement expiré",
       }
     }
 
@@ -228,7 +228,7 @@ export async function uploadTransactionFilesAction(formData: FormData): Promise<
     return { success: true }
   } catch (error) {
     console.error("Upload error:", error)
-    return { success: false, error: `File upload failed: ${error}` }
+    return { success: false, error: `Envoi du fichier raté : ${error}` }
   }
 }
 

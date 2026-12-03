@@ -14,8 +14,7 @@ export function BulkActionsMenu({ selectedIds, onActionComplete }: BulkActionsMe
   const [isLoading, setIsLoading] = useState(false)
 
   const handleDelete = async () => {
-    const confirmMessage =
-      "Supprimer ces transactions et tous leurs fichiers ? C’est définitif."
+    const confirmMessage = "Supprimer ces transactions et tous leurs fichiers ? C’est définitif."
     if (!confirm(confirmMessage)) return
 
     try {
@@ -27,7 +26,7 @@ export function BulkActionsMenu({ selectedIds, onActionComplete }: BulkActionsMe
       onActionComplete?.()
     } catch (error) {
       console.error("Failed to delete transactions:", error)
-      alert(`Failed to delete transactions: ${error}`)
+      alert(`Suppression impossible : ${error}`)
     } finally {
       setIsLoading(false)
     }

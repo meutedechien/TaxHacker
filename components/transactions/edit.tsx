@@ -148,7 +148,9 @@ export default function TransactionEditForm({
         <input type="checkbox" name="enAttente" value="1" defaultChecked={transaction.enAttente} className="h-4 w-4" />
         Pas encore payée
         {transaction.payeLe && !transaction.enAttente && (
-          <span className="text-muted-foreground">(payée le {new Date(transaction.payeLe).toLocaleDateString("fr-CH")})</span>
+          <span className="text-muted-foreground">
+            (payée le {new Date(transaction.payeLe).toLocaleDateString("fr-CH")})
+          </span>
         )}
       </label>
 
@@ -164,7 +166,7 @@ export default function TransactionEditForm({
           <>
             {formData.convertedTotal !== null && (
               <FormInput
-                title={`Total converted to ${formData.convertedCurrencyCode || "UNKNOWN CURRENCY"}`}
+                title={`Total converti en ${formData.convertedCurrencyCode || "devise inconnue"}`}
                 type="number"
                 step="0.01"
                 name="convertedTotal"
@@ -217,28 +219,30 @@ export default function TransactionEditForm({
       />
 
       <div className="flex flex-wrap gap-4">
-        {extraFields.filter((f) => !(f.code === "carte" && carteInutile(moyen))).map((field) =>
-          Array.isArray(field.options) ? (
-            <FormChoice
-              key={field.code}
-              title={field.name}
-              name={field.code}
-              options={field.options as string[]}
-              value={(formData[field.code as keyof typeof formData] as string) || ""}
-              onChange={field.code === "moyen_paiement" ? setMoyen : undefined}
-            />
-          ) : (
-          <FormInput
-            key={field.code}
-            type="text"
-            title={field.name}
-            name={field.code}
-            defaultValue={(formData[field.code as keyof typeof formData] as string) || ""}
-            isRequired={field.isRequired}
-            className={field.type === "number" ? "max-w-36" : "max-w-full"}
-          />
-          )
-        )}
+        {extraFields
+          .filter((f) => !(f.code === "carte" && carteInutile(moyen)))
+          .map((field) =>
+            Array.isArray(field.options) ? (
+              <FormChoice
+                key={field.code}
+                title={field.name}
+                name={field.code}
+                options={field.options as string[]}
+                value={(formData[field.code as keyof typeof formData] as string) || ""}
+                onChange={field.code === "moyen_paiement" ? setMoyen : undefined}
+              />
+            ) : (
+              <FormInput
+                key={field.code}
+                type="text"
+                title={field.name}
+                name={field.code}
+                defaultValue={(formData[field.code as keyof typeof formData] as string) || ""}
+                isRequired={field.isRequired}
+                className={field.type === "number" ? "max-w-36" : "max-w-full"}
+              />
+            )
+          )}
       </div>
 
       {formData.items && Array.isArray(formData.items) && formData.items.length > 0 && (

@@ -34,9 +34,7 @@ export function EmailServerManager({ appData }: EmailServerManagerProps) {
       <div className="flex justify-between items-center">
         <div>
           <h3 className="text-lg font-medium">Email Servers</h3>
-          <p className="text-sm text-muted-foreground">
-            Gère tes boîtes mail pour récupérer les pièces jointes reçues
-          </p>
+          <p className="text-sm text-muted-foreground">Gère tes boîtes mail pour récupérer les pièces jointes reçues</p>
         </div>
         <div className="flex gap-2">
           <ManualSyncButton isPending={isPending} />

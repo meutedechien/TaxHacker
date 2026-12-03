@@ -66,7 +66,11 @@ export default function DashboardDropZoneWidget() {
                 envoyer tickets, factures et autres documents que je lis pour toi
               </p>
             )}
-            {uploadError && <FormError><span className="whitespace-pre-line">{uploadError}</span></FormError>}
+            {uploadError && (
+              <FormError>
+                <span className="whitespace-pre-line">{uploadError}</span>
+              </FormError>
+            )}
           </div>
         </div>
       </label>

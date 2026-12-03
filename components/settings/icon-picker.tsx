@@ -10,7 +10,8 @@ const API = "https://api.iconify.design"
 const SETS = "lucide,tabler,mdi"
 
 export function IconifyIcon({ icon, color, size = 20 }: { icon?: string | null; color?: string; size?: number }) {
-  if (!icon || !icon.includes(":")) return <span style={{ width: size, height: size }} className="inline-block shrink-0" />
+  if (!icon || !icon.includes(":"))
+    return <span style={{ width: size, height: size }} className="inline-block shrink-0" />
   const [set, name] = icon.split(":")
   // le SVG sert de masque, teinté avec la couleur de la catégorie (un seul fichier par picto)
   const url = `url(/api/icon/${set}/${name})`
@@ -67,7 +68,11 @@ export function IconPicker({
   return (
     <Popover open={open} onOpenChange={ouvrir}>
       <PopoverTrigger asChild>
-        <button type="button" title="Changer le pictogramme" className="flex items-center gap-1 rounded-md border p-1.5 hover:bg-muted">
+        <button
+          type="button"
+          title="Changer le pictogramme"
+          className="flex items-center gap-1 rounded-md border p-1.5 hover:bg-muted"
+        >
           <IconifyIcon icon={value} color={color} />
         </button>
       </PopoverTrigger>
@@ -95,7 +100,12 @@ export function IconPicker({
           ))}
           {query && results.length === 0 && <p className="col-span-8 text-sm text-muted-foreground">Aucun résultat.</p>}
         </div>
-        <a href="https://icones.js.org" target="_blank" rel="noreferrer" className="block text-xs text-muted-foreground underline">
+        <a
+          href="https://icones.js.org"
+          target="_blank"
+          rel="noreferrer"
+          className="block text-xs text-muted-foreground underline"
+        >
           Parcourir toute la base sur icones.js.org
         </a>
       </PopoverContent>

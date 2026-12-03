@@ -21,5 +21,7 @@ function tesseract(image: Buffer): Promise<string> {
 
 export async function attachmentsToText(attachments: AnalyzeAttachment[]): Promise<string> {
   const pages = await Promise.all(attachments.map((a) => tesseract(Buffer.from(a.base64, "base64"))))
-  return pages.map((t, i) => `--- Page ${i + 1} (texte lu par OCR, peut contenir des erreurs) ---\n${t.trim()}`).join("\n\n")
+  return pages
+    .map((t, i) => `--- Page ${i + 1} (texte lu par OCR, peut contenir des erreurs) ---\n${t.trim()}`)
+    .join("\n\n")
 }

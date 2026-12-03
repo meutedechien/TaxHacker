@@ -45,7 +45,7 @@ export async function addEmailServerAction(
     return { success: true }
   } catch (error) {
     console.error("Error adding email server:", error)
-    return { success: false, error: "Failed to add email server" }
+    return { success: false, error: "Ajout du serveur impossible" }
   }
 }
 
@@ -68,9 +68,7 @@ export async function updateEmailServerAction(
       delete patch.password
     }
 
-    const updatedServers = appData.servers.map((server) =>
-      server.id === serverId ? { ...server, ...patch } : server
-    )
+    const updatedServers = appData.servers.map((server) => (server.id === serverId ? { ...server, ...patch } : server))
 
     const updatedData: EmailAppData = {
       ...appData,
@@ -83,7 +81,7 @@ export async function updateEmailServerAction(
     return { success: true }
   } catch (error) {
     console.error("Error updating email server:", error)
-    return { success: false, error: "Failed to update email server" }
+    return { success: false, error: "Mise à jour du serveur impossible" }
   }
 }
 
@@ -109,7 +107,7 @@ export async function deleteEmailServerAction(serverId: string): Promise<{ succe
     return { success: true }
   } catch (error) {
     console.error("Error deleting email server:", error)
-    return { success: false, error: "Failed to delete email server" }
+    return { success: false, error: "Suppression du serveur impossible" }
   }
 }
 
@@ -119,7 +117,7 @@ export async function testEmailConnectionAction(serverId: string): Promise<{ suc
     const appData = (await getAppData(user, "email")) as EmailAppData | null
     if (!appData) return { success: false, error: "No email servers found" }
     const server = appData.servers.find((s) => s.id === serverId)
-    if (!server) return { success: false, error: "Server not found" }
+    if (!server) return { success: false, error: "Serveur introuvable" }
 
     let status: EmailServer["status"] = "connected"
     let errorMessage: string | undefined
@@ -147,7 +145,7 @@ export async function testEmailConnectionAction(serverId: string): Promise<{ suc
     return status === "connected" ? { success: true } : { success: false, error: errorMessage }
   } catch (error) {
     console.error("Error testing email connection:", error)
-    return { success: false, error: "Connection test failed" }
+    return { success: false, error: "Test de connexion raté" }
   }
 }
 
@@ -157,10 +155,10 @@ export async function syncEmailNowAction(serverId: string): Promise<{ success: b
     const results = await runEmailSync({ userId: user.id, serverId })
     revalidatePath("/apps/email")
     const failed = results.find((r) => r.status === "error")
-    if (failed) return { success: false, error: failed.errorMessage || "Sync failed" }
+    if (failed) return { success: false, error: failed.errorMessage || "Synchro ratée" }
     return { success: true }
   } catch (error) {
     console.error("Error syncing emails:", error)
-    return { success: false, error: "Failed to sync emails" }
+    return { success: false, error: "Synchro des mails impossible" }
   }
 }

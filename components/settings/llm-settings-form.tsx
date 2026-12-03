@@ -79,7 +79,9 @@ export default function LLMSettingsForm({
               providerValues={providerValues}
               handleProviderValueChange={handleProviderValueChange}
             />
-            <small className="text-muted-foreground">Glisse les blocs pour changer l’ordre. Le premier est prioritaire.</small>
+            <small className="text-muted-foreground">
+              Glisse les blocs pour changer l’ordre. Le premier est prioritaire.
+            </small>
             {/* « Tester » ne sauvegarde rien : un bouton ici, sans descendre sous la consigne */}
             <div className="flex flex-row items-center gap-4">
               <Button type="submit" disabled={pending}>
@@ -110,7 +112,8 @@ export default function LLMSettingsForm({
               ]}
             />
             <small className="text-muted-foreground">
-              WebP est plus léger, pour les IA en ligne. Prends PNG ou JPEG pour les modèles locaux (Ollama) qui ne lisent pas le WebP.
+              WebP est plus léger, pour les IA en ligne. Prends PNG ou JPEG pour les modèles locaux (Ollama) qui ne
+              lisent pas le WebP.
             </small>
           </div>
         )}

@@ -40,20 +40,24 @@ export async function WelcomeWidget() {
           </p>
           <ul className="mb-5 list-disc pl-5 space-y-1">
             <li>
-              <strong>Envoie-moi une photo ou un PDF</strong> : je le lis, je le classe et je l’enregistre comme transaction.
+              <strong>Envoie-moi une photo ou un PDF</strong> : je le lis, je le classe et je l’enregistre comme
+              transaction.
             </li>
             <li>
-              Je peux <strong>convertir les devises automatiquement</strong> et retrouver le taux de change d’une date donnée.
+              Je peux <strong>convertir les devises automatiquement</strong> et retrouver le taux de change d’une date
+              donnée.
             </li>
             <li>
-              Toutes <strong>les consignes de l’IA sont modifiables</strong> : pour les champs, les catégories et les projets,
-              dans les réglages.
+              Toutes <strong>les consignes de l’IA sont modifiables</strong> : pour les champs, les catégories et les
+              projets, dans les réglages.
             </li>
             <li>
-              J’enregistre les données dans une <strong>base de données locale</strong> et je peux tout exporter en CSV et en ZIP.
+              J’enregistre les données dans une <strong>base de données locale</strong> et je peux tout exporter en CSV
+              et en ZIP.
             </li>
             <li>
-              Tu peux même <strong>créer tes propres champs</strong> : l’IA les remplit et ils sont inclus dans l’export CSV.
+              Tu peux même <strong>créer tes propres champs</strong> : l’IA les remplit et ils sont inclus dans l’export
+              CSV.
             </li>
             <li>
               Je suis encore <strong>tout jeune</strong> et je peux me tromper : vérifie toujours !

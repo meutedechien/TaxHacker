@@ -30,7 +30,7 @@ export const ItemsDetectTool = ({ file, data }: { file?: File; data: Transaction
         showNotification({ code: "sidebar.unsorted", message: "new" })
         setTimeout(() => showNotification({ code: "sidebar.unsorted", message: "" }), 3000)
       } else {
-        showNotification({ code: "global.banner", message: result.error || "Failed to split", type: "failed" })
+        showNotification({ code: "global.banner", message: result.error || "Séparation impossible", type: "failed" })
       }
     } catch (error) {
       console.error("Failed to split items:", error)
@@ -69,7 +69,7 @@ export const ItemsDetectTool = ({ file, data }: { file?: File; data: Transaction
           ) : (
             <>
               <Split className="w-4 h-4 mr-2" />
-              Split into {data.items.length} individual transactions
+              Séparer en {data.items.length} transactions
             </>
           )}
         </Button>

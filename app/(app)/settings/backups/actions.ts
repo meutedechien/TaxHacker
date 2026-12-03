@@ -32,7 +32,7 @@ export async function restoreBackupAction(
   }
 
   if (file.size > MAX_BACKUP_SIZE) {
-    return { success: false, error: `Backup file too large. Maximum size is ${MAX_BACKUP_SIZE / 1024 / 1024}MB` }
+    return { success: false, error: `Archive trop grosse (maximum ${MAX_BACKUP_SIZE / 1024 / 1024} Mo)` }
   }
 
   // Read zip archive
@@ -42,7 +42,7 @@ export async function restoreBackupAction(
     const fileData = Buffer.from(fileBuffer)
     zip = await JSZip.loadAsync(fileData)
   } catch (error) {
-    return { success: false, error: "Bad zip archive: " + (error as Error).message }
+    return { success: false, error: "Archive ZIP illisible : " + (error as Error).message }
   }
 
   // Check metadata and start restoring
@@ -55,7 +55,7 @@ export async function restoreBackupAction(
         if (!metadata.version || !SUPPORTED_BACKUP_VERSIONS.includes(metadata.version)) {
           return {
             success: false,
-            error: `Incompatible backup version: ${
+            error: `Version de sauvegarde incompatible : ${
               metadata.version || "unknown"
             }. Supported versions: ${SUPPORTED_BACKUP_VERSIONS.join(", ")}`,
           }
@@ -171,7 +171,7 @@ export async function restoreBackupAction(
       console.error("Error restoring uploaded files:", error)
       return {
         success: false,
-        error: `Error restoring uploaded files: ${error instanceof Error ? error.message : String(error)}`,
+        error: `Erreur en restaurant les pièces jointes : ${error instanceof Error ? error.message : String(error)}`,
       }
     }
 
@@ -180,7 +180,7 @@ export async function restoreBackupAction(
     console.error("Error restoring from backup:", error)
     return {
       success: false,
-      error: `Error restoring from backup: ${error instanceof Error ? error.message : String(error)}`,
+      error: `Erreur de restauration : ${error instanceof Error ? error.message : String(error)}`,
     }
   }
 }

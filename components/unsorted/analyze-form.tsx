@@ -67,9 +67,7 @@ export default function AnalyzeForm({
 }) {
   const { showNotification } = useNotification()
   const [isAnalyzing, setIsAnalyzing] = useState(false)
-  const [hasAnalyzed, setHasAnalyzed] = useState(
-    Object.keys(file.cachedParseResult || {}).length > 0
-  )
+  const [hasAnalyzed, setHasAnalyzed] = useState(Object.keys(file.cachedParseResult || {}).length > 0)
   const [analyzeStep, setAnalyzeStep] = useState<string>("")
   const [analyzeError, setAnalyzeError] = useState<string>("")
   const [deleteState, deleteAction, isDeleting] = useActionState(deleteUnsortedFileAction, null)
@@ -361,13 +359,16 @@ export default function AnalyzeForm({
 
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" name="enAttente" value="1" className="h-4 w-4" />
-          Pas encore payée{formData.type === "income" ? " : le client doit encore payer (à encaisser)" : " : à payer plus tard"}
+          Pas encore payée
+          {formData.type === "income" ? " : le client doit encore payer (à encaisser)" : " : à payer plus tard"}
         </label>
 
         {formData.total != 0 && formData.currencyCode && formData.currencyCode !== settings.default_currency && (
           <ToolWindow
             title={`Taux de change du ${format(
-              (formData.issuedAt && !isNaN(Date.parse(formData.issuedAt + "T00:00:00")) ? new Date(formData.issuedAt + "T00:00:00") : new Date()),
+              formData.issuedAt && !isNaN(Date.parse(formData.issuedAt + "T00:00:00"))
+                ? new Date(formData.issuedAt + "T00:00:00")
+                : new Date(),
               "d MMMM yyyy"
             )}`}
           >
@@ -375,7 +376,11 @@ export default function AnalyzeForm({
               originalTotal={formData.total}
               originalCurrencyCode={formData.currencyCode}
               targetCurrencyCode={settings.default_currency}
-              date={(formData.issuedAt && !isNaN(Date.parse(formData.issuedAt + "T00:00:00")) ? new Date(formData.issuedAt + "T00:00:00") : new Date())}
+              date={
+                formData.issuedAt && !isNaN(Date.parse(formData.issuedAt + "T00:00:00"))
+                  ? new Date(formData.issuedAt + "T00:00:00")
+                  : new Date()
+              }
               onChange={(value) => setFormData((prev) => ({ ...prev, convertedTotal: value }))}
             />
             <input type="hidden" name="convertedCurrencyCode" value={settings.default_currency} />
@@ -431,29 +436,31 @@ export default function AnalyzeForm({
           required={fieldMap.note.isRequired}
         />
 
-        {extraFields.filter((f) => !(f.code === "carte" && carteInutile((formData as Record<string, unknown>).moyen_paiement))).map((field) =>
-          Array.isArray(field.options) ? (
-            <FormChoice
-              key={field.code}
-              title={field.name}
-              name={field.code}
-              options={field.options as string[]}
-              value={(formData[field.code as keyof typeof formData] as string) || ""}
-              onChange={(v) => setFormData((prev) => ({ ...prev, [field.code]: v }))}
-            />
-          ) : (
-          <FormInput
-            key={field.code}
-            type="text"
-            title={field.name}
-            name={field.code}
-            value={formData[field.code as keyof typeof formData]}
-            onChange={(e) => setFormData((prev) => ({ ...prev, [field.code]: e.target.value }))}
-            hideIfEmpty={!field.isVisibleInAnalysis}
-            required={field.isRequired}
-          />
-          )
-        )}
+        {extraFields
+          .filter((f) => !(f.code === "carte" && carteInutile((formData as Record<string, unknown>).moyen_paiement)))
+          .map((field) =>
+            Array.isArray(field.options) ? (
+              <FormChoice
+                key={field.code}
+                title={field.name}
+                name={field.code}
+                options={field.options as string[]}
+                value={(formData[field.code as keyof typeof formData] as string) || ""}
+                onChange={(v) => setFormData((prev) => ({ ...prev, [field.code]: v }))}
+              />
+            ) : (
+              <FormInput
+                key={field.code}
+                type="text"
+                title={field.name}
+                name={field.code}
+                value={formData[field.code as keyof typeof formData]}
+                onChange={(e) => setFormData((prev) => ({ ...prev, [field.code]: e.target.value }))}
+                hideIfEmpty={!field.isVisibleInAnalysis}
+                required={field.isRequired}
+              />
+            )
+          )}
 
         {formData.items && formData.items.length > 0 && (
           <ToolWindow title="Articles détectés">

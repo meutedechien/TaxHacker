@@ -119,7 +119,7 @@ export async function saveInvoiceAsTransactionAction(
     if (isSubscriptionExpired(user)) {
       return {
         success: false,
-        error: "Your subscription has expired, please upgrade your account or buy new subscription plan",
+        error: "Abonnement expiré",
       }
     }
 
@@ -156,7 +156,7 @@ export async function saveInvoiceAsTransactionAction(
     console.error("Failed to save invoice as transaction:", error)
     return {
       success: false,
-      error: `Failed to save invoice as transaction: ${error}`,
+      error: `Facture non enregistrée : ${error}`,
     }
   }
 }

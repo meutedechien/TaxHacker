@@ -104,7 +104,7 @@ export async function saveFileAsTransactionAction(
     return { success: true, data: transaction }
   } catch (error) {
     console.error("Failed to save transaction:", error)
-    return { success: false, error: `Failed to save transaction: ${error}` }
+    return { success: false, error: `Enregistrement impossible : ${error}` }
   }
 }
 
@@ -133,7 +133,7 @@ export async function splitFileIntoItemsAction(
     const items = JSON.parse(formData.get("items") as string) as TransactionData[]
 
     if (!fileId || !items || items.length === 0) {
-      return { success: false, error: "File ID and items are required" }
+      return { success: false, error: "Fichier et articles requis" }
     }
 
     // Get the original file
@@ -195,7 +195,7 @@ export async function splitFileIntoItemsAction(
     return { success: true }
   } catch (error) {
     console.error("Failed to split file into items:", error)
-    return { success: false, error: `Failed to split file into items: ${error}` }
+    return { success: false, error: `Séparation impossible : ${error}` }
   }
 }
 

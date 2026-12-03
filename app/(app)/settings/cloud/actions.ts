@@ -5,7 +5,10 @@ import { listerDossiers, listerRemotes, releverEntree } from "@/lib/cloud"
 import { updateSettings } from "@/models/settings"
 import { revalidatePath } from "next/cache"
 
-const erreur = (e: unknown) => ({ ok: false as const, erreur: e instanceof Error ? e.message.slice(0, 300) : String(e) })
+const erreur = (e: unknown) => ({
+  ok: false as const,
+  erreur: e instanceof Error ? e.message.slice(0, 300) : String(e),
+})
 
 export async function remotesAction() {
   try {
@@ -24,7 +27,10 @@ export async function dossiersAction(chemin: string) {
   }
 }
 
-export async function enregistrerDossierAction(code: "cloud_entree" | "cloud_trie" | "cloud_entree_sous" | "cloud_nom", valeur: string) {
+export async function enregistrerDossierAction(
+  code: "cloud_entree" | "cloud_trie" | "cloud_entree_sous" | "cloud_nom",
+  valeur: string
+) {
   const user = await getCurrentUser()
   await updateSettings(user.id, code, valeur.trim())
   revalidatePath("/settings/cloud")

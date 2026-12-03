@@ -110,7 +110,7 @@ export function ServerConfigForm({
             type="password"
             value={formData.password}
             onChange={(e) => setFormData((prev) => ({ ...prev, password: e.target.value }))}
-            placeholder="Your app password"
+            placeholder="Mot de passe d’application"
             required={!server}
           />
         </div>
@@ -157,7 +157,9 @@ export function ServerConfigForm({
       <div className="space-y-2">
         <Label htmlFor="initialSince">
           Récupérer les e-mails depuis le
-          <span className="ml-1 text-xs text-muted-foreground">(blank = entire mailbox; only applies to the first sync)</span>
+          <span className="ml-1 text-xs text-muted-foreground">
+            (vide = toute la boîte ; seulement pour la première synchro)
+          </span>
         </Label>
         <Input
           id="initialSince"

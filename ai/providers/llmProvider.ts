@@ -115,7 +115,10 @@ async function requestLLMUnified(config: LLMConfig, req: LLMRequest): Promise<LL
             .resize(1000, 1600, { fit: "inside", withoutEnlargement: true })
             .jpeg({ quality: 85 })
             .toBuffer()
-          messageContent.push({ type: "image_url", image_url: { url: `data:image/jpeg;base64,${jpeg.toString("base64")}` } })
+          messageContent.push({
+            type: "image_url",
+            image_url: { url: `data:image/jpeg;base64,${jpeg.toString("base64")}` },
+          })
         }
       }
     } else if (req.attachments && req.attachments.length > 0) {
@@ -133,11 +136,12 @@ async function requestLLMUnified(config: LLMConfig, req: LLMRequest): Promise<LL
     if (config.provider === "openai_compatible") {
       const raw = await model.invoke(messages)
       const rawContent = raw as { content: string | Array<{ text?: string }> }
-      const text = typeof rawContent.content === "string"
-        ? rawContent.content
-        : Array.isArray(rawContent.content)
-          ? rawContent.content.map((c: { text?: string }) => c.text || "").join("")
-          : ""
+      const text =
+        typeof rawContent.content === "string"
+          ? rawContent.content
+          : Array.isArray(rawContent.content)
+            ? rawContent.content.map((c: { text?: string }) => c.text || "").join("")
+            : ""
       const cleaned = text.replace(/```(?:json)?\s*/g, "").trim()
       // Some openai-compatible models emit raw control chars (e.g. a literal
       // newline) inside JSON string values, which JSON.parse rejects. Replace
@@ -145,7 +149,7 @@ async function requestLLMUnified(config: LLMConfig, req: LLMRequest): Promise<LL
       response = JSON.parse(cleaned.replace(/[\u0000-\u001F]/g, " "))
     } else {
       const structuredModel = model.withStructuredOutput(req.schema!, { name: "transaction" })
-      response = await structuredModel.invoke(messages) as Record<string, unknown>
+      response = (await structuredModel.invoke(messages)) as Record<string, unknown>
     }
 
     // Les petits modèles recopient souvent la date telle quelle (31.07.2026, 11.02.26) : on la remet en AAAA-MM-JJ.
@@ -185,7 +189,9 @@ async function requestLLMUnified(config: LLMConfig, req: LLMRequest): Promise<LL
     const detail = [
       info.message ?? `${config.provider} request failed`,
       causeMsg && causeMsg !== info.message ? `cause: ${causeMsg}` : null,
-    ].filter(Boolean).join(" | ")
+    ]
+      .filter(Boolean)
+      .join(" | ")
 
     console.error(`[${config.provider}] LLM request failed${status}:`, {
       message: info.message,
@@ -195,8 +201,7 @@ async function requestLLMUnified(config: LLMConfig, req: LLMRequest): Promise<LL
     })
 
     const isVisionError =
-      detail.includes("content.type") ||
-      (detail.includes("image_url") && detail.includes("not supported"))
+      detail.includes("content.type") || (detail.includes("image_url") && detail.includes("not supported"))
 
     const visionHint = isVisionError
       ? " — This model does not support image input. Use a vision-capable model or test the provider in Settings."
@@ -296,7 +301,7 @@ export async function testLLMProvider(config: LLMConfig): Promise<LLMTestResult>
     return {
       success: false,
       supportsVision: false,
-      message: `Connection failed: ${combined}`,
+      message: `Connexion impossible : ${combined}`,
     }
   }
 }
