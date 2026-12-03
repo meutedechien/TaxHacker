@@ -13,8 +13,31 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { IconPicker, IconifyIcon } from "@/components/settings/icon-picker"
 import { SelectProps } from "@radix-ui/react-select"
 import { format } from "date-fns"
-import { CalendarIcon, Plus, Upload } from "lucide-react"
+import { CalendarIcon, Plus, Upload, X } from "lucide-react"
 import { InputHTMLAttributes, TextareaHTMLAttributes, useEffect, useRef, useState } from "react"
+
+// croix ✕ à droite d'un champ : vide le champ voisin (caché quand il est vide, grâce au placeholder " ")
+function BoutonEffacer() {
+  return (
+    <button
+      type="button"
+      title="Effacer"
+      aria-label="Effacer"
+      className="absolute right-1.5 top-2 rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground peer-placeholder-shown:hidden"
+      onClick={(e) => {
+        e.preventDefault() // sinon le clic dans le <label> remet le focus sans effacer
+        const champ = e.currentTarget.previousElementSibling as HTMLInputElement | HTMLTextAreaElement
+        // setter natif + événement input : React voit le changement, champ contrôlé ou non
+        const proto = champ instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype
+        Object.getOwnPropertyDescriptor(proto, "value")!.set!.call(champ, "")
+        champ.dispatchEvent(new Event("input", { bubbles: true }))
+        champ.focus()
+      }}
+    >
+      <X className="h-4 w-4" />
+    </button>
+  )
+}
 
 type FormInputProps = InputHTMLAttributes<HTMLInputElement> & {
   title?: string
@@ -35,12 +58,25 @@ export function FormInput({ title, hideIfEmpty = false, isRequired = false, ...p
   return (
     <label className="flex flex-col gap-1">
       {title && <span className="text-sm font-medium">{title}</span>}
-      <Input
-        {...props}
-        id={props.id || (props as { name?: string }).name}
-        className={cn("bg-background", isRequired && isEmpty && "bg-yellow-50", props.className)}
-        data-1p-ignore
-      />
+      {props.type && props.type !== "text" ? (
+        <Input
+          {...props}
+          id={props.id || (props as { name?: string }).name}
+          className={cn("bg-background", isRequired && isEmpty && "bg-yellow-50", props.className)}
+          data-1p-ignore
+        />
+      ) : (
+        <div className="relative">
+          <Input
+            placeholder=" "
+            {...props}
+            id={props.id || (props as { name?: string }).name}
+            className={cn("peer bg-background pr-8", isRequired && isEmpty && "bg-yellow-50", props.className)}
+            data-1p-ignore
+          />
+          <BoutonEffacer />
+        </div>
+      )}
     </label>
   )
 }
@@ -134,13 +170,17 @@ export function FormTextarea({ title, hideIfEmpty = false, isRequired = false, .
   return (
     <label className="flex flex-col gap-1">
       {title && <span className="text-sm font-medium">{title}</span>}
-      <Textarea
-        ref={textareaRef}
-        {...props}
-        id={props.id || (props as { name?: string }).name}
-        className={cn("bg-background", isRequired && isEmpty && "bg-yellow-50", props.className)}
-        data-1p-ignore
-      />
+      <div className="relative">
+        <Textarea
+          ref={textareaRef}
+          placeholder=" "
+          {...props}
+          id={props.id || (props as { name?: string }).name}
+          className={cn("peer bg-background pr-8", isRequired && isEmpty && "bg-yellow-50", props.className)}
+          data-1p-ignore
+        />
+        <BoutonEffacer />
+      </div>
     </label>
   )
 }
