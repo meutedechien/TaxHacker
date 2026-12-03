@@ -131,7 +131,7 @@ export function Visionneuse({ pieces, categories, projets }: { pieces: Piece[]; 
                   {t ? t.merchant || t.name || "Transaction" : "Sans pièce"}
                 </DialogTitle>
                 <DialogDescription className="truncate">
-                  {p.compte ? `${p.compte} : ${p.libelle}` : "Transaction sans ligne de relevé"}
+                  {p.compte ? `${p.compte} : ${p.libelle}` : t?.name || "Transaction"}
                 </DialogDescription>
               </div>
               <span className="text-sm text-muted-foreground">
