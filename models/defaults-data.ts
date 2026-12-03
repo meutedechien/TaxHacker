@@ -1,28 +1,29 @@
-export const DEFAULT_PROMPT_ANALYSE_NEW_FILE = `You are an accountant and invoice analysis assistant. Extract following information from the given invoice:
+export const DEFAULT_PROMPT_ANALYSE_NEW_FILE = `Tu es un assistant comptable qui analyse des tickets de caisse et des factures. Extrais du document les informations suivantes :
 
 {fields}
 
-Also try to extract "items": all separate products or items from the invoice
+Essaie aussi d'extraire "items" : chaque produit ou article séparé du document.
 
-Where categories are:
+Les catégories possibles sont :
 
 {categories}
 
-And projects are:
+Les projets possibles sont :
 
 {projects}
 
-IMPORTANT RULES:
-- Do not include any other text in your response!
-- If you can't find something leave it blank, NEVER make up information
-- Return only one object`
+RÈGLES IMPORTANTES :
+- Écris tous les textes (nom, description, articles) en français, sauf le nom du fournisseur qui reste tel qu'il est écrit.
+- N'ajoute aucun autre texte dans ta réponse !
+- Si tu ne trouves pas une information, laisse-la vide, N'INVENTE JAMAIS rien.
+- Renvoie un seul objet.`
 
 export const DEFAULT_SETTINGS = [
   {
     code: "default_currency",
     name: "Devise par défaut",
     description: "Ne change pas ce réglage si tu as déjà des transactions en plusieurs devises : elles ne seront pas recalculées.",
-    value: "EUR",
+    value: "CHF",
   },
   {
     code: "default_category",
@@ -292,7 +293,7 @@ export const DEFAULT_FIELDS = [
     code: "name",
     name: "Nom",
     type: "string",
-    llm_prompt: "human readable name, summarize what is bought or paid for in the invoice",
+    llm_prompt: "nom court en français : résume ce qui est acheté ou payé",
     isVisibleInList: true,
     isVisibleInAnalysis: true,
     isRequired: true,
@@ -302,7 +303,7 @@ export const DEFAULT_FIELDS = [
     code: "description",
     name: "Description",
     type: "string",
-    llm_prompt: "description of the transaction",
+    llm_prompt: "description de la transaction, en français",
     isVisibleInList: false,
     isVisibleInAnalysis: false,
     isRequired: false,
@@ -312,7 +313,7 @@ export const DEFAULT_FIELDS = [
     code: "merchant",
     name: "Fournisseur",
     type: "string",
-    llm_prompt: "merchant name, use the original spelling and language",
+    llm_prompt: "nom du fournisseur, avec l’orthographe et la langue d’origine",
     isVisibleInList: true,
     isVisibleInAnalysis: true,
     isRequired: false,
@@ -322,7 +323,7 @@ export const DEFAULT_FIELDS = [
     code: "issuedAt",
     name: "Date",
     type: "string",
-    llm_prompt: "issued at date (YYYY-MM-DD format)",
+    llm_prompt: "date du ticket (format AAAA-MM-JJ)",
     isVisibleInList: true,
     isVisibleInAnalysis: true,
     isRequired: true,
@@ -332,7 +333,7 @@ export const DEFAULT_FIELDS = [
     code: "projectCode",
     name: "Projet",
     type: "string",
-    llm_prompt: "project code, one of: {projects.code}",
+    llm_prompt: "code du projet, parmi : {projects.code}",
     isVisibleInList: true,
     isVisibleInAnalysis: true,
     isRequired: false,
@@ -342,7 +343,7 @@ export const DEFAULT_FIELDS = [
     code: "categoryCode",
     name: "Catégorie",
     type: "string",
-    llm_prompt: "category code, one of: {categories.code}",
+    llm_prompt: "code de la catégorie, parmi : {categories.code}",
     isVisibleInList: true,
     isVisibleInAnalysis: true,
     isRequired: false,
@@ -362,7 +363,7 @@ export const DEFAULT_FIELDS = [
     code: "total",
     name: "Total",
     type: "number",
-    llm_prompt: "total total of the transaction",
+    llm_prompt: "montant total de la transaction",
     isVisibleInList: true,
     isVisibleInAnalysis: true,
     isRequired: true,
@@ -372,7 +373,7 @@ export const DEFAULT_FIELDS = [
     code: "currencyCode",
     name: "Devise",
     type: "string",
-    llm_prompt: "currency code, ISO 4217 three letter code like USD, EUR, including crypto codes like BTC, ETH, etc",
+    llm_prompt: "code de devise ISO 4217 en trois lettres, comme CHF, EUR, USD",
     isVisibleInList: false,
     isVisibleInAnalysis: true,
     isRequired: false,
@@ -422,7 +423,7 @@ export const DEFAULT_FIELDS = [
     code: "vat_rate",
     name: "Taux TVA",
     type: "number",
-    llm_prompt: "VAT rate in percentage 0-100",
+    llm_prompt: "taux de TVA en pourcentage (0 à 100)",
     isVisibleInList: false,
     isVisibleInAnalysis: false,
     isRequired: false,
@@ -432,7 +433,7 @@ export const DEFAULT_FIELDS = [
     code: "vat",
     name: "Montant TVA",
     type: "number",
-    llm_prompt: "total VAT in currency of the invoice",
+    llm_prompt: "montant total de la TVA, dans la devise du ticket",
     isVisibleInList: false,
     isVisibleInAnalysis: false,
     isRequired: false,
@@ -442,7 +443,7 @@ export const DEFAULT_FIELDS = [
     code: "text",
     name: "Texte extrait",
     type: "string",
-    llm_prompt: "extract all recognised text from the invoice",
+    llm_prompt: "tout le texte lu sur le ticket",
     isVisibleInList: false,
     isVisibleInAnalysis: false,
     isRequired: false,

@@ -17,7 +17,7 @@ export const fieldsToJsonSchema = (fields: Field[]) => {
       items: {
         type: "array",
         description:
-          "Separate items, products or transactions in the file which have own name and price or sum. Find all items!",
+          "Articles, produits ou transactions séparés du document, chacun avec son nom (en français) et son prix. Trouve-les tous !",
         items: {
           type: "object",
           properties: schemaProperties,
