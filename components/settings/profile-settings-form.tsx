@@ -47,7 +47,7 @@ export default function ProfileSettingsForm({ user }: { user: User }) {
           <FormInput
             title="Nom (asso, entreprise)"
             name="businessName"
-            placeholder="Mon association"
+            placeholder="Mon association ou mon entreprise"
             defaultValue={user.businessName ?? ""}
           />
           <FormTextarea

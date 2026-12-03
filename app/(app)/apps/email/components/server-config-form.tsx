@@ -96,7 +96,7 @@ export function ServerConfigForm({
             type="email"
             value={formData.username}
             onChange={(e) => setFormData((prev) => ({ ...prev, username: e.target.value }))}
-            placeholder="your-email@example.com"
+            placeholder="adresse@exemple.ch"
             required
           />
         </div>

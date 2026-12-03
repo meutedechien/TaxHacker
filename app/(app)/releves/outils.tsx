@@ -43,7 +43,7 @@ export function FormulaireImport({ comptes }: { comptes: string[] }) {
           name="compte"
           list="comptes"
           required
-          defaultValue={comptes[0] || "PostFinance"}
+          defaultValue={comptes[0] || "Compte courant"}
           className="rounded-md border px-3 py-2"
         />
         <datalist id="comptes">
@@ -302,7 +302,7 @@ export function FormulaireCaisse({ comptes }: { comptes: string[] }) {
         </label>
         <label className="grid flex-1 gap-1">
           Libellé
-          <input name="libelle" required placeholder="Ex. : Achat cordes, Migros" className={`${champ} min-w-48`} />
+          <input name="libelle" required placeholder="Ex. : Papeterie, fournitures" className={`${champ} min-w-48`} />
         </label>
         <Button type="submit" disabled={enCours}>
           Ajouter

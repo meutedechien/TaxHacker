@@ -47,11 +47,22 @@ export function Depot({ assos }: { assos: { nom: string; port: string }[] }) {
         )}
         <label className="flex flex-col gap-1">
           <span className="text-sm font-medium">Description (facultatif)</span>
-          <input name="description" className="h-11 rounded-md border px-3" placeholder="ex. vis pour le décor" />
+          <input
+            name="description"
+            className="h-11 rounded-md border px-3"
+            placeholder="ex. outillage pour l’atelier"
+          />
         </label>
         <label className="flex flex-col gap-1">
           <span className="text-sm font-medium">Photo ou PDF</span>
-          <input name="files" type="file" multiple required accept="image/*,application/pdf" className="rounded-md border p-3" />
+          <input
+            name="files"
+            type="file"
+            multiple
+            required
+            accept="image/*,application/pdf"
+            className="rounded-md border p-3"
+          />
         </label>
         <button className="h-12 rounded-md bg-black font-semibold text-white">Envoyer</button>
         {etat && <p className="text-sm">{etat}</p>}

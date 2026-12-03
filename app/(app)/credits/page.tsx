@@ -5,7 +5,7 @@ type Ligne = [nom: string, role: string, lien?: string]
 const GROUPES: [string, Ligne[]][] = [
   [
     "Conception",
-    [["Emilien Colin", "Idée, conception, tests et adaptation pour les associations (Tambour ni Trompette)"]],
+    [["Emilien Colin", "Idée, conception, tests et adaptation pour les associations et les indépendants"]],
   ],
   [
     "Base de l’application",

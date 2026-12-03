@@ -144,9 +144,9 @@ const BALISES = [
 ]
 const EXEMPLE = {
   issuedAt: new Date("2026-02-11"),
-  merchant: "Jumbo",
+  merchant: "Papeterie",
   name: "Bois à la coupe",
-  description: "Bois quincaillerie",
+  description: "Fournitures de bureau",
   total: 6305,
   currencyCode: "CHF",
   categorie: "Matériel et outillage",

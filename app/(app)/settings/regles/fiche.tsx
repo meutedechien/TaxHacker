@@ -44,7 +44,7 @@ export function FicheRegle({ regle, categories, projets }: { regle?: Regle; cate
           name="motif"
           required
           defaultValue={regle?.motif}
-          placeholder="Prix pour la gestion du compte"
+          placeholder="Frais de tenue de compte"
           className={champ}
         />
       </label>
@@ -94,7 +94,7 @@ export function FicheRegle({ regle, categories, projets }: { regle?: Regle; cate
           <input
             name="note"
             defaultValue={regle?.note ?? ""}
-            placeholder="Frais de tenue de compte"
+            placeholder="Frais bancaires mensuels"
             className={champ}
           />
         </label>

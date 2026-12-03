@@ -19,7 +19,7 @@ export default async function ProjectsSettingsPage() {
     <div className="space-y-6">
       <SettingsPageHeader
         title="Projets"
-        description="Les projets séparent tes activités, par exemple : asso, Minigolf, perso. Ils servent à trier les transactions et les statistiques."
+        description="Les projets séparent tes activités, par exemple : activité principale, événement, perso. Ils servent à trier les transactions et les statistiques."
       />
       <CrudTable
         items={projectsWithActions}

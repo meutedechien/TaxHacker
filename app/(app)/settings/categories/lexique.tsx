@@ -31,9 +31,9 @@ const LEXIQUE: [string, [string, string, string][]][] = [
   [
     "3 · Recettes (produits)",
     [
-      ["3000", "Ventes et prestations", "factures émises, mandats, spectacles vendus"],
+      ["3000", "Ventes et prestations", "factures émises, mandats, prestations"],
       ["3200", "Recettes d'événements", "billetterie, entrées, bar, stand"],
-      ["3400", "Ventes de marchandises", "t-shirts, disques, objets vendus"],
+      ["3400", "Ventes de marchandises", "articles et objets vendus"],
       ["3600", "Subventions", "ville, canton, Loterie romande, fondations"],
       ["3700", "Dons reçus", "dons de particuliers ou d'entreprises, soutiens"],
       ["3800", "Cotisations des membres", "cotisations annuelles"],
@@ -43,9 +43,9 @@ const LEXIQUE: [string, [string, string, string][]][] = [
   [
     "4 · Achats pour l'activité",
     [
-      ["4000", "Matériel et outillage", "quincaillerie, bois, câbles, instruments, consommables"],
-      ["4200", "Marchandises à revendre", "achat de t-shirts, disques, boissons du bar"],
-      ["4400", "Prestations de tiers", "cachets d'artistes, techniciens, indépendants"],
+      ["4000", "Matériel et outillage", "outillage, matériel, câbles, consommables"],
+      ["4200", "Marchandises à revendre", "articles achetés pour être revendus"],
+      ["4400", "Prestations de tiers", "sous-traitants, techniciens, indépendants"],
       ["4500", "Location de matériel", "son, lumière, scène, véhicule pour un événement"],
     ],
   ],
@@ -54,13 +54,13 @@ const LEXIQUE: [string, [string, string, string][]][] = [
     [
       ["5000", "Salaires", "salaires bruts versés"],
       ["5700", "Charges sociales", "AVS, AI, APG, assurance accidents"],
-      ["5800", "Autres frais de personnel", "défraiements, formation des bénévoles"],
+      ["5800", "Autres frais de personnel", "défraiements, formation"],
     ],
   ],
   [
     "6 · Autres charges",
     [
-      ["6000", "Locaux", "loyer, local de répétition, salle"],
+      ["6000", "Locaux", "loyer, bureau, atelier, salle"],
       ["6100", "Entretien et réparations", "réparation du matériel ou du local"],
       ["6200", "Transport et déplacements", "essence, train, parking, hôtel, vignette"],
       ["6300", "Assurances", "RC, choses, accidents"],
@@ -70,9 +70,9 @@ const LEXIQUE: [string, [string, string, string][]][] = [
       ["6570", "Logiciels et services en ligne", "licences, abonnements, site web, nom de domaine"],
       ["6600", "Publicité", "affiches, flyers, annonces, réseaux sociaux"],
       ["6640", "Repas et boissons", "repas d'équipe, apéro, représentation"],
-      ["6700", "Dons et cadeaux faits", "cadeaux, dons offerts par l'association"],
-      ["6800", "Cotisations et droits", "SUISA, fédérations, cotisations à d'autres associations"],
-      ["6900", "Frais bancaires", "frais PostFinance, frais de carte, change"],
+      ["6700", "Dons et cadeaux faits", "cadeaux, dons offerts"],
+      ["6800", "Cotisations et droits", "associations professionnelles, fédérations, droits d'auteur"],
+      ["6900", "Frais bancaires", "frais de compte, frais de carte, change"],
     ],
   ],
 ]
