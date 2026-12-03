@@ -64,7 +64,7 @@ const GROUPES: [string, Ligne[]][] = [
 
 export default function CreditsPage() {
   return (
-    <div className="flex max-w-3xl flex-col gap-6">
+    <div className="flex max-w-3xl flex-col gap-6 p-4">
       <header>
         <h2 className="text-3xl font-bold tracking-tight">Crédits</h2>
         <p className="text-muted-foreground">Les personnes et les outils grâce à qui cette application existe.</p>
