@@ -19,7 +19,13 @@ export async function creerAsso(nom: string, depuisId: string) {
     prisma.category.findMany({ where: { userId: depuisId } }),
     prisma.field.findMany({ where: { userId: depuisId } }),
     prisma.currency.findMany({ where: { userId: depuisId } }),
-    prisma.setting.findMany({ where: { userId: depuisId, NOT: { code: { startsWith: "cloud_" } } } }),
+    prisma.setting.findMany({
+      // pas ce qui est propre à l'asso d'origine : dossiers, cartes, mois validés, règles (libellés de SA banque)
+      where: {
+        userId: depuisId,
+        NOT: [{ code: { startsWith: "cloud_" } }, { code: { in: ["known_cards", "releves_mois_valides", "releves_regles"] } }],
+      },
+    }),
   ])
   const userId = u.id
   await prisma.category.createMany({ data: cats.map(({ id: _i, ...c }) => ({ ...c, userId })) })
