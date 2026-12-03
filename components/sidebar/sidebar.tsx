@@ -290,6 +290,9 @@ export function AppSidebar({
               </SidebarGroupContent>
             </SidebarGroup>
           )}
+          <div className="px-2">
+            <Signaler />
+          </div>
           <ChoixAsso
             assos={assos}
             assoId={assoId}
