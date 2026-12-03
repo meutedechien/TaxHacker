@@ -12,12 +12,10 @@ export function FicheRegle({
   regle,
   categories,
   projets,
-  touchees,
 }: {
   regle?: Regle
   categories: Choix
   projets: Choix
-  touchees?: number
 }) {
   const [enCours, demarrer] = useTransition()
   const [message, setMessage] = useState("")
