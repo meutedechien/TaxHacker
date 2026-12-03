@@ -36,8 +36,6 @@ import {
   CreditCard,
   FolderSync,
   Landmark,
-  Moon,
-  Palette,
   HandCoins,
   Users,
 } from "lucide-react"
@@ -46,7 +44,9 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect } from "react"
 import { Blinker } from "./blinker"
-import { SidebarMenuItemWithHighlight } from "./sidebar-item"
+import { BasculeNuit } from "./bascule-nuit"
+import { DepotAttente } from "./depot-attente"
+import { IndicateurActif, SidebarMenuItemWithHighlight } from "./sidebar-item"
 import { ChoixAsso } from "./choix-asso"
 import SidebarUser from "./sidebar-user"
 
@@ -72,6 +72,7 @@ const settingsItems = [
 export function AppSidebar({
   profile,
   unsortedFilesCount,
+  compteurs = { attente: 0, releves: 0 },
   isSelfHosted,
   apps,
   assos = [],
@@ -79,6 +80,7 @@ export function AppSidebar({
 }: {
   profile: UserProfile
   unsortedFilesCount: number
+  compteurs?: { attente: number; releves: number }
   isSelfHosted: boolean
   apps: SidebarApp[]
   assos?: { id: string; nom: string }[]
@@ -103,7 +105,11 @@ export function AppSidebar({
             // logo du profil, en entier quelle que soit sa forme (il contient souvent déjà le nom)
             <Link href="/" className="flex h-14 min-w-0 items-center px-1" title={accountTitle}>
               {/* eslint-disable-next-line @next/next/no-img-element -- taille libre */}
-              <img src={profile.businessLogo} alt={accountTitle} className="max-h-full max-w-full object-contain object-left" />
+              <img
+                src={profile.businessLogo}
+                alt={accountTitle}
+                className="max-h-full max-w-full object-contain object-left"
+              />
             </Link>
           ) : (
             <Link href="/" className="flex min-w-0 items-center gap-2">
@@ -115,7 +121,8 @@ export function AppSidebar({
             </Link>
           )}
         </SidebarHeader>
-        <SidebarContent>
+        <SidebarContent className="relative">
+          <IndicateurActif />
           <SidebarGroup>
             <UploadButton className="w-full mt-4 mb-2">
               <Upload className="h-4 w-4" />
@@ -163,20 +170,35 @@ export function AppSidebar({
                   </SidebarMenuButton>
                 </SidebarMenuItemWithHighlight>
 
-                <SidebarMenuItemWithHighlight href="/remboursements">
-                  <SidebarMenuButton asChild>
-                    <Link href="/remboursements">
-                      <HandCoins />
-                      <span>En attente</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItemWithHighlight>
+                <DepotAttente>
+                  <SidebarMenuItemWithHighlight href="/remboursements">
+                    <SidebarMenuButton asChild>
+                      <Link href="/remboursements">
+                        <HandCoins />
+                        <span>En attente</span>
+                        {compteurs.attente > 0 && (
+                          <span className="ml-auto rounded-md border border-primary/20 bg-primary/10 px-1.5 py-0.5 text-[10px] leading-none tabular-nums text-primary">
+                            {compteurs.attente}
+                          </span>
+                        )}
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItemWithHighlight>
+                </DepotAttente>
 
                 <SidebarMenuItemWithHighlight href="/releves">
                   <SidebarMenuButton asChild>
                     <Link href="/releves">
                       <Landmark />
                       <span>Relevés</span>
+                      {compteurs.releves > 0 && (
+                        <span
+                          title="lignes sans pièce"
+                          className="ml-auto rounded-md border border-border bg-muted px-1.5 py-0.5 text-[10px] leading-none tabular-nums text-muted-foreground"
+                        >
+                          {compteurs.releves}
+                        </span>
+                      )}
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItemWithHighlight>
@@ -227,22 +249,9 @@ export function AppSidebar({
           <SidebarGroup>
             <SidebarGroupContent>
               <SidebarMenu>
-                <SidebarMenuItem>
-                  <SidebarMenuButton asChild>
-                    {/* lien simple (pas Link) : la page doit se recharger pour changer de style */}
-                    <a href="/style-essai">
-                      <Palette />
-                      Style d’essai ⇄ actuel
-                    </a>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton asChild>
-                    <a href="/style-essai?nuit">
-                      <Moon />
-                      Mode nuit ⇄ jour
-                    </a>
-                  </SidebarMenuButton>
+                <SidebarMenuItem className="flex items-center gap-2 px-2 py-1 text-sm group-data-[collapsible=icon]:hidden">
+                  <BasculeNuit />
+                  <span className="text-muted-foreground">Jour / nuit</span>
                 </SidebarMenuItem>
                 <SidebarMenuItem>
                   <SidebarMenuButton asChild>
@@ -281,7 +290,11 @@ export function AppSidebar({
               </SidebarGroupContent>
             </SidebarGroup>
           )}
-          <ChoixAsso assos={assos} assoId={assoId} compte={{ nom: accountTitle, image: profile.avatar || `/icone-asso?${assoId}` }} />
+          <ChoixAsso
+            assos={assos}
+            assoId={assoId}
+            compte={{ nom: accountTitle, image: profile.avatar || `/icone-asso?${assoId}` }}
+          />
         </SidebarFooter>
       </Sidebar>
     </>

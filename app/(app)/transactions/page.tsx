@@ -5,6 +5,8 @@ import { TransactionList } from "@/components/transactions/list"
 import { NewTransactionDialog } from "@/components/transactions/new"
 import { Pagination } from "@/components/transactions/pagination"
 import { getCurrentUser } from "@/lib/auth"
+import { prisma } from "@/lib/db"
+import { Piece, Visionneuse } from "../releves/visionneuse"
 import { getCategories } from "@/models/categories"
 import { getFields } from "@/models/fields"
 import { getProjects } from "@/models/projects"
@@ -30,6 +32,31 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
   const categories = await getCategories(user.id)
   const projects = await getProjects(user.id)
   const fields = await getFields(user.id)
+  // petite fenêtre (comme dans Relevés) au clic sur une transaction
+  const ids = (f: unknown) => (Array.isArray(f) ? f.filter((x): x is string => typeof x === "string") : [])
+  const fichiers = await prisma.file.findMany({
+    where: { userId: user.id, id: { in: transactions.flatMap((t) => ids(t.files)) } },
+    select: { id: true, filename: true },
+  })
+  const nomFichier = new Map(fichiers.map((f) => [f.id, f.filename]))
+  const pieces: Piece[] = transactions.map((t) => ({
+    cle: t.id,
+    ligneId: null,
+    libelle: null,
+    compte: null,
+    montant: (t.type === "income" ? 1 : -1) * (t.total ?? 0),
+    devise: t.currencyCode || "CHF",
+    date: t.issuedAt?.toISOString() ?? "",
+    tx: {
+      id: t.id,
+      name: t.name,
+      merchant: t.merchant,
+      categoryCode: t.categoryCode,
+      projectCode: t.projectCode,
+      note: t.note,
+      fichiers: ids(t.files).map((id) => ({ id, nom: nomFichier.get(id) || "fichier" })),
+    },
+  }))
 
   // Reset page if user clicks a filter and no transactions are found
   if (page && page > 1 && transactions.length === 0) {
@@ -58,14 +85,13 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
 
       <main>
         <TransactionList transactions={transactions} fields={fields} />
+        <Visionneuse pieces={pieces} categories={categories} projets={projects} />
 
         {total > TRANSACTIONS_PER_PAGE && <Pagination totalItems={total} itemsPerPage={TRANSACTIONS_PER_PAGE} />}
 
         {transactions.length === 0 && (
           <div className="flex flex-col items-center justify-center gap-2 h-full min-h-[400px]">
-            <p className="text-muted-foreground">
-              Aucune transaction pour l’instant. Crée la première !
-            </p>
+            <p className="text-muted-foreground">Aucune transaction pour l’instant. Crée la première !</p>
             <div className="flex flex-row gap-5 mt-8">
               <UploadButton>
                 <Upload /> Analyser une nouvelle facture

@@ -44,17 +44,9 @@ export const viewport: Viewport = {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const c = await cookies() // style d'essai et mode nuit, voir /style-essai
-  const memphis = c.get("th_style")?.value === "memphis"
-  const nuit = c.get("th_nuit")?.value === "1"
+  const nuit = (await cookies()).get("th_nuit")?.value === "1" // mode nuit, voir components/sidebar/bascule-nuit.tsx
   return (
-    <html lang="fr" data-style={memphis ? "memphis" : undefined} className={nuit ? "dark" : undefined}>
-      {memphis && (
-        <head>
-          {/* eslint-disable-next-line @next/next/no-page-custom-font -- seulement pour l'essai */}
-          <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;700&display=swap" />
-        </head>
-      )}
+    <html lang="fr" className={nuit ? "dark" : undefined}>
       <body className="min-h-screen bg-white antialiased">{children}</body>
     </html>
   )

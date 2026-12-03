@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button"
 import { useState, useTransition } from "react"
 import {
+  ajouterLigneAction,
   annulerCreeeAction,
   creerDepuisLigneAction,
   deposerSurLigneAction,
@@ -66,13 +67,22 @@ export function FormulaireImport({ comptes }: { comptes: string[] }) {
   )
 }
 
-function Petit({ onClick, children }: { onClick: () => Promise<unknown>; children: React.ReactNode }) {
+function Petit({
+  onClick,
+  children,
+  title,
+}: {
+  onClick: () => Promise<unknown>
+  children: React.ReactNode
+  title?: string
+}) {
   const [enCours, demarrer] = useTransition()
   return (
     <Button
       size="sm"
       variant="outline"
       className="h-7 px-2 text-xs"
+      title={title}
       disabled={enCours}
       onClick={() => demarrer(async () => void (await onClick()))}
     >
@@ -88,7 +98,12 @@ export const BoutonDelier = ({ ligneId }: { ligneId: string }) => (
   <Petit onClick={() => lierAction(ligneId, null)}>Délier</Petit>
 )
 export const BoutonCreer = ({ ligneId }: { ligneId: string }) => (
-  <Petit onClick={() => creerDepuisLigneAction(ligneId)}>Créer la transaction</Petit>
+  <Petit
+    onClick={() => creerDepuisLigneAction(ligneId)}
+    title="Pas de ticket (frais bancaires, virement…) : la ligne est pointée sans justificatif"
+  >
+    ✔ Valider sans pièce
+  </Petit>
 )
 export const BoutonAnnuler = ({ ligneId }: { ligneId: string }) => (
   <Button
@@ -169,10 +184,10 @@ export function EnteteMois({
       }
     })
   return (
-    <tr className={`border-t-2 ${valide ? "bg-primary/5" : "bg-muted/40"}`}>
-      <td colSpan={colonnes} className="p-2">
+    <tr className={`border-y-2 border-foreground/15 ${valide ? "bg-primary/15" : "bg-foreground/[0.08]"}`}>
+      <td colSpan={colonnes} className="px-2 py-3">
         <div className="flex flex-wrap items-center gap-3">
-          <span className="relative flex items-center gap-2 font-semibold capitalize">
+          <span className="relative flex items-center gap-2 text-base font-bold capitalize">
             {valide && (
               <span className="relative inline-flex h-6 w-6 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground animate-in zoom-in-50 spin-in-45 duration-500">
                 ✔{fete && <span className="absolute inset-0 rounded-full bg-primary animate-ping" />}
@@ -180,10 +195,18 @@ export function EnteteMois({
             )}
             {titre}
           </span>
-          <span className="text-xs text-muted-foreground">
+          <span className="text-sm text-muted-foreground">
             {nb} ligne{nb > 1 ? "s" : ""}
-            {sansPiece ? ` · ✖ ${sansPiece} sans pièce` : " · tout est pointé"}
           </span>
+          {sansPiece ? (
+            <span className="rounded-full border-2 border-foreground/70 bg-background px-2 py-0.5 text-xs font-bold">
+              ✖ {sansPiece} sans pièce
+            </span>
+          ) : (
+            <span className="rounded-full border-2 border-primary bg-background px-2 py-0.5 text-xs font-bold text-primary">
+              ✔ tout est pointé
+            </span>
+          )}
           {fete && (
             <span className="text-sm font-medium animate-in fade-in slide-in-from-left-2">Mois validé, bravo !</span>
           )}
@@ -200,5 +223,65 @@ export function EnteteMois({
         </div>
       </td>
     </tr>
+  )
+}
+
+// ＋ ligne à la main (caisse) : repliée par défaut
+export function FormulaireCaisse({ comptes }: { comptes: string[] }) {
+  const [enCours, demarrer] = useTransition()
+  const [message, setMessage] = useState("")
+  const champ = "rounded-md border bg-background px-2 py-1.5 text-sm"
+  return (
+    <details className="rounded-md border px-5 py-3">
+      <summary className="cursor-pointer text-sm font-medium">＋ Ajouter une ligne à la main (caisse, cash…)</summary>
+      <form
+        className="mt-3 flex flex-wrap items-end gap-3 text-sm"
+        action={(fd) =>
+          demarrer(async () => {
+            const r = await ajouterLigneAction(fd)
+            setMessage(r.ok ? "✔ Ligne ajoutée" : "✖ " + r.erreur)
+          })
+        }
+      >
+        <label className="grid gap-1">
+          Compte
+          <input name="compte" defaultValue="Caisse" list="comptes-connus" className={`${champ} w-36`} />
+          <datalist id="comptes-connus">
+            {comptes.map((c) => (
+              <option key={c} value={c} />
+            ))}
+          </datalist>
+        </label>
+        <label className="grid gap-1">
+          Date
+          <input
+            type="date"
+            name="date"
+            required
+            defaultValue={new Date().toLocaleDateString("sv-SE")}
+            className={champ}
+          />
+        </label>
+        <label className="grid gap-1">
+          Sens
+          <select name="sens" className={champ}>
+            <option value="sortie">▲ Sortie</option>
+            <option value="entree">▼ Entrée</option>
+          </select>
+        </label>
+        <label className="grid gap-1">
+          Montant CHF
+          <input name="montant" inputMode="decimal" required placeholder="12.50" className={`${champ} w-28`} />
+        </label>
+        <label className="grid flex-1 gap-1">
+          Libellé
+          <input name="libelle" required placeholder="Ex. : Achat cordes, Migros" className={`${champ} min-w-48`} />
+        </label>
+        <Button type="submit" disabled={enCours}>
+          Ajouter
+        </Button>
+        {message && <p className="w-full">{message}</p>}
+      </form>
+    </details>
   )
 }

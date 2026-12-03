@@ -227,8 +227,9 @@ export function TransactionList({ transactions, fields = [] }: { transactions: T
     }
   }
 
+  // ouvre la petite fenêtre (Visionneuse, dans la page) ; « Tous les champs » mène à la page complète
   const handleRowClick = (id: string) => {
-    router.push(`/transactions/${id}`)
+    window.dispatchEvent(new CustomEvent("piece", { detail: id }))
   }
 
   const handleSort = (field: string) => {
@@ -257,11 +258,7 @@ export function TransactionList({ transactions, fields = [] }: { transactions: T
 
   useEffect(() => {
     const nextOrdering =
-      sorting.field && sorting.direction
-        ? sorting.direction === "desc"
-          ? `-${sorting.field}`
-          : sorting.field
-        : null
+      sorting.field && sorting.direction ? (sorting.direction === "desc" ? `-${sorting.field}` : sorting.field) : null
     const currentOrdering = searchParams.get("ordering") || null
 
     if (nextOrdering === currentOrdering) return
@@ -314,6 +311,14 @@ export function TransactionList({ transactions, fields = [] }: { transactions: T
           {transactions.map((transaction) => (
             <TableRow
               key={transaction.id}
+              // glisser sur « En attente » (menu de gauche) : la ligne, ou toute la sélection si elle en fait partie
+              draggable
+              onDragStart={(e) =>
+                e.dataTransfer.setData(
+                  "application/x-transactions",
+                  JSON.stringify(selectedIds.includes(transaction.id) ? selectedIds : [transaction.id])
+                )
+              }
               className={cn(
                 isTransactionIncomplete(fields, transaction) && "bg-yellow-50",
                 selectedIds.includes(transaction.id) && "bg-muted",

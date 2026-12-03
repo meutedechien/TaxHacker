@@ -19,7 +19,11 @@ export function ChoixAsso({
   const [ouvert, setOuvert] = useState(false)
   const [enCours, demarrer] = useTransition()
   const boite = useRef<HTMLDivElement>(null)
-  const aller = (f: () => Promise<unknown>) => demarrer(async () => { await f(); location.assign("/dashboard") })
+  const aller = (f: () => Promise<unknown>) =>
+    demarrer(async () => {
+      await f()
+      location.assign("/dashboard")
+    })
 
   useEffect(() => {
     if (!ouvert) return
@@ -35,7 +39,12 @@ export function ChoixAsso({
   }, [ouvert])
 
   const items = [
-    ...assos.map((a) => ({ cle: a.id, nom: a.nom, actif: a.id === assoId, faire: () => aller(() => changerAssoAction(a.id)) })),
+    ...assos.map((a) => ({
+      cle: a.id,
+      nom: a.nom,
+      actif: a.id === assoId,
+      faire: () => aller(() => changerAssoAction(a.id)),
+    })),
     {
       cle: "+",
       nom: "Nouvelle association…",
@@ -56,13 +65,23 @@ export function ChoixAsso({
       )}
     >
       {/* hauteur 0fr → 1fr : la boîte grandit, les lignes arrivent l'une après l'autre */}
-      <div className={cn("grid transition-[grid-template-rows] duration-300 ease-out", ouvert ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
+      <div
+        className={cn(
+          "grid transition-[grid-template-rows] duration-300 ease-out",
+          ouvert ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+        )}
+      >
         <ul className="min-h-0 overflow-hidden px-1">
           {items.map((it, i) => (
             <li
               key={it.cle}
               style={{ transitionDelay: ouvert ? `${60 + i * 40}ms` : "0ms" }}
-              className={cn("transition-all duration-300", ouvert ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0", i === items.length - 1 && "border-t pt-1", i === 0 && "pt-1")}
+              className={cn(
+                "transition-all duration-300",
+                ouvert ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0",
+                i === items.length - 1 && "border-t pt-1",
+                i === 0 && "pt-1"
+              )}
             >
               <button
                 type="button"
@@ -73,7 +92,11 @@ export function ChoixAsso({
                   it.actif && "font-semibold"
                 )}
               >
-                {it.cle === "+" ? <Plus className="h-4 w-4 shrink-0" /> : <Check className={cn("h-4 w-4 shrink-0", !it.actif && "invisible")} />}
+                {it.cle === "+" ? (
+                  <Plus className="h-4 w-4 shrink-0" />
+                ) : (
+                  <Check className={cn("h-4 w-4 shrink-0", !it.actif && "invisible")} />
+                )}
                 <span className="truncate">{it.nom}</span>
               </button>
             </li>
@@ -93,7 +116,9 @@ export function ChoixAsso({
         {/* compte connecté (on voit qu'on est au bon endroit) + lien discret pour changer */}
         <span className="grid min-w-0 flex-1 leading-tight group-data-[collapsible=icon]:hidden">
           <span className="truncate text-sm font-semibold">{compte.nom}</span>
-          <span className="truncate text-xs text-muted-foreground">{enCours ? "Changement…" : "Changer d’association"}</span>
+          <span className="truncate text-xs text-muted-foreground">
+            {enCours ? "Changement…" : "Changer d’association"}
+          </span>
         </span>
         <ChevronsUpDown className="h-4 w-4 shrink-0 text-muted-foreground group-data-[collapsible=icon]:hidden" />
       </button>

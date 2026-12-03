@@ -6,13 +6,15 @@ import { formatCurrency } from "@/lib/utils"
 import { ChevronLeft, ChevronRight, ExternalLink, Sparkles } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useState, useTransition } from "react"
+import { uploadTransactionFilesAction } from "../transactions/actions"
 import { analyserLigneAction, deposerSurLigneAction, enregistrerLigneAction } from "./actions"
 
-// une ligne du relevé, avec sa transaction si elle en a une
+// une ligne du relevé (avec sa transaction si elle en a une), ou une transaction seule (page Transactions)
 export type Piece = {
-  ligneId: string
-  libelle: string
-  compte: string
+  cle: string // id de la ligne, ou de la transaction s'il n'y a pas de ligne
+  ligneId: string | null
+  libelle: string | null
+  compte: string | null
   montant: number // centimes, négatif = sortie
   devise: string
   date: string
@@ -30,7 +32,7 @@ type Choix = { code: string; name: string }[]
 
 // clic dans le tableau → ouvre la fenêtre sur la ligne (un événement évite de passer tout le tableau en client)
 export function LienPiece({
-  ligneId,
+  ligneId: cle,
   children,
   className = "text-left underline",
 }: {
@@ -42,7 +44,7 @@ export function LienPiece({
     <button
       type="button"
       className={className}
-      onClick={() => window.dispatchEvent(new CustomEvent("piece", { detail: ligneId }))}
+      onClick={() => window.dispatchEvent(new CustomEvent("piece", { detail: cle }))}
     >
       {children}
     </button>
@@ -51,9 +53,9 @@ export function LienPiece({
 
 export function Visionneuse({ pieces, categories, projets }: { pieces: Piece[]; categories: Choix; projets: Choix }) {
   const [id, setId] = useState<string | null>(null)
-  const i = pieces.findIndex((p) => p.ligneId === id)
+  const i = pieces.findIndex((p) => p.cle === id)
   const p = i < 0 ? null : pieces[i]
-  const aller = (d: number) => pieces.length && setId(pieces[(i + d + pieces.length) % pieces.length].ligneId)
+  const aller = (d: number) => pieces.length && setId(pieces[(i + d + pieces.length) % pieces.length].cle)
   const [enCours, demarrer] = useTransition()
   const [message, setMessage] = useState("")
   const [survol, setSurvol] = useState(false)
@@ -88,7 +90,11 @@ export function Visionneuse({ pieces, categories, projets }: { pieces: Piece[]; 
     if (!p || !fichiers?.length) return
     const fd = new FormData()
     Array.from(fichiers).forEach((f) => fd.append("files", f))
-    lancer("Envoi du ticket…", () => deposerSurLigneAction(p.ligneId, fd))
+    if (p.ligneId) lancer("Envoi du ticket…", () => deposerSurLigneAction(p.ligneId!, fd))
+    else if (p.tx) {
+      fd.set("transactionId", p.tx.id)
+      lancer("Envoi du ticket…", () => uploadTransactionFilesAction(fd))
+    }
   }
   const enregistrer = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -96,13 +102,17 @@ export function Visionneuse({ pieces, categories, projets }: { pieces: Piece[]; 
     const f = new FormData(e.currentTarget)
     const v = (k: string) => String(f.get(k) ?? "")
     lancer("Enregistrement…", async () => {
-      const r = await enregistrerLigneAction(p.ligneId, {
-        name: v("name"),
-        merchant: v("merchant"),
-        categoryCode: v("categoryCode"),
-        projectCode: v("projectCode"),
-        note: v("note"),
-      })
+      const r = await enregistrerLigneAction(
+        p.ligneId,
+        {
+          name: v("name"),
+          merchant: v("merchant"),
+          categoryCode: v("categoryCode"),
+          projectCode: v("projectCode"),
+          note: v("note"),
+        },
+        p.tx?.id ?? null
+      )
       if (r.ok) setTimeout(() => setMessage("✔ Enregistré"), 0)
       return r
     })
@@ -121,7 +131,7 @@ export function Visionneuse({ pieces, categories, projets }: { pieces: Piece[]; 
                   {t ? t.merchant || t.name || "Transaction" : "Sans pièce"}
                 </DialogTitle>
                 <DialogDescription className="truncate">
-                  {p.compte} : {p.libelle}
+                  {p.compte ? `${p.compte} : ${p.libelle}` : "Transaction sans ligne de relevé"}
                 </DialogDescription>
               </div>
               <span className="text-sm text-muted-foreground">
@@ -163,7 +173,9 @@ export function Visionneuse({ pieces, categories, projets }: { pieces: Piece[]; 
                     variant="outline"
                     disabled={enCours}
                     onClick={() =>
-                      lancer("Analyse du ticket par l'IA… (1 à 2 minutes)", () => analyserLigneAction(p.ligneId))
+                      lancer("Analyse du ticket par l'IA… (1 à 2 minutes)", () =>
+                        analyserLigneAction(p.ligneId, p.tx?.id ?? null)
+                      )
                     }
                   >
                     <Sparkles /> Analyser le ticket par IA
@@ -171,11 +183,7 @@ export function Visionneuse({ pieces, categories, projets }: { pieces: Piece[]; 
                 )}
               </div>
               {/* key : le formulaire se remet à jour quand la transaction change (enregistrée, analysée) */}
-              <form
-                key={p.ligneId + JSON.stringify(t)}
-                onSubmit={enregistrer}
-                className="grid content-start gap-3 text-sm"
-              >
+              <form key={p.cle + JSON.stringify(t)} onSubmit={enregistrer} className="grid content-start gap-3 text-sm">
                 <div className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
                   <span className="text-muted-foreground">Montant</span>
                   <span className="font-semibold">
@@ -186,11 +194,11 @@ export function Visionneuse({ pieces, categories, projets }: { pieces: Piece[]; 
                     </span>
                   </span>
                   <span className="text-muted-foreground">Date</span>
-                  <span>{new Date(p.date).toLocaleDateString("fr-CH")}</span>
+                  <span>{p.date ? new Date(p.date).toLocaleDateString("fr-CH") : "—"}</span>
                 </div>
                 <label className="grid gap-1">
                   Nom
-                  <input name="name" defaultValue={t?.name ?? p.libelle.slice(0, 120)} className={champ} />
+                  <input name="name" defaultValue={t?.name ?? p.libelle?.slice(0, 120) ?? ""} className={champ} />
                 </label>
                 <label className="grid gap-1">
                   Fournisseur ou client

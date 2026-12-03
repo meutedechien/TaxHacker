@@ -166,3 +166,36 @@ export function empreintes(compte: string, lignes: LigneReleve[]): string[] {
     return createHash("sha256").update(cle + "|" + n).digest("hex")
   })
 }
+
+// fournisseur lisible tiré du libellé de la banque : « Achat/service du 26.10.2026, Manor AG - 725 (VEVS) » → « Manor »
+const ALIAS: Record<string, string> = { amzn: "Amazon", aliexpress: "AliExpress", "sp lightburn softwar": "LightBurn", "post ch": "La Poste" }
+const PETITS = new Set(["de", "du", "des", "la", "le", "les", "and", "et", "von", "der"])
+export function fournisseurDe(libelle: string): string | null {
+  const l = libelle.trim()
+  if (/^(Prix pour|Bouclement des intérêts|Crédit Postfinance Card)/i.test(l)) return "PostFinance"
+  if (/^Transfert (du|sur) compte/i.test(l)) return "Transfert entre comptes"
+  let s = l
+    .replace(/^(Achat\/service|Achat\/shopping en ligne|Achat|Paiement) du [\d.]+,\s*/i, "")
+    .replace(/^(Débit|Paiement|Virement|Ordre) (à|a|de|pour)\s+/i, "")
+    .replace(/^Crédit de\s+/i, "")
+    .replace(/^\d+\s*-\s*/, "") // « 5402 - www.jumbo.ch »
+    .replace(/^www\./i, "")
+    .split(/[*,]/)[0] // « AMZN Mktp FR*NO8… », « Post CH AG, Log.-Services »
+    .replace(/\s*-\s*\d.*$|-\d{3,}.*$/, "") // « Manor AG - 725 », « Interdiscount-3075 Vevey »
+    .replace(/\([^)]*\)/g, "")
+    .replace(/\.(com|ch|fr|de|net|org)\b.*$/i, "")
+    .replace(/\b(AG|SA|S\.A\.|Sàrl|SARL|GmbH|Ltd|Inc|Mktp FR|Mktp)(?=\s|$)\.?/gi, "")
+    .replace(/\s+/g, " ")
+    .trim()
+  if (!s) return null
+  const alias = ALIAS[s.toLowerCase()]
+  if (alias) return alias
+  // TOUT EN CAPITALES (sauf sigles courts comme BFH, IKEA) ou tout en minuscules → Majuscule Initiale
+  if ((s === s.toUpperCase() && s.replace(/[^A-Za-zÀ-ÿ]/g, "").length > 4) || s === s.toLowerCase())
+    s = s
+      .toLowerCase()
+      .split(" ")
+      .map((m, i) => (i > 0 && PETITS.has(m) ? m : m.charAt(0).toUpperCase() + m.slice(1)))
+      .join(" ")
+  return s
+}

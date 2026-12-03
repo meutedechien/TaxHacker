@@ -1,3 +1,4 @@
+import { prisma } from "@/lib/db"
 import { SubscriptionExpired } from "@/components/auth/subscription-expired"
 import ScreenDropArea from "@/components/files/screen-drop-area"
 import MobileMenu from "@/components/sidebar/mobile-menu"
@@ -32,7 +33,15 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser()
-  const [unsortedFilesCount, apps, assos] = await Promise.all([getUnsortedFilesCount(user.id), getApps(), listerAssos()])
+  const [unsortedFilesCount, apps, assos, nbAttente, nbAPointer] = await Promise.all([
+    getUnsortedFilesCount(user.id),
+    getApps(),
+    listerAssos(),
+    prisma.transaction.count({
+      where: { userId: user.id, OR: [{ enAttente: true }, { aRembourser: true, rembourseLe: null }] },
+    }),
+    prisma.ligneBancaire.count({ where: { userId: user.id, transactionId: null } }),
+  ])
 
   const userProfile = {
     id: user.id,
@@ -54,6 +63,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <AppSidebar
             profile={userProfile}
             unsortedFilesCount={unsortedFilesCount}
+            compteurs={{ attente: nbAttente, releves: nbAPointer }}
             isSelfHosted={config.selfHosted.isEnabled}
             assos={assos.map((a) => ({ id: a.id, nom: nomAsso(a) }))}
             assoId={user.id}

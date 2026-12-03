@@ -1,6 +1,7 @@
 import { getCurrentUser } from "@/lib/auth"
 import { formatCurrency } from "@/lib/utils"
 import { rapprochement } from "@/models/releves"
+import { fournisseurDe } from "@/lib/releves"
 import { Metadata } from "next"
 import Link from "next/link"
 import { prisma } from "@/lib/db"
@@ -26,9 +27,9 @@ const FILTRES = { tout: "Tout", manquant: "Sans pièce", propose: "À confirmer"
 export default async function RelevesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ voir?: string; compte?: string; tri?: string; sens?: string; ouvert?: string }>
+  searchParams: Promise<{ voir?: string; compte?: string; tri?: string; sens?: string; ouvert?: string; mois?: string }>
 }) {
-  const { voir = "tout", compte, tri = "date", sens = "desc", ouvert } = await searchParams
+  const { voir = "tout", compte, tri = "date", sens = "desc", ouvert, mois: rangerMois = "1" } = await searchParams
   const user = await getCurrentUser()
   const { lignes, candidates } = await rapprochement(user.id)
   const comptes = [...new Set(lignes.map((l) => l.compte))]
@@ -39,16 +40,20 @@ export default async function RelevesPage({
   for (const l of compte_) nb[statut(l)]++
   // tri par colonne (clic sur l'en-tête) ; à égalité, la date la plus récente d'abord
   const ORDRE_STATUT = { manquant: 0, propose: 1, pointe: 2 }
+  // fournisseur : celui de la transaction liée, sinon tiré du libellé de la banque
+  const fourn = (l: (typeof lignes)[number]) => l.transaction?.merchant || fournisseurDe(l.libelle) || ""
   const cle = (l: (typeof lignes)[number]): string | number =>
     tri === "montant"
       ? l.montant
       : tri === "libelle"
         ? l.libelle.toLowerCase()
-        : tri === "compte"
-          ? l.compte.toLowerCase()
-          : tri === "piece"
-            ? ORDRE_STATUT[statut(l)]
-            : l.date.getTime()
+        : tri === "fournisseur"
+          ? fourn(l).toLowerCase()
+          : tri === "compte"
+            ? l.compte.toLowerCase()
+            : tri === "piece"
+              ? ORDRE_STATUT[statut(l)]
+              : l.date.getTime()
   const signe = sens === "asc" ? 1 : -1
   const visibles = compte_
     .filter((l) => voir === "tout" || statut(l) === voir)
@@ -77,6 +82,7 @@ export default async function RelevesPage({
   const pieces: Piece[] = visibles.map((l) => {
     const t = l.transactionId ? parId.get(l.transactionId) : undefined
     return {
+      cle: l.id,
       ligneId: l.id,
       libelle: l.libelle,
       compte: l.compte,
@@ -104,9 +110,9 @@ export default async function RelevesPage({
   const comptesDuMois = (m: string) => [...new Set(compte_.filter((l) => moisDe(l) === m).map((l) => l.compte))]
   const estValide = (m: string) => comptesDuMois(m).every((c) => valides.has(`${c}|${m}`))
   const ouverts = new Set((ouvert || "").split(",").filter(Boolean))
-  const parMoisActif = tri === "date"
-  const lien = (v: string, c = compte, t = tri, s = sens, o = ouvert) =>
-    `/releves?voir=${v}${c ? "&compte=" + encodeURIComponent(c) : ""}&tri=${t}&sens=${s}${o ? "&ouvert=" + o : ""}`
+  const parMoisActif = tri === "date" && rangerMois !== "0"
+  const lien = (v: string, c = compte, t = tri, s = sens, o = ouvert, rm = rangerMois) =>
+    `/releves?voir=${v}${c ? "&compte=" + encodeURIComponent(c) : ""}&tri=${t}&sens=${s}${o ? "&ouvert=" + o : ""}${rm === "0" ? "&mois=0" : ""}`
   const basculerOuvert = (m: string) => {
     const o = new Set(ouverts)
     if (!o.delete(m)) o.add(m)
@@ -114,7 +120,7 @@ export default async function RelevesPage({
   }
   // en-tête cliquable : 1er clic = du plus grand au plus petit (Z→A pour le texte : A→Z), 2e clic = inverse
   const Tri = ({ t, children }: { t: string; children: React.ReactNode }) => {
-    const premier = t === "libelle" || t === "compte" ? "asc" : "desc"
+    const premier = t === "libelle" || t === "compte" || t === "fournisseur" ? "asc" : "desc"
     const actif = tri === t
     return (
       <Link
@@ -139,6 +145,7 @@ export default async function RelevesPage({
       </header>
 
       <FormulaireImport comptes={comptes} />
+      <FormulaireCaisse comptes={comptes} />
 
       {lignes.length > 0 && (
         <>
@@ -172,6 +179,28 @@ export default async function RelevesPage({
             ))}
           </div>
 
+          {/* rangement par mois : seulement avec le tri par date (l'activer y revient) */}
+          <Link
+            href={
+              parMoisActif
+                ? lien(voir, compte, tri, sens, ouvert, "0")
+                : lien(voir, compte, "date", "desc", ouvert, "1")
+            }
+            role="checkbox"
+            aria-checked={parMoisActif}
+            className="flex w-fit items-center gap-2 text-sm"
+          >
+            <span
+              className={`flex h-5 w-5 items-center justify-center rounded border-2 text-xs ${parMoisActif ? "border-primary bg-primary text-primary-foreground" : "border-muted-foreground/50"}`}
+            >
+              {parMoisActif ? "✔" : ""}
+            </span>
+            Ranger par mois
+            {!parMoisActif && rangerMois !== "0" && (
+              <span className="text-muted-foreground">(avec le tri par date)</span>
+            )}
+          </Link>
+
           <div className="overflow-x-auto rounded-md border">
             <table className="w-full text-sm">
               <thead className="bg-muted/50 text-left">
@@ -184,6 +213,9 @@ export default async function RelevesPage({
                       <Tri t="compte">Compte</Tri>
                     </th>
                   )}
+                  <th className="whitespace-nowrap p-2">
+                    <Tri t="fournisseur">Fournisseur</Tri>
+                  </th>
                   <th className="whitespace-nowrap p-2">
                     <Tri t="libelle">Libellé de la banque</Tri>
                   </th>
@@ -221,18 +253,19 @@ export default async function RelevesPage({
                           valide={estValide(m)}
                           ouvert={ouverts.has(m)}
                           lienOuvrir={basculerOuvert(m)}
-                          colonnes={compte ? 4 : 5}
+                          colonnes={compte ? 5 : 6}
                         />
                       )}
                       {!replie && (
                         <LigneDepot ligneId={l.id}>
                           <td className="whitespace-nowrap p-2">{l.date.toLocaleDateString("fr-CH")}</td>
                           {!compte && <td className="whitespace-nowrap p-2 text-muted-foreground">{l.compte}</td>}
-                          <td className="min-w-64 max-w-md p-2">
+                          <td className="whitespace-nowrap p-2 font-medium">
                             <LienPiece ligneId={l.id} className="text-left hover:underline">
-                              {l.libelle}
+                              {fourn(l) || "—"}
                             </LienPiece>
                           </td>
+                          <td className="min-w-56 max-w-sm p-2 text-xs text-muted-foreground">{l.libelle}</td>
                           <td
                             className={`whitespace-nowrap p-2 text-right font-medium ${l.montant < 0 ? "text-red-600" : "text-green-700"}`}
                           >

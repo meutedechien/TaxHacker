@@ -8,6 +8,7 @@ import {
   isEnoughStorageToUploadFile,
   safePathJoin,
 } from "@/lib/files"
+import { prisma } from "@/lib/db"
 import { getAppData, setAppData } from "@/models/apps"
 import { createFile } from "@/models/files"
 import {
@@ -104,6 +105,8 @@ export async function saveInvoiceAsTransactionAction(
     }
 
     const transaction = await createTransaction(user.id, rawTransactionData)
+    // facture émise : pas encore payée → « En attente » jusqu'à ce que le relevé la pointe
+    await prisma.transaction.update({ where: { id: transaction.id }, data: { enAttente: true } })
 
     // Check storage limits
     if (!isEnoughStorageToUploadFile(user, pdfBuffer.length)) {

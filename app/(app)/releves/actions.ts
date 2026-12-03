@@ -4,7 +4,8 @@ import { analyserFichier } from "@/ai/analyze-file"
 import { getCurrentUser } from "@/lib/auth"
 import { prisma } from "@/lib/db"
 import { getFileById } from "@/models/files"
-import { importerReleve, lier } from "@/models/releves"
+import { importerReleve, lier, pointerAuto } from "@/models/releves"
+import { fournisseurDe } from "@/lib/releves"
 import { getSettings, updateSettings } from "@/models/settings"
 import { createTransaction, deleteTransaction } from "@/models/transactions"
 import { revalidatePath } from "next/cache"
@@ -56,8 +57,8 @@ async function creerDepuisLigne(ligneId: string, precision: string) {
   if (l.transactionId) return l.transactionId
   const settings = await getSettings(user.id)
   const t = await createTransaction(user.id, {
-    name: l.libelle.slice(0, 120),
-    merchant: l.libelle.slice(0, 120),
+    name: (fournisseurDe(l.libelle) || l.libelle).slice(0, 120),
+    merchant: (fournisseurDe(l.libelle) || l.libelle).slice(0, 120),
     total: Math.abs(l.montant),
     currencyCode: l.devise,
     type: l.montant < 0 ? "expense" : "income",
@@ -100,12 +101,14 @@ export async function annulerCreeeAction(ligneId: string) {
 }
 
 // fenêtre d'une ligne : enregistre nom, fournisseur, catégorie, projet, note (crée la transaction s'il n'y en a pas)
+// (aussi depuis la page Transactions : ligneId null, txId donné)
 export async function enregistrerLigneAction(
-  ligneId: string,
-  d: { name: string; merchant: string; categoryCode: string; projectCode: string; note: string }
+  ligneId: string | null,
+  d: { name: string; merchant: string; categoryCode: string; projectCode: string; note: string },
+  txId: string | null = null
 ) {
   const user = await getCurrentUser()
-  const id = await creerDepuisLigne(ligneId, "complétée depuis le relevé")
+  const id = ligneId ? await creerDepuisLigne(ligneId, "complétée depuis le relevé") : txId
   if (!id) return { ok: false, erreur: "Ligne introuvable" }
   await prisma.transaction.updateMany({
     where: { id, userId: user.id },
@@ -118,6 +121,7 @@ export async function enregistrerLigneAction(
     },
   })
   revalidatePath("/releves")
+  revalidatePath("/transactions")
   return { ok: true }
 }
 
@@ -155,6 +159,7 @@ export async function analyserLigneAction(ligneId: string) {
     },
   })
   revalidatePath("/releves")
+  revalidatePath("/transactions")
   return { ok: true }
 }
 
@@ -166,4 +171,35 @@ export async function validerMoisAction(mois: string, comptes: string[], valide:
   for (const c of comptes) valide ? liste.add(`${c}|${mois}`) : liste.delete(`${c}|${mois}`)
   await updateSettings(user.id, "releves_mois_valides", JSON.stringify([...liste].sort()))
   revalidatePath("/releves")
+}
+
+// ligne saisie à la main (caisse, compte sans export) : comme une ligne importée, empreinte unique
+export async function ajouterLigneAction(formData: FormData) {
+  const user = await getCurrentUser()
+  const v = (k: string) => String(formData.get(k) ?? "").trim()
+  const montant = Math.round(
+    parseFloat(
+      v("montant")
+        .replace(",", ".")
+        .replace(/['’\s]/g, "")
+    ) * 100
+  )
+  const date = v("date")
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { ok: false, erreur: "Date manquante" }
+  if (!montant || montant <= 0) return { ok: false, erreur: "Montant manquant" }
+  if (!v("libelle")) return { ok: false, erreur: "Écris ce que c'est" }
+  await prisma.ligneBancaire.create({
+    data: {
+      userId: user.id,
+      compte: v("compte") || "Caisse",
+      date: new Date(date + "T00:00:00Z"),
+      montant: v("sens") === "entree" ? montant : -montant,
+      devise: "CHF",
+      libelle: v("libelle"),
+      empreinte: "main-" + crypto.randomUUID(),
+    },
+  })
+  await pointerAuto(user.id)
+  revalidatePath("/releves")
+  return { ok: true }
 }
