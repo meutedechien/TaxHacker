@@ -201,15 +201,23 @@ export async function ajouterLigneAction(formData: FormData) {
   return { ok: true }
 }
 
-// ajoute (ou retire, si elle existe déjà) une règle, puis l'applique aux lignes déjà importées
-export async function regleAction(motif: string, categorie: string | null, retirer = false) {
+// raccourci du menu ⋯ : « Toujours valider ce genre de ligne »
+export async function regleAction(motif: string) {
   const user = await getCurrentUser()
   const m = motif.trim()
   if (!m) return { ok: false, erreur: "Écris le texte à reconnaître", n: 0 }
   const regles = (await lireRegles(user.id)).filter((r) => r.motif.toLowerCase() !== m.toLowerCase())
-  if (!retirer) regles.push({ motif: m, categorie: categorie || null })
+  regles.push({
+    id: crypto.randomUUID(),
+    motif: m,
+    valider: true,
+    fournisseur: null,
+    categorie: null,
+    projet: null,
+    note: null,
+  })
   await ecrireRegles(user.id, regles)
-  const n = retirer ? 0 : await appliquerRegles(user.id)
+  const n = await appliquerRegles(user.id)
   revalidatePath("/releves")
   return { ok: true, n }
 }

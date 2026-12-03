@@ -39,6 +39,7 @@ import {
   HandCoins,
   Users,
   MessageSquareWarning,
+  Wand2,
 } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
@@ -65,6 +66,7 @@ const settingsItems = [
   { title: "Projets", href: "/settings/projects", icon: FolderKanban },
   { title: "Devises", href: "/settings/currencies", icon: Coins },
   { title: "Paiements", href: "/settings/payments", icon: CreditCard },
+  { title: "Règles automatiques", href: "/settings/regles", icon: Wand2 },
   { title: "Dossiers", href: "/settings/cloud", icon: FolderSync },
   { title: "Membres", href: "/settings/membres", icon: Users },
   { title: "Sauvegarde et restauration", href: "/settings/backups", icon: DatabaseBackup },

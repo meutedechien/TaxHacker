@@ -112,18 +112,15 @@ export async function rapprochement(userId: string) {
   return { lignes, candidates }
 }
 
-// transaction créée depuis une ligne (sans ticket, ou avant d'en joindre un) ; renvoie l'id, existant ou nouveau
-export async function transactionDepuisLigne(
-  userId: string,
-  ligneId: string,
-  precision: string,
-  categoryCode?: string | null
-) {
+// transaction créée depuis une ligne (sans ticket, ou avant d'en joindre un) ; renvoie l'id, existant ou nouveau.
+// Si une règle automatique touche la ligne, ses réglages sont repris (fournisseur, catégorie, projet, note).
+export async function transactionDepuisLigne(userId: string, ligneId: string, precision: string) {
   const l = await prisma.ligneBancaire.findFirst({ where: { id: ligneId, userId } })
   if (!l) return null
   if (l.transactionId) return l.transactionId
-  const settings = await getSettings(userId)
-  const nom = (fournisseurDe(l.libelle) || l.libelle).slice(0, 120)
+  const [settings, regles] = await Promise.all([getSettings(userId), lireRegles(userId)])
+  const r = regles.find((r) => regleTouche(r, l.libelle))
+  const nom = (r?.fournisseur || fournisseurDe(l.libelle) || l.libelle).slice(0, 120)
   const t = await createTransaction(userId, {
     name: nom,
     merchant: nom,
@@ -131,18 +128,38 @@ export async function transactionDepuisLigne(
     currencyCode: l.devise,
     type: l.montant < 0 ? "expense" : "income",
     issuedAt: l.date,
-    categoryCode: categoryCode || settings.default_category || null,
-    note: `Créée depuis le relevé ${l.compte}, ${precision}.`,
+    categoryCode: r?.categorie || settings.default_category || null,
+    projectCode: r?.projet || null,
+    note: [r?.note, `Créée depuis le relevé ${l.compte}, ${precision}.`].filter(Boolean).join("\n"),
   })
   await prisma.ligneBancaire.update({ where: { id: l.id }, data: { transactionId: t.id } })
   return t.id
 }
 
-// règles automatiques : « libellé contient … » → validée sans pièce (frais bancaires, intérêts…), avec une catégorie
-export type Regle = { motif: string; categorie: string | null }
+// règles automatiques (Réglages → Règles automatiques) : « le libellé contient … » →
+// fournisseur, catégorie, projet, note ; et, si « valider », la ligne est validée sans pièce à chaque import
+export type Regle = {
+  id: string
+  motif: string
+  valider: boolean
+  fournisseur: string | null
+  categorie: string | null
+  projet: string | null
+  note: string | null
+}
 export async function lireRegles(userId: string): Promise<Regle[]> {
   try {
-    return JSON.parse((await getSettings(userId)).releves_regles || "[]")
+    const brut: Partial<Regle>[] = JSON.parse((await getSettings(userId)).releves_regles || "[]")
+    // anciennes règles { motif, categorie } : elles validaient toujours
+    return brut.map((r) => ({
+      id: r.id || r.motif || String(Math.random()),
+      motif: r.motif || "",
+      valider: r.valider ?? true,
+      fournisseur: r.fournisseur || null,
+      categorie: r.categorie || null,
+      projet: r.projet || null,
+      note: r.note || null,
+    }))
   } catch {
     return []
   }
@@ -153,9 +170,9 @@ export async function ecrireRegles(userId: string, regles: Regle[]) {
 export const regleTouche = (r: Regle, libelle: string) =>
   !!r.motif.trim() && libelle.toLowerCase().includes(r.motif.trim().toLowerCase())
 
-// lignes libres qu'une règle touche → validées ; une ligne qui a une transaction proposée (un vrai ticket) est laissée
+// lignes libres qu'une règle « valider » touche → validées ; une ligne qui a une transaction proposée (un vrai ticket) est laissée
 export async function appliquerRegles(userId: string) {
-  const regles = await lireRegles(userId)
+  const regles = (await lireRegles(userId)).filter((r) => r.valider)
   if (!regles.length) return 0
   const { lignes, candidates } = await rapprochement(userId)
   let n = 0
@@ -163,7 +180,7 @@ export async function appliquerRegles(userId: string) {
     if (l.transactionId || candidates.get(l.id)?.length) continue
     const r = regles.find((r) => regleTouche(r, l.libelle))
     if (!r) continue
-    await transactionDepuisLigne(userId, l.id, `validée par la règle « ${r.motif} »`, r.categorie)
+    await transactionDepuisLigne(userId, l.id, `validée par la règle « ${r.motif} »`)
     n++
   }
   return n

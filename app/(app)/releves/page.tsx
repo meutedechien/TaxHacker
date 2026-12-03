@@ -1,6 +1,6 @@
 import { getCurrentUser } from "@/lib/auth"
 import { formatCurrency } from "@/lib/utils"
-import { lireRegles, rapprochement } from "@/models/releves"
+import { lireRegles, rapprochement, regleTouche } from "@/models/releves"
 import { fournisseurDe } from "@/lib/releves"
 import { Metadata } from "next"
 import Link from "next/link"
@@ -9,7 +9,15 @@ import { getCategories } from "@/models/categories"
 import { getProjects } from "@/models/projects"
 import { getSettings } from "@/models/settings"
 import { Fragment } from "react"
-import { BarreSelection, CocherTout, EnteteMois, FormulaireCaisse, FormulaireImport, LigneDepot, ReglesAuto } from "./outils"
+import {
+  BarreSelection,
+  CocherTout,
+  RechercheDirecte,
+  EnteteMois,
+  FormulaireCaisse,
+  FormulaireImport,
+  LigneDepot,
+} from "./outils"
 import { LienPiece, Piece, Visionneuse } from "./visionneuse"
 import { MenuLigne } from "./menu-ligne"
 
@@ -40,7 +48,7 @@ export default async function RelevesPage({
     q = "",
   } = await searchParams
   const user = await getCurrentUser()
-  const { lignes, candidates } = await rapprochement(user.id)
+  const [{ lignes, candidates }, regles] = await Promise.all([rapprochement(user.id), lireRegles(user.id)])
   const comptes = [...new Set(lignes.map((l) => l.compte))]
   const statut = (l: (typeof lignes)[number]) =>
     l.transactionId ? "pointe" : candidates.get(l.id)?.length ? "propose" : "manquant"
@@ -48,10 +56,13 @@ export default async function RelevesPage({
   const nb = { tout: compte_.length, pointe: 0, propose: 0, manquant: 0 }
   for (const l of compte_) nb[statut(l)]++
   // tri par colonne (clic sur l'en-tête) ; à égalité, la date la plus récente d'abord
-  const cherche = q.trim().toLowerCase() // recherche : libellé, fournisseur ou montant (« 104.30 »)
   const ORDRE_STATUT = { manquant: 0, propose: 1, pointe: 2 }
   // fournisseur : celui de la transaction liée, sinon tiré du libellé de la banque
-  const fourn = (l: (typeof lignes)[number]) => l.transaction?.merchant || fournisseurDe(l.libelle) || ""
+  const fourn = (l: (typeof lignes)[number]) =>
+    l.transaction?.merchant ||
+    regles.find((r) => regleTouche(r, l.libelle))?.fournisseur ||
+    fournisseurDe(l.libelle) ||
+    ""
   const cle = (l: (typeof lignes)[number]): string | number =>
     tri === "montant"
       ? l.montant
@@ -67,11 +78,6 @@ export default async function RelevesPage({
   const signe = sens === "asc" ? 1 : -1
   const visibles = compte_
     .filter((l) => voir === "tout" || statut(l) === voir)
-    .filter(
-      (l) =>
-        !cherche ||
-        [l.libelle, fourn(l), (Math.abs(l.montant) / 100).toFixed(2)].join(" ").toLowerCase().includes(cherche)
-    )
     .sort((a, b) => {
       const x = cle(a),
         y = cle(b)
@@ -87,7 +93,6 @@ export default async function RelevesPage({
     getProjects(user.id),
     getSettings(user.id),
   ])
-  const regles = await lireRegles(user.id)
   const ids = (f: unknown) => (Array.isArray(f) ? f.filter((x): x is string => typeof x === "string") : [])
   const fichiers = await prisma.file.findMany({
     where: { userId: user.id, id: { in: tx.flatMap((t) => ids(t.files)) } },
@@ -162,7 +167,6 @@ export default async function RelevesPage({
 
       <FormulaireImport comptes={comptes} />
       <FormulaireCaisse comptes={comptes} />
-      <ReglesAuto regles={regles} categories={categories} />
 
       {lignes.length > 0 && (
         <>
@@ -182,18 +186,7 @@ export default async function RelevesPage({
                 {c}
               </Link>
             ))}
-            <form action="/releves" className="ml-auto flex items-center gap-2">
-              {Object.entries({ voir, compte, tri, sens, ouvert, mois: rangerMois === "0" ? "0" : undefined }).map(
-                ([k, v]) => v && <input key={k} type="hidden" name={k} value={v} />
-              )}
-              <input
-                type="search"
-                name="q"
-                defaultValue={q}
-                placeholder="🔍 Chercher (fournisseur, libellé, montant)"
-                className="w-72 rounded-full border bg-background px-3 py-1"
-              />
-            </form>
+            <RechercheDirecte initiale={q} />
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {Object.entries(FILTRES).map(([k, t]) => (
@@ -273,6 +266,7 @@ export default async function RelevesPage({
                       {debutMois && (
                         <EnteteMois
                           mois={m}
+                          replie={replie}
                           titre={l.date.toLocaleDateString("fr-CH", {
                             month: "long",
                             year: "numeric",
@@ -288,7 +282,17 @@ export default async function RelevesPage({
                         />
                       )}
                       {!replie && (
-                        <LigneDepot ligneId={l.id}>
+                        <LigneDepot
+                          ligneId={l.id}
+                          mois={m}
+                          recherche={[
+                            fourn(l),
+                            l.libelle,
+                            l.compte,
+                            (Math.abs(l.montant) / 100).toFixed(2),
+                            l.transaction?.name,
+                          ].join(" ")}
+                        >
                           <td className="p-2">
                             <input type="checkbox" name="sel" value={l.id} className="h-4 w-4 accent-primary" />
                           </td>

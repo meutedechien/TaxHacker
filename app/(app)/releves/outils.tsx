@@ -5,7 +5,6 @@ import { useEffect, useState, useTransition } from "react"
 import {
   ajouterLigneAction,
   groupeAction,
-  regleAction,
   annulerCreeeAction,
   creerDepuisLigneAction,
   deposerSurLigneAction,
@@ -65,6 +64,13 @@ export function FormulaireImport({ comptes }: { comptes: string[] }) {
       <Button type="submit" disabled={enCours}>
         {enCours ? "Import…" : "Importer le relevé"}
       </Button>
+      <Link
+        href="/settings/regles"
+        title="Règles automatiques (ce qui est fait à chaque import)"
+        className="flex h-9 w-9 items-center justify-center rounded-md border text-lg hover:bg-accent"
+      >
+        ⚙
+      </Link>
       {message && <p className="w-full whitespace-pre-line text-sm">{message}</p>}
     </form>
   )
@@ -123,12 +129,24 @@ export const BoutonAnnuler = ({ ligneId }: { ligneId: string }) => (
 )
 
 // ligne du tableau qui accepte un ticket glissé dessus (images, PDF)
-export function LigneDepot({ ligneId, children }: { ligneId: string; children: React.ReactNode }) {
+export function LigneDepot({
+  ligneId,
+  mois,
+  recherche,
+  children,
+}: {
+  ligneId: string
+  mois?: string
+  recherche?: string
+  children: React.ReactNode
+}) {
   const [survol, setSurvol] = useState(false)
   const [etat, setEtat] = useState("")
   return (
     <tr
       data-depot
+      data-mois={mois}
+      data-recherche={recherche ? sansAccents(recherche) : undefined}
       className={`border-t align-top ${survol ? "bg-primary/10 outline-2 outline-dashed outline-primary" : ""}`}
       onDragOver={(e) => {
         if (!e.dataTransfer.types.includes("Files")) return
@@ -156,6 +174,7 @@ export function LigneDepot({ ligneId, children }: { ligneId: string; children: R
 // ligne de séparation d'un mois (tri par date) : bilan + « Valider le mois » ; un mois validé se replie
 export function EnteteMois({
   mois,
+  replie = false,
   titre,
   comptes,
   nb,
@@ -166,6 +185,7 @@ export function EnteteMois({
   colonnes,
 }: {
   mois: string
+  replie?: boolean
   titre: string
   comptes: string[]
   nb: number
@@ -187,7 +207,11 @@ export function EnteteMois({
       }
     })
   return (
-    <tr className={`border-y-2 border-foreground/15 ${valide ? "bg-primary/15" : "bg-foreground/[0.08]"}`}>
+    <tr
+      data-entete-mois={mois}
+      data-replie={replie || undefined}
+      className={`border-y-2 border-foreground/15 ${valide ? "bg-primary/15" : "bg-foreground/[0.08]"}`}
+    >
       <td colSpan={colonnes} className="px-2 py-3">
         <div className="flex flex-wrap items-center gap-3">
           <span className="relative flex items-center gap-2 text-base font-bold capitalize">
@@ -291,80 +315,6 @@ export function FormulaireCaisse({ comptes }: { comptes: string[] }) {
 
 type Choix = { code: string; name: string }[]
 
-// ⚙ règles automatiques : « libellé contient … » → validée sans pièce (à l'import et tout de suite)
-export function ReglesAuto({
-  regles,
-  categories,
-}: {
-  regles: { motif: string; categorie: string | null }[]
-  categories: Choix
-}) {
-  const [enCours, demarrer] = useTransition()
-  const [message, setMessage] = useState("")
-  const nomCat = (c: string | null) => categories.find((x) => x.code === c)?.name
-  const champ = "rounded-md border bg-background px-2 py-1.5 text-sm"
-  return (
-    <details className="rounded-md border px-5 py-3">
-      <summary className="cursor-pointer text-sm font-medium">
-        ⚙ Règles automatiques {regles.length > 0 && <span className="text-muted-foreground">({regles.length})</span>}
-      </summary>
-      <p className="mt-2 text-sm text-muted-foreground">
-        Une ligne dont le libellé contient ce texte est validée sans pièce, à chaque import (sauf si un ticket lui
-        correspond). Ex. : « Prix pour la gestion du compte », « Bouclement des intérêts ».
-      </p>
-      <ul className="mt-3 flex flex-col gap-1 text-sm">
-        {regles.map((r) => (
-          <li key={r.motif} className="flex items-center gap-2">
-            <span>
-              Contient « <b>{r.motif}</b> » → ✔ validée sans pièce
-              {nomCat(r.categorie) && <span className="text-muted-foreground"> · {nomCat(r.categorie)}</span>}
-            </span>
-            <Button
-              size="sm"
-              variant="ghost"
-              className="h-7 w-7 p-0"
-              title="Retirer la règle"
-              disabled={enCours}
-              onClick={() => demarrer(async () => void (await regleAction(r.motif, null, true)))}
-            >
-              ✕
-            </Button>
-          </li>
-        ))}
-      </ul>
-      <form
-        className="mt-3 flex flex-wrap items-end gap-3 text-sm"
-        action={(fd) =>
-          demarrer(async () => {
-            const r = await regleAction(String(fd.get("motif") || ""), String(fd.get("categorie") || "") || null)
-            setMessage(r.ok ? `✔ Règle ajoutée${r.n ? `, ${r.n} ligne(s) validée(s)` : ""}` : "✖ " + r.erreur)
-          })
-        }
-      >
-        <label className="grid flex-1 gap-1">
-          Le libellé contient
-          <input name="motif" required placeholder="Prix pour la gestion du compte" className={`${champ} min-w-56`} />
-        </label>
-        <label className="grid gap-1">
-          Catégorie
-          <select name="categorie" className={champ}>
-            <option value="">—</option>
-            {categories.map((c) => (
-              <option key={c.code} value={c.code}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <Button type="submit" disabled={enCours}>
-          Ajouter la règle
-        </Button>
-        {message && <p className="w-full">{message}</p>}
-      </form>
-    </details>
-  )
-}
-
 // coches : « tout cocher » dans l'en-tête, et la barre d'actions qui apparaît dès qu'une ligne est cochée
 const cases = () => Array.from(document.querySelectorAll<HTMLInputElement>('input[name="sel"]'))
 export function CocherTout() {
@@ -374,7 +324,10 @@ export function CocherTout() {
       title="Tout cocher"
       className="h-4 w-4 accent-primary"
       onChange={(e) => {
-        cases().forEach((c) => (c.checked = e.target.checked))
+        // seulement les lignes visibles (après une recherche : ce qui a été trouvé)
+        cases()
+          .filter((c) => !c.closest("tr")?.hidden)
+          .forEach((c) => (c.checked = e.target.checked))
         document.dispatchEvent(new Event("selection"))
       }}
     />
@@ -437,5 +390,51 @@ export function BarreSelection({ categories }: { categories: Choix }) {
       </Button>
       {enCours && <span className="text-muted-foreground">…</span>}
     </div>
+  )
+}
+
+const sansAccents = (t: string) =>
+  t
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+
+// 🔍 filtre la liste à chaque lettre, sans recharger (les lignes portent leur texte dans data-recherche)
+export function RechercheDirecte({ initiale = "" }: { initiale?: string }) {
+  const [q, setQ] = useState(initiale)
+  const [nb, setNb] = useState<number | null>(null)
+  useEffect(() => {
+    const mots = sansAccents(q).split(/\s+/).filter(Boolean)
+    const lignes = Array.from(document.querySelectorAll<HTMLElement>("tr[data-recherche]"))
+    const moisVus = new Set<string>()
+    let n = 0
+    for (const tr of lignes) {
+      const ok = mots.every((m) => tr.dataset.recherche!.includes(m))
+      tr.hidden = !ok
+      if (ok) {
+        n++
+        if (tr.dataset.mois) moisVus.add(tr.dataset.mois)
+      }
+    }
+    // une ligne de mois sans résultat disparaît aussi (un mois validé et replié aussi, pendant la recherche)
+    for (const e of Array.from(document.querySelectorAll<HTMLElement>("tr[data-entete-mois]")))
+      e.hidden = mots.length > 0 && !moisVus.has(e.dataset.enteteMois!)
+    setNb(mots.length ? n : null)
+  }, [q])
+  return (
+    <span className="ml-auto flex items-center gap-2">
+      {nb !== null && (
+        <span className="text-muted-foreground">
+          {nb} résultat{nb > 1 ? "s" : ""}
+        </span>
+      )}
+      <input
+        type="search"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        placeholder="🔍 Chercher (fournisseur, libellé, montant)"
+        className="w-72 rounded-full border bg-background px-3 py-1"
+      />
+    </span>
   )
 }
