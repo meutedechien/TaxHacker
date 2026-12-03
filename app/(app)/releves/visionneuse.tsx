@@ -77,7 +77,7 @@ export function Visionneuse({ pieces, categories, projets }: { pieces: Piece[]; 
 
   const lancer = (
     texte: string,
-    f: () => Promise<{ ok?: boolean; success?: boolean; erreur?: string; error?: string }>
+    f: () => Promise<{ ok?: boolean; success?: boolean; erreur?: string; error?: string | null }>
   ) =>
     demarrer(async () => {
       setMessage(texte)
