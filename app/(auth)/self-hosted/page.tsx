@@ -15,7 +15,7 @@ export default async function SelfHostedWelcomePage() {
         </CardTitle>
         <CardDescription className="text-center text-lg flex flex-col gap-2">
           <p>
-            Pour utiliser TaxHacker en auto-hébergé, règle <code className="font-bold">SELF_HOSTED_MODE=true</code> dans
+            Pour utiliser Comptasso en auto-hébergé, règle <code className="font-bold">SELF_HOSTED_MODE=true</code> dans
             l’environnement.
           </p>
           <p>En mode auto-hébergé, tu utilises ta propre IA et tes données restent sur ton serveur.</p>

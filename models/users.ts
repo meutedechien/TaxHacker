@@ -8,7 +8,7 @@ import { createUserDefaults } from "./defaults"
 
 export const SELF_HOSTED_USER = {
   email: "taxhacker@localhost",
-  name: "TaxHacker",
+  name: "Comptasso",
   membershipPlan: "unlimited",
 }
 

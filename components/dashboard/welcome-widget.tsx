@@ -15,11 +15,11 @@ export async function WelcomeWidget() {
 
   return (
     <Card className="flex flex-col lg:flex-row items-start gap-10 p-10 w-full">
-      <Image src="/logo/1024.png" alt="Logo" width={256} height={256} className="w-64 h-64" />
+      <Image src="/logo/1024.png" alt="Logo" width={128} height={128} className="w-32 h-32 rounded-2xl" />
       <div className="flex flex-col">
         <CardTitle className="flex items-center justify-between">
           <span className="text-2xl font-bold">
-            <ColoredText>Salut, moi c’est TaxHacker 👋</ColoredText>
+            <ColoredText>Bienvenue dans Comptasso 👋</ColoredText>
           </span>
           <Button
             variant="outline"
@@ -33,7 +33,7 @@ export async function WelcomeWidget() {
             <X className="h-4 w-4" />
           </Button>
         </CardTitle>
-        <CardDescription className="mt-5">
+        <CardDescription className="mt-5 text-base">
           <p className="mb-3">
             Je suis une petite appli de compta qui t’aide à venir à bout des tickets, reçus et factures, avec l’IA.
             Voici ce que je sais faire :
@@ -64,36 +64,25 @@ export async function WelcomeWidget() {
             </li>
           </ul>
         </CardDescription>
-        <div className="mt-2">
-          <Link href="https://github.com/vas3k/TaxHacker" className="text-blue-500 hover:underline">
-            Code source
-          </Link>
-          <span className="mx-2">|</span>
-          <Link href="https://github.com/vas3k/TaxHacker/issues" className="text-blue-500 hover:underline">
-            Proposer une fonction
-          </Link>
-          <span className="mx-2">|</span>
-          <Link href="https://github.com/vas3k/TaxHacker/issues" className="text-blue-500 hover:underline">
-            Signaler un bug
-          </Link>
-          <span className="mx-2">|</span>
-          <Link href="mailto:me@vas3k.ru" className="text-blue-500 hover:underline">
-            Contacter l’auteur
-          </Link>
-        </div>
         <div className="flex flex-wrap gap-2 mt-8">
-          {config.selfHosted.isEnabled && !settings.openai_api_key && (
-            <Link href="/settings/llm">
-              <Button>
-                <Key className="h-4 w-4" />
-                Indique ta clé d’IA ici
-              </Button>
-            </Link>
-          )}
+          {config.selfHosted.isEnabled &&
+            ![
+              settings.openai_api_key,
+              settings.google_api_key,
+              settings.mistral_api_key,
+              settings.openai_compatible_base_url,
+            ].some(Boolean) && (
+              <Link href="/settings/llm">
+                <Button>
+                  <Key className="h-4 w-4" />
+                  Indique ta clé d’IA ici
+                </Button>
+              </Link>
+            )}
           <Link href="/settings/currencies">
             <Button variant="outline">
               <Banknote className="h-4 w-4" />
-              Default Currency: {settings.default_currency}
+              Devise : {settings.default_currency}
             </Button>
           </Link>
           <Link href="/settings/categories">

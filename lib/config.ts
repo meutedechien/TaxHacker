@@ -27,8 +27,8 @@ const env = envSchema.parse(Object.fromEntries(Object.entries(process.env).filte
 
 const config = {
   app: {
-    title: "TaxHacker",
-    description: "Ton comptable IA perso",
+    title: "Comptasso",
+    description: "La compta des associations et des indépendants",
     version: packageJson.version || "0.0.1",
     baseURL: env.BASE_URL || `http://localhost:${env.PORT || "7331"}`,
     supportEmail: "me@vas3k.com",
