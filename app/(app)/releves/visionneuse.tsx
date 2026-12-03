@@ -136,7 +136,7 @@ export function Visionneuse({ pieces, categories, projets }: { pieces: Piece[]; 
                     <img
                       src={`/files/preview/${f.id}`}
                       alt={f.nom}
-                      className="w-full rounded-md border object-contain"
+                      className="max-h-[42vh] w-full rounded-md border object-contain"
                     />
                   </a>
                 ))}
