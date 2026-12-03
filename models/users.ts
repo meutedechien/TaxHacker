@@ -25,9 +25,11 @@ export const getSelfHostedUser = cache(async () => {
       if (u) return u
     }
   } catch {} // hors requête (scripts) : pas de cookie
-  return await prisma.user.findFirst({
-    where: { email: SELF_HOSTED_USER.email },
-  })
+  // sinon l'association principale, ou à défaut la plus ancienne (si la principale a été supprimée)
+  return (
+    (await prisma.user.findFirst({ where: { email: SELF_HOSTED_USER.email } })) ??
+    (await prisma.user.findFirst({ orderBy: { createdAt: "asc" } }))
+  )
 })
 
 export const getOrCreateSelfHostedUser = cache(async () => {

@@ -7,9 +7,15 @@ import { Card } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { useDownload } from "@/hooks/use-download"
 import { useProgress } from "@/hooks/use-progress"
-import { Download, Loader2 } from "lucide-react"
-import { useActionState } from "react"
-import { resetFieldsAndCategoriesAction, resetLLMSettingsAction, restoreBackupAction } from "./actions"
+import { Download, Loader2, Trash2 } from "lucide-react"
+import { useActionState, useState, useTransition } from "react"
+import {
+  bilanAssoAction,
+  resetFieldsAndCategoriesAction,
+  resetLLMSettingsAction,
+  restoreBackupAction,
+  supprimerAssoAction,
+} from "./actions"
 
 function SettingsSection({
   title,
@@ -156,6 +162,74 @@ export default function BackupSettingsPage() {
           </Button>
         </form>
       </SettingsSection>
+
+      <Separator />
+
+      <SettingsSection
+        title="Supprimer l’association"
+        description="Efface définitivement l’association ouverte : son compte, ses réglages, transactions, relevés, membres et tous ses fichiers. Les autres associations ne sont pas touchées."
+      >
+        <SupprimerAsso telecharger={handleDownload} enTelechargement={isLoading || isDownloading} />
+      </SettingsSection>
     </div>
+  )
+}
+
+function SupprimerAsso({ telecharger, enTelechargement }: { telecharger: () => void; enTelechargement: boolean }) {
+  const [bilan, setBilan] = useState<Awaited<ReturnType<typeof bilanAssoAction>> | null>(null)
+  const [tape, setTape] = useState("")
+  const [erreur, setErreur] = useState("")
+  const [enCours, demarrer] = useTransition()
+
+  if (!bilan)
+    return (
+      <Button variant="destructive" onClick={() => demarrer(async () => setBilan(await bilanAssoAction()))}>
+        <Trash2 /> Supprimer définitivement l’association…
+      </Button>
+    )
+
+  return (
+    <Card className="flex flex-col gap-4 p-5 bg-red-50 border-red-200 dark:bg-red-950/30 dark:border-red-900/60">
+      <p className="font-semibold text-red-700 dark:text-red-300">
+        ⚠ Attention : c’est définitif, rien ne pourra être récupéré.
+      </p>
+      <p className="text-sm">
+        Seront effacés avec « {bilan.nom} » : <b>{bilan.transactions}</b> transaction(s), <b>{bilan.fichiers}</b>{" "}
+        fichier(s) et <b>{bilan.lignes}</b> ligne(s) de relevé, ainsi que tous les réglages.
+      </p>
+      <div className="flex flex-col gap-2">
+        <span className="text-sm">1. Garde d’abord une copie (conseillé) :</span>
+        <Button variant="outline" className="self-start" onClick={telecharger} disabled={enTelechargement}>
+          <Download /> {enTelechargement ? "Préparation de l’archive…" : "Télécharger l’archive"}
+        </Button>
+      </div>
+      <label className="flex flex-col gap-2 text-sm">
+        2. Pour confirmer, tape le nom de l’association : <b>{bilan.nom}</b>
+        <input
+          value={tape}
+          onChange={(e) => setTape(e.target.value)}
+          className="rounded-md border bg-background px-2 py-1.5"
+          autoComplete="off"
+        />
+      </label>
+      <div className="flex gap-2">
+        <Button
+          variant="destructive"
+          disabled={enCours || tape.trim() !== bilan.nom.trim()}
+          onClick={() =>
+            demarrer(async () => {
+              const r = await supprimerAssoAction(tape)
+              if (r?.erreur) setErreur(r.erreur)
+            })
+          }
+        >
+          {enCours ? <Loader2 className="animate-spin" /> : <Trash2 />} Supprimer définitivement
+        </Button>
+        <Button variant="ghost" onClick={() => (setBilan(null), setTape(""))}>
+          Annuler
+        </Button>
+      </div>
+      {erreur && <FormError>{erreur}</FormError>}
+    </Card>
   )
 }

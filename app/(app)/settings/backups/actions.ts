@@ -10,6 +10,8 @@ import fs from "fs/promises"
 import JSZip from "jszip"
 import path from "path"
 import { redirect } from "next/navigation"
+import { cookies } from "next/headers"
+import { COOKIE_ASSO } from "@/lib/associations"
 
 const SUPPORTED_BACKUP_VERSIONS = ["1.0"]
 const REMOVE_EXISTING_DATA = true
@@ -257,4 +259,33 @@ export async function resetFieldsAndCategoriesAction() {
   })
 
   redirect("/settings/backups")
+}
+
+// ce que la suppression emportera (affiché dans l'avertissement)
+export async function bilanAssoAction() {
+  const user = await getCurrentUser()
+  const w = { where: { userId: user.id } }
+  const [transactions, fichiers, lignes] = await Promise.all([
+    prisma.transaction.count(w),
+    prisma.file.count(w),
+    prisma.ligneBancaire.count(w),
+  ])
+  return { nom: user.businessName || user.name || "SUPPRIMER", transactions, fichiers, lignes }
+}
+
+// supprime l'association ouverte : base (en cascade) + dossier de ses fichiers ; puis ouvre une autre asso, ou l'intro
+export async function supprimerAssoAction(confirmation: string) {
+  const user = await getCurrentUser()
+  const nom = user.businessName || user.name || "SUPPRIMER"
+  if (confirmation.trim() !== nom.trim()) return { erreur: "Le nom tapé ne correspond pas : rien n’a été supprimé." }
+
+  await prisma.user.delete({ where: { id: user.id } })
+  await fs.rm(getUserUploadsDirectory(user), { recursive: true, force: true })
+
+  const suivante = await prisma.user.findFirst({ orderBy: { createdAt: "asc" } })
+  const jar = await cookies()
+  if (suivante)
+    jar.set(COOKIE_ASSO, suivante.id, { httpOnly: true, sameSite: "lax", maxAge: 365 * 24 * 3600, path: "/" })
+  else jar.delete(COOKIE_ASSO)
+  redirect(suivante ? "/dashboard" : "/self-hosted")
 }
