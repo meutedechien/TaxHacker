@@ -1,8 +1,8 @@
 "use client"
 
-import { Check, Eye, FilePlus2, Link2, MoreHorizontal, Trash2, Unlink } from "lucide-react"
+import { Check, Eye, Wand2, FilePlus2, Link2, MoreHorizontal, Trash2, Unlink } from "lucide-react"
 import { useEffect, useRef, useState, useTransition } from "react"
-import { annulerCreeeAction, creerDepuisLigneAction, lierAction } from "./actions"
+import { annulerCreeeAction, creerDepuisLigneAction, lierAction, regleAction } from "./actions"
 
 type Action = { cle: string; texte: string; Icone: typeof Check; danger?: boolean; faire: () => unknown }
 
@@ -10,11 +10,13 @@ type Action = { cle: string; texte: string; Icone: typeof Check; danger?: boolea
 // les options montent une à une avec un léger rebond. En CSS seul (pas de bibliothèque d'animation).
 export function MenuLigne({
   ligneId,
+  libelle = "",
   etat,
   peutSupprimer = false,
   candidats = [],
 }: {
   ligneId: string
+  libelle?: string
   etat: "pointe" | "propose" | "manquant"
   peutSupprimer?: boolean
   candidats?: { id: string; nom: string }[]

@@ -4,10 +4,17 @@ import { analyserFichier } from "@/ai/analyze-file"
 import { getCurrentUser } from "@/lib/auth"
 import { prisma } from "@/lib/db"
 import { getFileById } from "@/models/files"
-import { importerReleve, lier, pointerAuto } from "@/models/releves"
-import { fournisseurDe } from "@/lib/releves"
+import {
+  appliquerRegles,
+  ecrireRegles,
+  importerReleve,
+  lier,
+  lireRegles,
+  pointerAuto,
+  transactionDepuisLigne,
+} from "@/models/releves"
 import { getSettings, updateSettings } from "@/models/settings"
-import { createTransaction, deleteTransaction } from "@/models/transactions"
+import { deleteTransaction } from "@/models/transactions"
 import { revalidatePath } from "next/cache"
 import { uploadTransactionFilesAction } from "../transactions/actions"
 
@@ -20,7 +27,8 @@ export async function importerReleveAction(formData: FormData) {
   )
   if (!fichiers.length) return { ok: false as const, erreur: "Aucun relevé CSV ou XML dans ce qui a été choisi." }
   let lues = 0,
-    nouvelles = 0
+    nouvelles = 0,
+    regles = 0
   const refus: string[] = []
   for (const f of fichiers) {
     try {
@@ -28,13 +36,14 @@ export async function importerReleveAction(formData: FormData) {
       const r = await importerReleve(user.id, compte, Buffer.from(await f.arrayBuffer()))
       lues += r.lues
       nouvelles += r.nouvelles
+      regles += r.regles
     } catch (e) {
       refus.push(`${f.name} : ${e instanceof Error ? e.message : e}`)
     }
   }
   revalidatePath("/releves")
   if (refus.length && !lues) return { ok: false as const, erreur: refus.join("\n") }
-  return { ok: true as const, lues, nouvelles, fichiers: fichiers.length, refus }
+  return { ok: true as const, lues, nouvelles, regles, fichiers: fichiers.length, refus }
 }
 
 // transactionId null = délier
@@ -52,22 +61,7 @@ export async function creerDepuisLigneAction(ligneId: string) {
 
 async function creerDepuisLigne(ligneId: string, precision: string) {
   const user = await getCurrentUser()
-  const l = await prisma.ligneBancaire.findFirst({ where: { id: ligneId, userId: user.id } })
-  if (!l) return null
-  if (l.transactionId) return l.transactionId
-  const settings = await getSettings(user.id)
-  const t = await createTransaction(user.id, {
-    name: (fournisseurDe(l.libelle) || l.libelle).slice(0, 120),
-    merchant: (fournisseurDe(l.libelle) || l.libelle).slice(0, 120),
-    total: Math.abs(l.montant),
-    currencyCode: l.devise,
-    type: l.montant < 0 ? "expense" : "income",
-    issuedAt: l.date,
-    categoryCode: settings.default_category || null,
-    note: `Créée depuis le relevé ${l.compte}, ${precision}.`,
-  })
-  await prisma.ligneBancaire.update({ where: { id: l.id }, data: { transactionId: t.id } })
-  return t.id
+  return transactionDepuisLigne(user.id, ligneId, precision)
 }
 
 // ticket glissé sur une ligne du relevé : joint à sa transaction (créée depuis la ligne s'il n'y en a pas)
@@ -205,4 +199,39 @@ export async function ajouterLigneAction(formData: FormData) {
   await pointerAuto(user.id)
   revalidatePath("/releves")
   return { ok: true }
+}
+
+// ajoute (ou retire, si elle existe déjà) une règle, puis l'applique aux lignes déjà importées
+export async function regleAction(motif: string, categorie: string | null, retirer = false) {
+  const user = await getCurrentUser()
+  const m = motif.trim()
+  if (!m) return { ok: false, erreur: "Écris le texte à reconnaître", n: 0 }
+  const regles = (await lireRegles(user.id)).filter((r) => r.motif.toLowerCase() !== m.toLowerCase())
+  if (!retirer) regles.push({ motif: m, categorie: categorie || null })
+  await ecrireRegles(user.id, regles)
+  const n = retirer ? 0 : await appliquerRegles(user.id)
+  revalidatePath("/releves")
+  return { ok: true, n }
+}
+
+// coches : même action sur plusieurs lignes
+export async function groupeAction(
+  ids: string[],
+  quoi: "valider" | "delier" | "categorie",
+  categorie: string | null = null
+) {
+  const user = await getCurrentUser()
+  for (const id of ids) {
+    if (quoi === "delier") await lier(user.id, id, null)
+    else {
+      const tx = await transactionDepuisLigne(user.id, id, "validée en groupe depuis le relevé")
+      if (quoi === "categorie" && tx)
+        await prisma.transaction.updateMany({
+          where: { id: tx, userId: user.id },
+          data: { categoryCode: categorie || null },
+        })
+    }
+  }
+  revalidatePath("/releves")
+  return { ok: true, n: ids.length }
 }

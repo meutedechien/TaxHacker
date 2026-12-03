@@ -1,6 +1,6 @@
 import { getCurrentUser } from "@/lib/auth"
 import { formatCurrency } from "@/lib/utils"
-import { rapprochement } from "@/models/releves"
+import { lireRegles, rapprochement } from "@/models/releves"
 import { fournisseurDe } from "@/lib/releves"
 import { Metadata } from "next"
 import Link from "next/link"
@@ -20,9 +20,25 @@ const FILTRES = { tout: "Tout", manquant: "Sans pièce", propose: "À confirmer"
 export default async function RelevesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ voir?: string; compte?: string; tri?: string; sens?: string; ouvert?: string; mois?: string }>
+  searchParams: Promise<{
+    voir?: string
+    compte?: string
+    tri?: string
+    sens?: string
+    ouvert?: string
+    mois?: string
+    q?: string
+  }>
 }) {
-  const { voir = "tout", compte, tri = "date", sens = "desc", ouvert, mois: rangerMois = "1" } = await searchParams
+  const {
+    voir = "tout",
+    compte,
+    tri = "date",
+    sens = "desc",
+    ouvert,
+    mois: rangerMois = "1",
+    q = "",
+  } = await searchParams
   const user = await getCurrentUser()
   const { lignes, candidates } = await rapprochement(user.id)
   const comptes = [...new Set(lignes.map((l) => l.compte))]
@@ -32,6 +48,7 @@ export default async function RelevesPage({
   const nb = { tout: compte_.length, pointe: 0, propose: 0, manquant: 0 }
   for (const l of compte_) nb[statut(l)]++
   // tri par colonne (clic sur l'en-tête) ; à égalité, la date la plus récente d'abord
+  const cherche = q.trim().toLowerCase() // recherche : libellé, fournisseur ou montant (« 104.30 »)
   const ORDRE_STATUT = { manquant: 0, propose: 1, pointe: 2 }
   // fournisseur : celui de la transaction liée, sinon tiré du libellé de la banque
   const fourn = (l: (typeof lignes)[number]) => l.transaction?.merchant || fournisseurDe(l.libelle) || ""
@@ -50,6 +67,11 @@ export default async function RelevesPage({
   const signe = sens === "asc" ? 1 : -1
   const visibles = compte_
     .filter((l) => voir === "tout" || statut(l) === voir)
+    .filter(
+      (l) =>
+        !cherche ||
+        [l.libelle, fourn(l), (Math.abs(l.montant) / 100).toFixed(2)].join(" ").toLowerCase().includes(cherche)
+    )
     .sort((a, b) => {
       const x = cle(a),
         y = cle(b)
@@ -65,6 +87,7 @@ export default async function RelevesPage({
     getProjects(user.id),
     getSettings(user.id),
   ])
+  const regles = await lireRegles(user.id)
   const ids = (f: unknown) => (Array.isArray(f) ? f.filter((x): x is string => typeof x === "string") : [])
   const fichiers = await prisma.file.findMany({
     where: { userId: user.id, id: { in: tx.flatMap((t) => ids(t.files)) } },
@@ -105,7 +128,7 @@ export default async function RelevesPage({
   const ouverts = new Set((ouvert || "").split(",").filter(Boolean))
   const parMoisActif = tri === "date" && rangerMois !== "0"
   const lien = (v: string, c = compte, t = tri, s = sens, o = ouvert, rm = rangerMois) =>
-    `/releves?voir=${v}${c ? "&compte=" + encodeURIComponent(c) : ""}&tri=${t}&sens=${s}${o ? "&ouvert=" + o : ""}${rm === "0" ? "&mois=0" : ""}`
+    `/releves?voir=${v}${c ? "&compte=" + encodeURIComponent(c) : ""}&tri=${t}&sens=${s}${o ? "&ouvert=" + o : ""}${rm === "0" ? "&mois=0" : ""}${q ? "&q=" + encodeURIComponent(q) : ""}`
   const basculerOuvert = (m: string) => {
     const o = new Set(ouverts)
     if (!o.delete(m)) o.add(m)
@@ -139,6 +162,7 @@ export default async function RelevesPage({
 
       <FormulaireImport comptes={comptes} />
       <FormulaireCaisse comptes={comptes} />
+      <ReglesAuto regles={regles} categories={categories} />
 
       {lignes.length > 0 && (
         <>
@@ -158,6 +182,18 @@ export default async function RelevesPage({
                 {c}
               </Link>
             ))}
+            <form action="/releves" className="ml-auto flex items-center gap-2">
+              {Object.entries({ voir, compte, tri, sens, ouvert, mois: rangerMois === "0" ? "0" : undefined }).map(
+                ([k, v]) => v && <input key={k} type="hidden" name={k} value={v} />
+              )}
+              <input
+                type="search"
+                name="q"
+                defaultValue={q}
+                placeholder="🔍 Chercher (fournisseur, libellé, montant)"
+                className="w-72 rounded-full border bg-background px-3 py-1"
+              />
+            </form>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {Object.entries(FILTRES).map(([k, t]) => (
@@ -197,6 +233,9 @@ export default async function RelevesPage({
             <table className="w-full text-sm">
               <thead className="bg-muted/50 text-left">
                 <tr>
+                  <th className="w-px p-2">
+                    <CocherTout />
+                  </th>
                   <th className="w-px whitespace-nowrap p-2">
                     <Tri t="date">Date</Tri>
                   </th>
@@ -245,11 +284,14 @@ export default async function RelevesPage({
                           valide={estValide(m)}
                           ouvert={ouverts.has(m)}
                           lienOuvrir={basculerOuvert(m)}
-                          colonnes={compte ? 5 : 6}
+                          colonnes={compte ? 6 : 7}
                         />
                       )}
                       {!replie && (
                         <LigneDepot ligneId={l.id}>
+                          <td className="p-2">
+                            <input type="checkbox" name="sel" value={l.id} className="h-4 w-4 accent-primary" />
+                          </td>
                           <td className="whitespace-nowrap p-2">{l.date.toLocaleDateString("fr-CH")}</td>
                           {!compte && <td className="whitespace-nowrap p-2 text-muted-foreground">{l.compte}</td>}
                           <td className="whitespace-nowrap p-2 font-medium">
@@ -293,6 +335,7 @@ export default async function RelevesPage({
                               </span>
                               <MenuLigne
                                 ligneId={l.id}
+                                libelle={l.libelle}
                                 etat={statut(l)}
                                 peutSupprimer={
                                   !!l.transaction &&
@@ -315,6 +358,7 @@ export default async function RelevesPage({
               </tbody>
             </table>
           </div>
+          <BarreSelection categories={categories} />
           <Visionneuse pieces={pieces} categories={categories} projets={projets} />
           {visibles.length === 500 && (
             <p className="text-sm text-muted-foreground">Affichage limité aux 500 premières lignes.</p>

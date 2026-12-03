@@ -1,9 +1,11 @@
 "use client"
 
 import { Button } from "@/components/ui/button"
-import { useState, useTransition } from "react"
+import { useEffect, useState, useTransition } from "react"
 import {
   ajouterLigneAction,
+  groupeAction,
+  regleAction,
   annulerCreeeAction,
   creerDepuisLigneAction,
   deposerSurLigneAction,
@@ -29,6 +31,7 @@ export function FormulaireImport({ comptes }: { comptes: string[] }) {
                   ? `✔ ${r.nouvelles} ligne(s) ajoutée(s) sur ${r.lues} lue(s)`
                   : `Rien de nouveau : les ${r.lues} ligne(s) étaient déjà là`) +
                   ` (${r.fichiers} fichier${r.fichiers > 1 ? "s" : ""}).` +
+                  (r.regles ? `\n✔ ${r.regles} ligne(s) validée(s) par les règles automatiques.` : "") +
                   (r.refus.length ? "\n✖ " + r.refus.join("\n✖ ") : "")
               : `✖ ${r.erreur}`
           )
@@ -283,5 +286,156 @@ export function FormulaireCaisse({ comptes }: { comptes: string[] }) {
         {message && <p className="w-full">{message}</p>}
       </form>
     </details>
+  )
+}
+
+type Choix = { code: string; name: string }[]
+
+// ⚙ règles automatiques : « libellé contient … » → validée sans pièce (à l'import et tout de suite)
+export function ReglesAuto({
+  regles,
+  categories,
+}: {
+  regles: { motif: string; categorie: string | null }[]
+  categories: Choix
+}) {
+  const [enCours, demarrer] = useTransition()
+  const [message, setMessage] = useState("")
+  const nomCat = (c: string | null) => categories.find((x) => x.code === c)?.name
+  const champ = "rounded-md border bg-background px-2 py-1.5 text-sm"
+  return (
+    <details className="rounded-md border px-5 py-3">
+      <summary className="cursor-pointer text-sm font-medium">
+        ⚙ Règles automatiques {regles.length > 0 && <span className="text-muted-foreground">({regles.length})</span>}
+      </summary>
+      <p className="mt-2 text-sm text-muted-foreground">
+        Une ligne dont le libellé contient ce texte est validée sans pièce, à chaque import (sauf si un ticket lui
+        correspond). Ex. : « Prix pour la gestion du compte », « Bouclement des intérêts ».
+      </p>
+      <ul className="mt-3 flex flex-col gap-1 text-sm">
+        {regles.map((r) => (
+          <li key={r.motif} className="flex items-center gap-2">
+            <span>
+              Contient « <b>{r.motif}</b> » → ✔ validée sans pièce
+              {nomCat(r.categorie) && <span className="text-muted-foreground"> · {nomCat(r.categorie)}</span>}
+            </span>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="h-7 w-7 p-0"
+              title="Retirer la règle"
+              disabled={enCours}
+              onClick={() => demarrer(async () => void (await regleAction(r.motif, null, true)))}
+            >
+              ✕
+            </Button>
+          </li>
+        ))}
+      </ul>
+      <form
+        className="mt-3 flex flex-wrap items-end gap-3 text-sm"
+        action={(fd) =>
+          demarrer(async () => {
+            const r = await regleAction(String(fd.get("motif") || ""), String(fd.get("categorie") || "") || null)
+            setMessage(r.ok ? `✔ Règle ajoutée${r.n ? `, ${r.n} ligne(s) validée(s)` : ""}` : "✖ " + r.erreur)
+          })
+        }
+      >
+        <label className="grid flex-1 gap-1">
+          Le libellé contient
+          <input name="motif" required placeholder="Prix pour la gestion du compte" className={`${champ} min-w-56`} />
+        </label>
+        <label className="grid gap-1">
+          Catégorie
+          <select name="categorie" className={champ}>
+            <option value="">—</option>
+            {categories.map((c) => (
+              <option key={c.code} value={c.code}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <Button type="submit" disabled={enCours}>
+          Ajouter la règle
+        </Button>
+        {message && <p className="w-full">{message}</p>}
+      </form>
+    </details>
+  )
+}
+
+// coches : « tout cocher » dans l'en-tête, et la barre d'actions qui apparaît dès qu'une ligne est cochée
+const cases = () => Array.from(document.querySelectorAll<HTMLInputElement>('input[name="sel"]'))
+export function CocherTout() {
+  return (
+    <input
+      type="checkbox"
+      title="Tout cocher"
+      className="h-4 w-4 accent-primary"
+      onChange={(e) => {
+        cases().forEach((c) => (c.checked = e.target.checked))
+        document.dispatchEvent(new Event("selection"))
+      }}
+    />
+  )
+}
+export function BarreSelection({ categories }: { categories: Choix }) {
+  const [ids, setIds] = useState<string[]>([])
+  const [enCours, demarrer] = useTransition()
+  useEffect(() => {
+    const lire = () =>
+      setIds(
+        cases()
+          .filter((c) => c.checked)
+          .map((c) => c.value)
+      )
+    document.addEventListener("change", lire)
+    document.addEventListener("selection", lire)
+    return () => {
+      document.removeEventListener("change", lire)
+      document.removeEventListener("selection", lire)
+    }
+  }, [])
+  const vider = () => {
+    cases().forEach((c) => (c.checked = false))
+    document.querySelectorAll<HTMLInputElement>('input[title="Tout cocher"]').forEach((c) => (c.checked = false))
+    setIds([])
+  }
+  const faire = (quoi: "valider" | "delier" | "categorie", cat: string | null = null) =>
+    demarrer(async () => {
+      await groupeAction(ids, quoi, cat)
+      vider()
+    })
+  if (!ids.length) return null
+  return (
+    <div className="sticky bottom-4 z-40 mx-auto flex w-fit flex-wrap items-center gap-2 rounded-2xl border bg-card px-4 py-2 text-sm shadow-xl animate-in slide-in-from-bottom-4 fade-in">
+      <b>
+        {ids.length} ligne{ids.length > 1 ? "s" : ""}
+      </b>
+      <Button size="sm" disabled={enCours} onClick={() => faire("valider")}>
+        ✔ Valider sans pièce
+      </Button>
+      <Button size="sm" variant="outline" disabled={enCours} onClick={() => faire("delier")}>
+        Délier
+      </Button>
+      <select
+        disabled={enCours}
+        value=""
+        onChange={(e) => e.target.value && faire("categorie", e.target.value)}
+        className="h-8 rounded-md border bg-background px-2"
+      >
+        <option value="">Catégorie…</option>
+        {categories.map((c) => (
+          <option key={c.code} value={c.code}>
+            {c.name}
+          </option>
+        ))}
+      </select>
+      <Button size="sm" variant="ghost" disabled={enCours} onClick={vider}>
+        ✕ Décocher
+      </Button>
+      {enCours && <span className="text-muted-foreground">…</span>}
+    </div>
   )
 }
