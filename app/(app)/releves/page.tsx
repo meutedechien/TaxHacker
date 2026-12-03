@@ -9,7 +9,7 @@ import { getCategories } from "@/models/categories"
 import { getProjects } from "@/models/projects"
 import { getSettings } from "@/models/settings"
 import { Fragment } from "react"
-import { EnteteMois, FormulaireCaisse, FormulaireImport, LigneDepot } from "./outils"
+import { BarreSelection, CocherTout, EnteteMois, FormulaireCaisse, FormulaireImport, LigneDepot, ReglesAuto } from "./outils"
 import { LienPiece, Piece, Visionneuse } from "./visionneuse"
 import { MenuLigne } from "./menu-ligne"
 
