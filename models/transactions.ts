@@ -157,13 +157,27 @@ export const findDuplicateTransaction = async (userId: string, data: Transaction
   return null
 }
 
+// une catégorie ou un projet qui n'existe pas (supprimé, renommé, catégorie par défaut périmée, code inventé par l'IA)
+// ferait échouer l'enregistrement : on le laisse vide plutôt que de tout bloquer
+async function sansCodesInconnus<T extends { categoryCode?: unknown; projectCode?: unknown }>(userId: string, d: T) {
+  const [cat, proj] = await Promise.all([
+    typeof d.categoryCode === "string" && d.categoryCode
+      ? prisma.category.findFirst({ where: { userId, code: d.categoryCode }, select: { id: true } })
+      : true,
+    typeof d.projectCode === "string" && d.projectCode
+      ? prisma.project.findFirst({ where: { userId, code: d.projectCode }, select: { id: true } })
+      : true,
+  ])
+  return { ...d, ...(!cat && { categoryCode: null }), ...(!proj && { projectCode: null }) }
+}
+
 export const createTransaction = async (userId: string, data: TransactionData): Promise<Transaction> => {
   const { standard, extra } = await splitTransactionDataExtraFields(data, userId)
   await apprendreCarte(userId, extra)
 
   const newTransaction = await prisma.transaction.create({
     data: {
-      ...standard,
+      ...(await sansCodesInconnus(userId, standard)),
       extra: extra,
       items: data.items as Prisma.InputJsonValue,
       userId,
@@ -180,7 +194,7 @@ export const updateTransaction = async (id: string, userId: string, data: Transa
   return await prisma.transaction.update({
     where: { id, userId },
     data: {
-      ...standard,
+      ...(await sansCodesInconnus(userId, standard)),
       extra: extra,
       items: data.items ? (data.items as Prisma.InputJsonValue) : [],
     },

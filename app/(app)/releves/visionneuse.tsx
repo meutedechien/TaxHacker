@@ -83,8 +83,12 @@ export function Visionneuse({ pieces, categories, projets }: { pieces: Piece[]; 
   ) =>
     demarrer(async () => {
       setMessage(texte)
-      const r = await f()
-      setMessage(r.ok || r.success ? "" : "Erreur : " + (r.erreur || r.error || "inconnue"))
+      try {
+        const r = await f()
+        setMessage(r.ok || r.success ? "" : "Erreur : " + (r.erreur || r.error || "inconnue"))
+      } catch (e) {
+        setMessage("Erreur : " + (e instanceof Error ? e.message : String(e)) + " (recharge la page et réessaie)")
+      }
     })
   const deposer = (fichiers: FileList | null) => {
     if (!p || !fichiers?.length) return
