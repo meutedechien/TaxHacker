@@ -80,6 +80,18 @@ export default function LLMSettingsForm({
               handleProviderValueChange={handleProviderValueChange}
             />
             <small className="text-muted-foreground">Glisse les blocs pour changer l’ordre. Le premier est prioritaire.</small>
+            {/* « Tester » ne sauvegarde rien : un bouton ici, sans descendre sous la consigne */}
+            <div className="flex flex-row items-center gap-4">
+              <Button type="submit" disabled={pending}>
+                {pending ? "Enregistrement…" : "Enregistrer les fournisseurs"}
+              </Button>
+              {saveState?.success && (
+                <p className="text-green-500 flex flex-row items-center gap-2">
+                  <CircleCheckBig />
+                  Enregistré !
+                </p>
+              )}
+            </div>
           </div>
         )}
 
