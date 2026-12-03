@@ -29,10 +29,53 @@ export default async function ReglesPage() {
           seule, tout de suite et à chaque import — sauf si un vrai ticket lui correspond.
         </p>
       </header>
-      {regles.map((r) => (
-        <FicheRegle key={r.id} regle={r} {...choix} touchees={lignes.filter((l) => regleTouche(r, l.libelle)).length} />
-      ))}
-      <FicheRegle {...choix} />
+      {/* une ligne par règle ; ✎ la déplie pour la modifier */}
+      <div className="divide-y rounded-lg border">
+        {regles.length === 0 && <p className="p-4 text-sm text-muted-foreground">Aucune règle pour l’instant.</p>}
+        {regles.map((r) => {
+          const n = lignes.filter((l) => regleTouche(r, l.libelle)).length
+          const nom = (liste: { code: string; name: string }[], code: string | null) =>
+            liste.find((x) => x.code === code)?.name
+          const infos = [
+            r.fournisseur && `Fournisseur : ${r.fournisseur}`,
+            nom(choix.categories, r.categorie),
+            nom(choix.projets, r.projet),
+            r.note && `Note : ${r.note}`,
+          ].filter(Boolean)
+          return (
+            <details key={r.id} className="group">
+              <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-sm hover:bg-accent">
+                <b className="min-w-0 flex-1 truncate">« {r.motif} »</b>
+                <span className="rounded-full border px-2 py-0.5 text-xs">
+                  {r.valider ? "✔ Validée sans pièce" : "✎ Remplit seulement"}
+                </span>
+                {infos.map((t) => (
+                  <span key={t} className="text-muted-foreground">
+                    {t}
+                  </span>
+                ))}
+                <span className="text-muted-foreground">
+                  {n} ligne{n > 1 ? "s" : ""}
+                </span>
+                <span className="text-muted-foreground group-open:hidden" title="Modifier">
+                  ✎
+                </span>
+              </summary>
+              <div className="px-4 pb-4">
+                <FicheRegle regle={r} {...choix} />
+              </div>
+            </details>
+          )
+        })}
+      </div>
+      <details className="rounded-lg border border-dashed">
+        <summary className="cursor-pointer list-none px-4 py-3 font-semibold hover:bg-accent">
+          ＋ Nouvelle règle
+        </summary>
+        <div className="px-4 pb-4">
+          <FicheRegle {...choix} />
+        </div>
+      </details>
     </div>
   )
 }

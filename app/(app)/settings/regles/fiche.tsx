@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button"
 import type { Regle } from "@/models/releves"
-import { useState, useTransition } from "react"
+import { useRef, useState, useTransition } from "react"
 import { enregistrerRegleAction, supprimerRegleAction } from "./actions"
 
 type Choix = { code: string; name: string }[]
@@ -21,10 +21,12 @@ export function FicheRegle({
 }) {
   const [enCours, demarrer] = useTransition()
   const [message, setMessage] = useState("")
+  const ref = useRef<HTMLFormElement>(null)
   const champ = "w-full rounded-md border bg-background px-2 py-1.5 text-sm"
   return (
     <form
-      className={`grid gap-3 rounded-lg border p-4 text-sm ${regle ? "" : "border-dashed"}`}
+      ref={ref}
+      className="grid gap-3 text-sm"
       action={(fd) =>
         demarrer(async () => {
           const v = (k: string) => String(fd.get(k) ?? "")
@@ -38,17 +40,14 @@ export function FicheRegle({
             note: v("note"),
           })
           setMessage(r.ok ? `✔ Enregistrée${r.n ? ` · ${r.n} ligne(s) validée(s)` : ""}` : "✖ " + r.erreur)
+          if (r.ok) {
+            // la règle redevient une ligne de la liste
+            if (!regle) ref.current?.reset()
+            ref.current?.closest("details")?.removeAttribute("open")
+          }
         })
       }
     >
-      <div className="flex items-center justify-between gap-2">
-        <b className="text-base">{regle ? "Règle" : "＋ Nouvelle règle"}</b>
-        {regle && touchees !== undefined && (
-          <span className="text-muted-foreground">
-            touche {touchees} ligne{touchees > 1 ? "s" : ""} du relevé
-          </span>
-        )}
-      </div>
       <label className="grid gap-1">
         Si le libellé de la banque contient
         <input
