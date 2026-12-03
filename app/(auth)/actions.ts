@@ -2,7 +2,9 @@
 
 import { createUserDefaults, isDatabaseEmpty } from "@/models/defaults"
 import { updateSettings } from "@/models/settings"
-import { getOrCreateSelfHostedUser } from "@/models/users"
+import { uploadStaticImage } from "@/lib/uploads"
+import { getOrCreateSelfHostedUser, updateUser } from "@/models/users"
+import path from "path"
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 
@@ -12,6 +14,22 @@ export async function selfHostedGetStartedAction(formData: FormData) {
   if (await isDatabaseEmpty(user.id)) {
     await createUserDefaults(user.id)
   }
+
+  // l'association : nom, adresse, banque, logo (le logo remplace le pictogramme en haut à gauche)
+  const texte = (k: string) => String(formData.get(k) ?? "").trim()
+  const nom = texte("businessName")
+  let logo: string | undefined
+  const fichierLogo = formData.get("businessLogo")
+  if (fichierLogo instanceof File && fichierLogo.size > 0) {
+    const chemin = await uploadStaticImage(user, fichierLogo, "businessLogo.png", 500, 500)
+    logo = `/files/static/${path.basename(chemin)}`
+  }
+  await updateUser(user.id, {
+    ...(nom && { name: nom, businessName: nom }),
+    businessAddress: texte("businessAddress") || null,
+    businessBankDetails: texte("businessBankDetails") || null,
+    ...(logo && { businessLogo: logo }),
+  })
 
   const apiKeys = [
     "openai_api_key",

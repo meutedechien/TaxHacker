@@ -1,6 +1,6 @@
 "use client"
 import { FormSelectCurrency } from "@/components/forms/select-currency"
-import { FormInput, FormSelect } from "@/components/forms/simple"
+import { FormAvatar, FormInput, FormSelect, FormTextarea } from "@/components/forms/simple"
 import { Button } from "@/components/ui/button"
 import { PROVIDERS } from "@/lib/llm-providers"
 import { DEFAULT_CURRENCIES } from "@/models/defaults-data"
@@ -32,6 +32,22 @@ export default function SelfHostedSetupFormClient({ defaultProvider, defaultApiK
 
   return (
     <form action={selfHostedGetStartedAction} className="flex flex-col gap-8 pt-8">
+      <fieldset className="flex flex-col gap-4 text-left">
+        <legend className="mb-2 font-semibold text-foreground">Ton association ou ton activité</legend>
+        <FormInput title="Nom" name="businessName" placeholder="Mon association" required autoFocus />
+        <div className="flex flex-row items-start gap-4">
+          <FormAvatar title="Logo (facultatif)" name="businessLogo" className="h-28 w-28" />
+          <div className="flex flex-1 flex-col gap-4">
+            <FormTextarea title="Adresse (facultatif)" name="businessAddress" placeholder="Rue, NPA, ville" />
+            <FormTextarea title="Compte bancaire (facultatif)" name="businessBankDetails" placeholder="Banque, IBAN" />
+          </div>
+        </div>
+        <small className="text-xs text-muted-foreground">
+          Utilisé sur les factures ; modifiable plus tard dans Profil.
+        </small>
+      </fieldset>
+
+      <p className="-mb-4 text-left font-semibold text-foreground">Réglages de départ</p>
       <div className="flex flex-row gap-4 items-center justify-center">
         <FormSelect
           title="Lecture des tickets"
