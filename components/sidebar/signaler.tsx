@@ -20,10 +20,10 @@ export function Signaler() {
       <button
         type="button"
         onClick={() => (setOuvert(true), setFini(""))}
-        className="flex items-center gap-2 rounded-md px-2 py-1 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
+        className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
       >
         <MessageSquareWarning className="h-4 w-4 shrink-0" />
-        <span className="group-data-[collapsible=icon]:hidden">Signaler un bug ou une idée</span>
+        <span className="truncate text-left group-data-[collapsible=icon]:hidden">Signaler un bug ou une idée</span>
       </button>
       <Dialog open={ouvert} onOpenChange={setOuvert}>
         <DialogContent className="max-w-md">
