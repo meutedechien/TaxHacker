@@ -153,7 +153,7 @@ export function AppSidebar({
                       <ClockArrowUp />
                       <span>À trier</span>
                       {unsortedFilesCount > 0 && (
-                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs font-medium text-primary-foreground">
+                        <span className="ml-auto rounded-md border border-primary/20 bg-primary/10 px-1.5 py-0.5 text-[10px] leading-none tabular-nums text-primary">
                           {unsortedFilesCount}
                         </span>
                       )}

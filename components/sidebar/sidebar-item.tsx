@@ -23,8 +23,11 @@ export function SidebarMenuItemWithHighlight({
   return (
     <SidebarMenuItem
       className={cn(
-        isActive && "bg-sidebar-accent text-sidebar-accent-foreground",
-        "font-medium rounded-md",
+        // style « bento card » (uselayouts) : pastille discrète + petite barre de couleur à gauche
+        "relative rounded-lg border font-medium transition-colors duration-300",
+        isActive
+          ? "border-border/60 bg-background text-foreground shadow-sm before:absolute before:left-0 before:top-1/2 before:h-4 before:w-[2px] before:-translate-y-1/2 before:rounded-full before:bg-primary"
+          : "border-transparent text-muted-foreground hover:text-foreground",
         className
       )}
       {...props}
@@ -34,4 +37,3 @@ export function SidebarMenuItemWithHighlight({
   )
 }
 
-// bg-primary text-primary-foreground

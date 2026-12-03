@@ -172,3 +172,7 @@ html[data-style="memphis"] :is(body, main) {
     radial-gradient(circle at 100% 100%, color-mix(in srgb, var(--m-accent) 80%, transparent), transparent 48%) fixed,
     hsl(var(--background));
 }
+/* mode nuit : dégradés clairs et gris foncés codés en dur, logo noir */
+.dark [class*="from-white"] { background-image: none; }
+.dark :is(.text-gray-700, .text-gray-800, .text-gray-900) { color: hsl(var(--foreground)); }
+.dark [data-sidebar="header"] img { filter: invert(1) hue-rotate(180deg); }
