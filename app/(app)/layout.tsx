@@ -5,6 +5,7 @@ import MobileMenu from "@/components/sidebar/mobile-menu"
 import { AppSidebar } from "@/components/sidebar/sidebar"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { Toaster } from "@/components/ui/sonner"
+import { NouvelleVersion } from "@/components/nouvelle-version"
 import { getCurrentUser, isSubscriptionExpired } from "@/lib/auth"
 import config from "@/lib/config"
 import { listerAssos, nomAsso } from "@/lib/associations"
@@ -79,6 +80,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </SidebarInset>
         </SidebarProvider>
         <Toaster />
+        <NouvelleVersion />
       </ScreenDropArea>
     </NotificationProvider>
   )
