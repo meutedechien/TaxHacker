@@ -409,7 +409,7 @@ export function BarreSelection({ categories }: { categories: Choix }) {
     })
   if (!ids.length) return null
   return (
-    <div className="sticky bottom-4 z-40 mx-auto flex w-fit flex-wrap items-center gap-2 rounded-2xl border bg-card px-4 py-2 text-sm shadow-xl animate-in slide-in-from-bottom-4 fade-in">
+    <div className="fixed inset-x-0 bottom-4 z-40 mx-auto flex w-fit flex-wrap items-center gap-2 rounded-2xl border bg-card px-4 py-2 text-sm shadow-xl animate-in slide-in-from-bottom-4 fade-in">
       <b>
         {ids.length} ligne{ids.length > 1 ? "s" : ""}
       </b>
