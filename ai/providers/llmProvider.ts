@@ -307,7 +307,7 @@ export async function testLLMProvider(config: LLMConfig): Promise<LLMTestResult>
 }
 
 export async function requestLLM(settings: LLMSettings, req: LLMRequest): Promise<LLMResponse> {
-  let lastError = "All LLM providers failed or are not configured"
+  let lastError = "Aucune IA configurée : remplis le ticket à la main, ou ajoute une clé dans Réglages → IA"
   for (const config of settings.providers) {
     if (!config.model) {
       console.info("Skipping provider:", config.provider, "(no model)")

@@ -28,6 +28,12 @@ export async function selfHostedGetStartedAction(formData: FormData) {
     }
   }
 
+  // le fournisseur choisi passe en premier ; « aucun » = sans IA, l'ordre reste par défaut
+  const choisi = String(formData.get("provider") ?? "")
+  const ordre = ["mistral", "openai_compatible", "openai", "google"]
+  if (ordre.includes(choisi)) {
+    await updateSettings(user.id, "llm_providers", [choisi, ...ordre.filter((p) => p !== choisi)].join(","))
+  }
 
   const defaultCurrency = formData.get("default_currency")
   if (defaultCurrency) {

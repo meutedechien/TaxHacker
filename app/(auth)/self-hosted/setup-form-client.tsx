@@ -1,21 +1,23 @@
 "use client"
-import { useState, useRef, useEffect, useCallback } from "react"
 import { FormSelectCurrency } from "@/components/forms/select-currency"
-import { FormInput } from "@/components/forms/simple"
+import { FormInput, FormSelect } from "@/components/forms/simple"
 import { Button } from "@/components/ui/button"
-import { DEFAULT_CURRENCIES, DEFAULT_SETTINGS } from "@/models/defaults-data"
-import { selfHostedGetStartedAction } from "../actions"
-import { FormSelect } from "@/components/forms/simple"
 import { PROVIDERS } from "@/lib/llm-providers"
+import { DEFAULT_CURRENCIES } from "@/models/defaults-data"
+import { Info } from "lucide-react"
+import { useCallback, useEffect, useRef, useState } from "react"
+import { selfHostedGetStartedAction } from "../actions"
 
 type Props = {
   defaultProvider: string
   defaultApiKeys: Record<string, string>
 }
 
+const SANS_IA = "aucun"
+
 export default function SelfHostedSetupFormClient({ defaultProvider, defaultApiKeys }: Props) {
   const [provider, setProvider] = useState(defaultProvider)
-  const selected = PROVIDERS.find(p => p.key === provider)!
+  const selected = PROVIDERS.find((p) => p.key === provider)
   const getDefaultApiKey = useCallback((providerKey: string) => defaultApiKeys[providerKey] ?? "", [defaultApiKeys])
 
   const [apiKey, setApiKey] = useState(getDefaultApiKey(provider))
@@ -32,46 +34,65 @@ export default function SelfHostedSetupFormClient({ defaultProvider, defaultApiK
     <form action={selfHostedGetStartedAction} className="flex flex-col gap-8 pt-8">
       <div className="flex flex-row gap-4 items-center justify-center">
         <FormSelect
-          title="Fournisseur d’IA"
+          title="Lecture des tickets"
           name="provider"
           value={provider}
           onValueChange={setProvider}
-          items={PROVIDERS.map(p => ({
-            code: p.key,
-            name: p.label,
-            logo: p.logo
-          }))}
+          items={[
+            ...PROVIDERS.map((p) => ({ code: p.key, name: p.label, logo: p.logo })),
+            { code: SANS_IA, name: "Sans IA (je remplis à la main)" },
+          ]}
         />
         <FormSelectCurrency
           title="Devise par défaut"
           name="default_currency"
-          defaultValue={DEFAULT_SETTINGS.find((s) => s.code === "default_currency")?.value ?? "EUR"}
+          defaultValue="CHF"
           currencies={DEFAULT_CURRENCIES}
         />
       </div>
-      <div>
-        <FormInput
-          title={`${selected.label} API Key`}
-          name={selected.apiKeyName}
-          value={apiKey ?? ""}
-          onChange={e => {
-            setApiKey(e.target.value)
-            userTyped.current = true
-          }}
-          placeholder={selected.placeholder}
-        />
-        <small className="text-xs text-muted-foreground flex justify-center mt-2">
-          Clé disponible sur
-          {"\u00A0"}
-          <a href={selected.help.url} target="_blank" className="underline">
-            {selected.help.label}
-          </a>
-        </small>
-      </div>
-      {selected.baseUrlName && (
+
+      <details className="rounded-md border p-3 text-left text-sm">
+        <summary className="flex cursor-pointer items-center gap-2 font-medium text-foreground">
+          <Info className="h-4 w-4 shrink-0" /> Pourquoi une IA ?
+        </summary>
+        <div className="mt-2 flex flex-col gap-2 text-muted-foreground">
+          <p>
+            L’IA lit la photo ou le PDF d’un ticket et remplit seule le fournisseur, la date, le montant et la devise.
+            Tu n’as plus qu’à vérifier et valider.
+          </p>
+          <p>
+            Sans IA, tout fonctionne aussi : tu recopies toi-même ce qui est écrit sur le ticket. C’est plus long, mais
+            gratuit et rien ne sort de ton serveur.
+          </p>
+          <p>Tu peux changer d’avis plus tard dans Réglages → IA.</p>
+        </div>
+      </details>
+
+      {selected && (
         <div>
           <FormInput
-            title={`${selected.label} Base URL`}
+            title={`Clé API ${selected.label}`}
+            name={selected.apiKeyName}
+            value={apiKey ?? ""}
+            onChange={(e) => {
+              setApiKey(e.target.value)
+              userTyped.current = true
+            }}
+            placeholder={selected.placeholder}
+          />
+          <small className="text-xs text-muted-foreground flex justify-center mt-2">
+            Clé disponible sur
+            {" "}
+            <a href={selected.help.url} target="_blank" className="underline">
+              {selected.help.label}
+            </a>
+          </small>
+        </div>
+      )}
+      {selected?.baseUrlName && (
+        <div>
+          <FormInput
+            title={`Adresse du serveur ${selected.label}`}
             name={selected.baseUrlName}
             defaultValue={selected.defaultBaseUrl}
             placeholder="http://localhost:11434/v1"
