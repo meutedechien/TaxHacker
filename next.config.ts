@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
     serverActions: {
       bodySizeLimit: "256mb",
     },
+    // proxy.ts recopie le corps des requêtes : sans ça, coupé à 10 Mo (restauration d'une sauvegarde, gros PDF)
+    proxyClientMaxBodySize: "256mb",
   },
 }
 
