@@ -131,7 +131,9 @@ const ItemRow = memo(function ItemRow({
                 value={item.subtitle}
                 onChange={(e) => onChange(index, "subtitle", e.target.value)}
                 className="w-full mt-1 text-xs text-muted-foreground"
-                placeholder="Description détaillée (facultatif)"
+                placeholder={
+                  item.unite === "km" ? "Date, départ → destination (facultatif)" : "Description détaillée (facultatif)"
+                }
               />
             )}
           </div>

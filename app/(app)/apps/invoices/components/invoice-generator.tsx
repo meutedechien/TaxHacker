@@ -62,7 +62,7 @@ function invoiceFormReducer(state: InvoiceFormData, action: InvoiceFormAction): 
           ...state.items,
           {
             name: "Frais kilométriques",
-            subtitle: "JJ.MM · Départ → Arrivée (aller-retour) · motif",
+            subtitle: "",
             showSubtitle: true,
             quantity: 0,
             unitPrice: TAUX_KM,
