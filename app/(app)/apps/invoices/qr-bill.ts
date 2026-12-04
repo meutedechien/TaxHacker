@@ -9,11 +9,20 @@ export type QRAddress = { name: string; address: string; zip: string; city: stri
 
 // « Nom\nRue 12\n1800 Vevey » → adresse structurée ; null si la ligne NPA + ville manque.
 export function parseAddress(text: string): QRAddress | null {
-  const lines = text.split("\n").map((l) => l.trim()).filter(Boolean)
+  const lines = text
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean)
   const i = lines.findIndex((l) => /^(?:CH-)?\d{4}\s+\S/.test(l))
   if (i < 2) return null
   const [, zip, city] = lines[i].match(/^(?:CH-)?(\d{4})\s+(.+)$/)!
-  return { name: lines[0].slice(0, 70), address: lines[i - 1].slice(0, 70), zip, city: city.slice(0, 35), country: "CH" }
+  return {
+    name: lines[0].slice(0, 70),
+    address: lines[i - 1].slice(0, 70),
+    zip,
+    city: city.slice(0, 35),
+    country: "CH",
+  }
 }
 
 export function findIban(text: string): string | null {
@@ -33,7 +42,8 @@ export function qrBillProblem(d: InvoiceFormData): string {
   if (!iban) return "IBAN suisse introuvable dans les coordonnées bancaires"
   // QR-IBAN (IID 30000–31999) : il faudrait une référence QR, pas gérée ici
   if (/^3[01]\d{3}$/.test(iban.slice(4, 9))) return "c'est un QR-IBAN : utilise ton IBAN normal"
-  if (!parseAddress(d.companyDetails)) return "« Facturé par » doit contenir : nom, rue et numéro, NPA et ville (une ligne chacun)"
+  if (!parseAddress(d.companyDetails))
+    return "« Facturé par » doit contenir : nom, rue et numéro, NPA et ville (une ligne chacun)"
   if (!["CHF", "EUR"].includes(d.currency)) return "la QR-facture n'accepte que CHF ou EUR"
   return ""
 }

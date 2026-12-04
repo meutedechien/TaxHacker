@@ -27,7 +27,7 @@ import { createElement } from "react"
 import { InvoiceFormData } from "./components/invoice-page"
 import { InvoicePDF } from "./components/invoice-pdf"
 import { InvoiceTemplate } from "./default-templates"
-import { InvoiceAppData } from "./page"
+import { DevisEnregistre, InvoiceAppData } from "./page"
 
 export async function generateInvoicePDF(data: InvoiceFormData): Promise<Uint8Array> {
   const pdfElement = createElement(InvoicePDF, { data })
@@ -51,9 +51,34 @@ export async function deleteTemplateAction(user: User, templateId: string) {
   return { success: true, data: appDataResult }
 }
 
+// registre des devis : ajoute ou remplace (même id)
+export async function enregistrerDevisAction(devis: DevisEnregistre) {
+  const user = await getCurrentUser()
+  const appData = ((await getAppData(user, "invoices")) as InvoiceAppData | null) || { templates: [] }
+  const liste = [devis, ...(appData.devis || []).filter((d) => d.id !== devis.id)]
+  await setAppData(user, "invoices", { ...appData, devis: liste })
+  revalidatePath("/apps/invoices")
+  return { success: true }
+}
+
+export async function modifierDevisAction(id: string, changement: { facture?: string; supprimer?: boolean }) {
+  const user = await getCurrentUser()
+  const appData = (await getAppData(user, "invoices")) as InvoiceAppData | null
+  if (!appData?.devis) return { success: false }
+  const liste = changement.supprimer
+    ? appData.devis.filter((d) => d.id !== id)
+    : appData.devis.map((d) => (d.id === id ? { ...d, ...changement } : d))
+  await setAppData(user, "invoices", { ...appData, devis: liste })
+  revalidatePath("/apps/invoices")
+  return { success: true }
+}
+
+// sens : « recette » = facture à un client (en attente de paiement) ;
+// « note_de_frais » = quelqu'un facture l'association (dépense à rembourser)
 export async function saveInvoiceAsTransactionAction(
   formData: InvoiceFormData,
-  forceSave: boolean = false
+  forceSave: boolean = false,
+  sens: "recette" | "note_de_frais" = "recette"
 ): Promise<{
   success: boolean
   error?: string
@@ -77,14 +102,14 @@ export async function saveInvoiceAsTransactionAction(
 
     // Create transaction
     const rawTransactionData: TransactionData = {
-      name: `Facture n° ${formData.invoiceNumber || "sans numéro"}`,
-      merchant: `${formData.billTo.split("\n")[0]}`,
+      name: `${sens === "note_de_frais" ? "Note de frais" : "Facture"} n° ${formData.invoiceNumber || "sans numéro"}`,
+      merchant: `${(sens === "note_de_frais" ? formData.companyDetails : formData.billTo).split("\n")[0]}`,
       total: totalAmount * 100,
       currencyCode: formData.currency,
       issuedAt: new Date(formData.date),
       categoryCode: null,
       projectCode: null,
-      type: "income",
+      type: sens === "note_de_frais" ? "expense" : "income",
       status: "pending",
     }
 
@@ -106,7 +131,10 @@ export async function saveInvoiceAsTransactionAction(
 
     const transaction = await createTransaction(user.id, rawTransactionData)
     // facture émise : pas encore payée → « En attente » jusqu'à ce que le relevé la pointe
-    await prisma.transaction.update({ where: { id: transaction.id }, data: { enAttente: true } })
+    await prisma.transaction.update({
+      where: { id: transaction.id },
+      data: sens === "note_de_frais" ? { aRembourser: true } : { enAttente: true },
+    })
 
     // Check storage limits
     if (!isEnoughStorageToUploadFile(user, pdfBuffer.length)) {

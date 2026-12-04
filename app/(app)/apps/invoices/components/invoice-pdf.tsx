@@ -356,7 +356,10 @@ export function InvoicePDF({ data }: { data: InvoiceFormData }): ReactElement {
                 <Text style={[styles.colValue, styles.colName]}>{item.name}</Text>
                 {item.showSubtitle && item.subtitle && <Text style={styles.itemSubtitle}>{item.subtitle}</Text>}
               </View>
-              <Text style={[styles.colValue, styles.colQuantity]}>{item.quantity}</Text>
+              <Text style={[styles.colValue, styles.colQuantity]}>
+                {item.quantity}
+                {item.unite ? ` ${item.unite}` : ""}
+              </Text>
               <Text style={[styles.colValue, styles.colPrice]}>
                 {formatCurrency(item.unitPrice * 100, data.currency)}
               </Text>

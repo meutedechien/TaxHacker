@@ -5,9 +5,22 @@ import { getSettings } from "@/models/settings"
 import { InvoiceGenerator } from "./components/invoice-generator"
 import { InvoiceTemplate } from "./default-templates"
 import { manifest } from "./manifest"
+import { InvoiceFormData } from "./components/invoice-page"
+
+// devis enregistrés (registre) : on garde tout le formulaire pour le rouvrir ou le transformer en facture
+export type DevisEnregistre = {
+  id: string
+  numero: string
+  client: string
+  date: string
+  total: number
+  facture?: string // date à laquelle il a été transformé en facture
+  formData: InvoiceFormData
+}
 
 export type InvoiceAppData = {
   templates: InvoiceTemplate[]
+  devis?: DevisEnregistre[]
 }
 
 export default async function InvoicesApp() {

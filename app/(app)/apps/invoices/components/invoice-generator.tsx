@@ -5,19 +5,33 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { fetchAsBase64 } from "@/lib/utils"
 import { SettingsMap } from "@/models/settings"
 import { Currency, User } from "@/prisma/client"
-import { FileDown, Loader2, Save, TextSelect, X } from "lucide-react"
+import { FileDown, FileText, Loader2, Receipt, Save, TextSelect, X } from "lucide-react"
+import { addDays, format } from "date-fns"
+import { formatCurrency } from "@/lib/utils"
 import { useRouter } from "next/navigation"
 import { startTransition, useMemo, useReducer, useState } from "react"
 import {
   addNewTemplateAction,
   deleteTemplateAction,
+  enregistrerDevisAction,
+  modifierDevisAction,
   generateInvoicePDF,
   saveInvoiceAsTransactionAction,
 } from "../actions"
 import defaultTemplates, { InvoiceTemplate, numeroParDefaut } from "../default-templates"
-import { InvoiceAppData } from "../page"
+import { DevisEnregistre, InvoiceAppData } from "../page"
 import { InvoiceFormAction, InvoiceFormData, InvoicePage } from "./invoice-page"
 import { withQrBill } from "../qr-bill"
+
+// ponytail: taux fixe ; à mettre dans les réglages si on veut le changer souvent
+const TAUX_KM = 0.71 // CHF par km
+
+const totalDe = (f: InvoiceFormData) => {
+  const sous = f.items.reduce((s, i) => s + i.subtotal, 0)
+  const taxes = f.additionalTaxes.reduce((s, t) => s + t.amount, 0)
+  const frais = f.additionalFees.reduce((s, x) => s + x.amount, 0)
+  return (f.taxIncluded ? sous : sous + taxes) + frais
+}
 
 function invoiceFormReducer(state: InvoiceFormData, action: InvoiceFormAction): InvoiceFormData {
   switch (action.type) {
@@ -41,6 +55,22 @@ function invoiceFormReducer(state: InvoiceFormData, action: InvoiceFormAction): 
       }
       return { ...state, items }
     }
+    case "ADD_KM":
+      return {
+        ...state,
+        items: [
+          ...state.items,
+          {
+            name: "Frais kilométriques",
+            subtitle: "JJ.MM · Départ → Arrivée (aller-retour) · motif",
+            showSubtitle: true,
+            quantity: 0,
+            unitPrice: TAUX_KM,
+            subtotal: 0,
+            unite: "km",
+          },
+        ],
+      }
     case "REMOVE_ITEM":
       return { ...state, items: state.items.filter((_, i) => i !== action.index) }
     case "ADD_TAX":
@@ -92,6 +122,9 @@ export function InvoiceGenerator({
   const [formData, dispatch] = useReducer(invoiceFormReducer, templates[0].formData)
   const [isPdfLoading, setIsPdfLoading] = useState(false)
   const [isSavingTransaction, setIsSavingTransaction] = useState(false)
+  const [sens, setSens] = useState<"recette" | "note_de_frais">("recette")
+  const [devisId, setDevisId] = useState<string | null>(null) // devis rouvert depuis le registre
+  const [message, setMessage] = useState("")
 
   const router = useRouter()
 
@@ -100,7 +133,12 @@ export function InvoiceGenerator({
     const template = templates.find((t) => t.name === templateName)
     if (template) {
       setSelectedTemplate(templateName)
-      dispatch({ type: "SET_FORM", payload: { ...template.formData, invoiceNumber: template.formData.invoiceNumber || numeroParDefaut() } })
+      setDevisId(null)
+      setMessage("")
+      dispatch({
+        type: "SET_FORM",
+        payload: { ...template.formData, invoiceNumber: template.formData.invoiceNumber || numeroParDefaut() },
+      })
     }
   }
 
@@ -131,7 +169,7 @@ export function InvoiceGenerator({
       // Create a temporary link element
       const link = document.createElement("a")
       link.href = url
-      link.download = `facture-${formData.invoiceNumber || "sans-numero"}.pdf`
+      link.download = `${formData.devis ? "devis" : "facture"}-${formData.invoiceNumber || "sans-numero"}.pdf`
 
       // Append the link to the document, click it, and remove it
       document.body.appendChild(link)
@@ -211,7 +249,7 @@ export function InvoiceGenerator({
         alert((err as Error).message)
         return
       }
-      const result = await saveInvoiceAsTransactionAction(withQr)
+      const result = await saveInvoiceAsTransactionAction(withQr, false, sens)
       if (result.success && result.data?.id) {
         console.log("SUCCESS! REDIRECTING TO TRANSACTION", result.data?.id)
         startTransition(() => {
@@ -226,6 +264,60 @@ export function InvoiceGenerator({
     } finally {
       setIsSavingTransaction(false)
     }
+  }
+
+  const enregistrerDevis = async () => {
+    setIsSavingTransaction(true)
+    const id = devisId || `devis_${Date.now().toString(36)}`
+    await enregistrerDevisAction({
+      id,
+      numero: formData.invoiceNumber,
+      client: formData.billTo.split("\n")[0] || "—",
+      date: formData.date,
+      total: totalDe(formData),
+      formData,
+    })
+    setDevisId(id)
+    setIsSavingTransaction(false)
+    setMessage("✔ Devis enregistré dans le registre")
+    router.refresh()
+  }
+
+  const ouvrirDevis = (d: DevisEnregistre) => {
+    setSelectedTemplate("Devis")
+    setDevisId(d.id)
+    setMessage("")
+    dispatch({ type: "SET_FORM", payload: d.formData })
+    window.scrollTo({ top: 0, behavior: "smooth" })
+  }
+
+  // le devis devient une facture : mêmes client et lignes, numéro, échéance, banque et QR-facture de la facture
+  const transformerEnFacture = async (d: DevisEnregistre) => {
+    const facture = templates[0].formData
+    dispatch({
+      type: "SET_FORM",
+      payload: {
+        ...d.formData,
+        devis: false,
+        title: facture.title,
+        invoiceNumber: numeroParDefaut(),
+        date: format(new Date(), "yyyy-MM-dd"),
+        dueDate: format(addDays(new Date(), 30), "yyyy-MM-dd"),
+        companyDetailsLabel: facture.companyDetailsLabel,
+        billToLabel: facture.billToLabel,
+        dueDateLabel: facture.dueDateLabel,
+        bankDetails: facture.bankDetails,
+        qrBill: undefined,
+        notes: `Selon devis n° ${d.numero} du ${format(new Date(d.date), "dd.MM.yyyy")}.`,
+      },
+    })
+    setSelectedTemplate(templates[0].name)
+    setDevisId(null)
+    setSens("recette")
+    setMessage(`Facture créée depuis le devis ${d.numero} : vérifie, puis télécharge ou enregistre-la.`)
+    await modifierDevisAction(d.id, { facture: format(new Date(), "yyyy-MM-dd") })
+    router.refresh()
+    window.scrollTo({ top: 0, behavior: "smooth" })
   }
 
   return (
@@ -280,21 +372,98 @@ export function InvoiceGenerator({
             <TextSelect />
             Créer un modèle
           </Button>
-          <Button variant="secondary" onClick={handleSaveAsTransaction} disabled={isSavingTransaction}>
-            {isSavingTransaction ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Enregistrement…
-              </>
-            ) : (
-              <>
-                <Save className="mr-2" />
-                Enregistrer comme transaction
-              </>
-            )}
-          </Button>
+          {formData.devis ? (
+            <Button variant="secondary" onClick={enregistrerDevis} disabled={isSavingTransaction}>
+              <FileText className="mr-2" />
+              {devisId ? "Mettre à jour le devis" : "Enregistrer le devis"}
+            </Button>
+          ) : (
+            <div className="flex flex-col gap-2 rounded-md border p-3 text-sm">
+              <span className="font-medium">Enregistrer comme transaction :</span>
+              <label className="flex items-center gap-2">
+                <input type="radio" checked={sens === "recette"} onChange={() => setSens("recette")} />▼ Facture à un
+                client (recette)
+              </label>
+              <label className="flex items-center gap-2">
+                <input type="radio" checked={sens === "note_de_frais"} onChange={() => setSens("note_de_frais")} />▲
+                Note de frais à l’association (à rembourser)
+              </label>
+              <Button variant="secondary" onClick={handleSaveAsTransaction} disabled={isSavingTransaction}>
+                {isSavingTransaction ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Enregistrement…
+                  </>
+                ) : (
+                  <>
+                    <Save className="mr-2" />
+                    Enregistrer
+                  </>
+                )}
+              </Button>
+            </div>
+          )}
+          {message && <p className="max-w-56 text-sm text-muted-foreground">{message}</p>}
         </div>
       </div>
+
+      {/* Registre des devis */}
+      <section className="flex flex-col gap-2">
+        <h3 className="text-xl font-bold">Registre des devis</h3>
+        {!appData?.devis?.length ? (
+          <p className="text-sm text-muted-foreground">
+            Aucun devis enregistré. Choisis le modèle « Devis » en haut, puis « Enregistrer le devis ».
+          </p>
+        ) : (
+          <table className="w-full max-w-4xl text-sm">
+            <thead className="text-left text-muted-foreground">
+              <tr>
+                <th className="p-2">N°</th>
+                <th className="p-2">Client</th>
+                <th className="p-2">Date</th>
+                <th className="p-2 text-right">Total</th>
+                <th className="p-2">État</th>
+                <th className="p-2"></th>
+              </tr>
+            </thead>
+            <tbody>
+              {appData.devis.map((d) => (
+                <tr key={d.id} className={`border-t ${devisId === d.id ? "bg-muted" : ""}`}>
+                  <td className="p-2 font-medium">{d.numero}</td>
+                  <td className="p-2">{d.client}</td>
+                  <td className="p-2">{format(new Date(d.date), "dd.MM.yyyy")}</td>
+                  <td className="p-2 text-right">{formatCurrency(d.total * 100, d.formData.currency)}</td>
+                  <td className="p-2">
+                    {d.facture ? `✔ facturé le ${format(new Date(d.facture), "dd.MM.yyyy")}` : "○ en attente"}
+                  </td>
+                  <td className="p-2">
+                    <span className="flex flex-wrap justify-end gap-2">
+                      <Button size="sm" variant="outline" onClick={() => ouvrirDevis(d)}>
+                        Ouvrir
+                      </Button>
+                      <Button size="sm" onClick={() => transformerEnFacture(d)}>
+                        <Receipt /> Transformer en facture
+                      </Button>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        title="Supprimer ce devis"
+                        onClick={async () => {
+                          if (!confirm(`Supprimer le devis ${d.numero} du registre ?`)) return
+                          await modifierDevisAction(d.id, { supprimer: true })
+                          router.refresh()
+                        }}
+                      >
+                        <X />
+                      </Button>
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
 
       {/* New Template Dialog */}
       <Dialog open={isTemplateDialogOpen} onOpenChange={setIsTemplateDialogOpen}>

@@ -14,6 +14,7 @@ export interface InvoiceItem {
   quantity: number
   unitPrice: number
   subtotal: number
+  unite?: string // « km » pour les frais kilométriques
 }
 
 export interface AdditionalTax {
@@ -29,6 +30,7 @@ export interface AdditionalFee {
 
 export interface InvoiceFormData {
   title: string
+  devis?: boolean // devis : pas de QR-facture, pas de banque, enregistré au registre des devis
   businessLogo: string | null
   invoiceNumber: string
   date: string
@@ -62,6 +64,7 @@ export type InvoiceFormAction =
   | { type: "SET_FORM"; payload: InvoiceFormData }
   | { type: "UPDATE_FIELD"; field: string; value: string | number | boolean | null }
   | { type: "ADD_ITEM" }
+  | { type: "ADD_KM" }
   | { type: "UPDATE_ITEM"; index: number; field: string; value: string | number | boolean }
   | { type: "REMOVE_ITEM"; index: number }
   | { type: "ADD_TAX" }
@@ -147,12 +150,14 @@ const ItemRow = memo(function ItemRow({
         <div className="sm:w-20 sm:px-4">
           <FormInput
             type="number"
-            min="1"
+            min="0"
+            step={item.unite ? "0.1" : "1"}
             value={item.quantity}
             onChange={(e) => onChange(index, "quantity", Number(e.target.value))}
             className="w-full text-right"
             required
           />
+          {item.unite && <span className="block text-right text-xs text-muted-foreground">{item.unite}</span>}
         </div>
         <div className="sm:w-28 sm:px-4">
           <FormInput
@@ -468,9 +473,14 @@ export function InvoicePage({ invoiceData, dispatch, currencies }: InvoicePagePr
             ))}
           </div>
 
-          <Button onClick={addItem} className="m-2 sm:m-3 w-full sm:w-auto">
-            + Ajouter un article
-          </Button>
+          <div className="flex flex-wrap gap-2 m-2 sm:m-3">
+            <Button onClick={addItem} className="w-full sm:w-auto">
+              + Ajouter un article
+            </Button>
+            <Button variant="outline" onClick={() => dispatch({ type: "ADD_KM" })} className="w-full sm:w-auto">
+              🚗 + Ajouter des kilomètres
+            </Button>
+          </div>
         </div>
       </div>
 
@@ -558,15 +568,15 @@ export function InvoicePage({ invoiceData, dispatch, currencies }: InvoicePagePr
         </div>
       </div>
 
-      {/* Bank Details Footer */}
-      <div className="mt-8 pt-8 border-t">
+      {/* Bank Details Footer (pas sur un devis) */}
+      <div className={invoiceData.devis ? "hidden" : "mt-8 pt-8 border-t"}>
         <textarea
           value={invoiceData.bankDetails}
           onChange={(e) => dispatch({ type: "UPDATE_FIELD", field: "bankDetails", value: e.target.value })}
           className="text-center text-xs sm:text-sm text-muted-foreground w-full mx-auto border border-gray-300 rounded p-2"
           rows={3}
           placeholder="Coordonnées bancaires : numéro de compte, banque, IBAN, SWIFT/BIC, ton e-mail (facultatif)"
-          required
+          required={!invoiceData.devis}
         />
         <label className="mt-3 flex items-center justify-center gap-2 text-sm">
           <input

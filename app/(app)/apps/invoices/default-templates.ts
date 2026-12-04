@@ -40,35 +40,22 @@ export default function defaultTemplates(user: User, settings: SettingsMap): Inv
     summaryTotalLabel: "Total",
   }
 
-  const germanTemplate: InvoiceFormData = {
-    title: "RECHNUNG",
-    businessLogo: user.businessLogo,
-    invoiceNumber: "",
-    date: format(new Date(), "yyyy-MM-dd"),
-    dueDate: format(addDays(new Date(), 30), "yyyy-MM-dd"),
-    currency: "EUR",
-    companyDetails: `${user.businessName}\n${user.businessAddress || ""}`,
-    companyDetailsLabel: "Rechnungssteller",
-    billTo: "",
-    billToLabel: "Rechnungsempfänger",
-    items: [{ name: "", subtitle: "", showSubtitle: false, quantity: 1, unitPrice: 0, subtotal: 0 }],
-    taxIncluded: true,
-    additionalTaxes: [{ name: "MwSt", rate: 19, amount: 0 }],
-    additionalFees: [],
-    notes: "",
-    bankDetails: user.businessBankDetails || "",
-    issueDateLabel: "Rechnungsdatum",
-    dueDateLabel: "Fälligkeitsdatum",
-    itemLabel: "Position",
-    quantityLabel: "Menge",
-    unitPriceLabel: "Einzelpreis",
-    subtotalLabel: "Zwischensumme",
-    summarySubtotalLabel: "Zwischensumme:",
-    summaryTotalLabel: "Gesamtbetrag:",
+  // devis : même mise en page, sans QR-facture ni coordonnées bancaires
+  const devisTemplate: InvoiceFormData = {
+    ...defaultTemplate,
+    devis: true,
+    title: "DEVIS",
+    invoiceNumber: "D-" + numeroParDefaut(),
+    companyDetailsLabel: "Établi par",
+    billToLabel: "Pour",
+    dueDateLabel: "Valable jusqu’au",
+    notes: "Devis sans engagement, valable 30 jours.\nBon pour accord (date et signature) :",
+    bankDetails: "",
+    qrBill: false,
   }
 
   return [
     { name: "Par défaut", formData: defaultTemplate },
-    { name: "DE", formData: germanTemplate },
+    { name: "Devis", formData: devisTemplate },
   ]
 }
