@@ -133,11 +133,13 @@ export function LigneDepot({
   ligneId,
   mois,
   recherche,
+  valide,
   children,
 }: {
   ligneId: string
   mois?: string
   recherche?: string
+  valide?: boolean
   children: React.ReactNode
 }) {
   const [survol, setSurvol] = useState(false)
@@ -147,7 +149,7 @@ export function LigneDepot({
       data-depot
       data-mois={mois}
       data-recherche={recherche ? sansAccents(recherche) : undefined}
-      className={`border-t align-top ${survol ? "bg-primary/10 outline-2 outline-dashed outline-primary" : ""}`}
+      className={`border-t align-top ${survol ? "bg-primary/10 outline-2 outline-dashed outline-primary" : valide ? "bg-green-50 dark:bg-green-950/30" : ""}`}
       onDragOver={(e) => {
         if (!e.dataTransfer.types.includes("Files")) return
         e.preventDefault()
@@ -210,14 +212,14 @@ export function EnteteMois({
     <tr
       data-entete-mois={mois}
       data-replie={replie || undefined}
-      className={`border-y-2 border-foreground/15 ${valide ? "bg-primary/15" : "bg-foreground/[0.08]"}`}
+      className={`border-y-2 border-foreground/15 ${valide ? "bg-green-100 dark:bg-green-950/50" : "bg-foreground/[0.08]"}`}
     >
       <td colSpan={colonnes} className="px-2 py-3">
         <div className="flex flex-wrap items-center gap-3">
           <span className="relative flex items-center gap-2 text-base font-bold capitalize">
             {valide && (
-              <span className="relative inline-flex h-6 w-6 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground animate-in zoom-in-50 spin-in-45 duration-500">
-                ✔{fete && <span className="absolute inset-0 rounded-full bg-primary animate-ping" />}
+              <span className="relative inline-flex h-6 w-6 items-center justify-center rounded-full bg-green-700 text-xs text-white animate-in zoom-in-50 spin-in-45 duration-500">
+                ✔{fete && <span className="absolute inset-0 rounded-full bg-green-700 animate-ping" />}
               </span>
             )}
             {titre}

@@ -1,6 +1,6 @@
 import { getCurrentUser } from "@/lib/auth"
 import { formatCurrency } from "@/lib/utils"
-import { lireRegles, rapprochement, regleTouche } from "@/models/releves"
+import { lireRegles, rapprochement, regleTouche, pointerAuto } from "@/models/releves"
 import { fournisseurDe } from "@/lib/releves"
 import { Metadata } from "next"
 import Link from "next/link"
@@ -48,6 +48,8 @@ export default async function RelevesPage({
     q = "",
   } = await searchParams
   const user = await getCurrentUser()
+  // tickets validés après l'import (ou relevé importé après les tickets) : lie ceux qui n'ont qu'une ligne possible
+  await pointerAuto(user.id)
   const [{ lignes, candidates }, regles] = await Promise.all([rapprochement(user.id), lireRegles(user.id)])
   const comptes = [...new Set(lignes.map((l) => l.compte))]
   const statut = (l: (typeof lignes)[number]) =>
@@ -285,6 +287,7 @@ export default async function RelevesPage({
                         <LigneDepot
                           ligneId={l.id}
                           mois={m}
+                          valide={!!l.transaction}
                           recherche={[
                             fourn(l),
                             l.libelle,
@@ -320,9 +323,11 @@ export default async function RelevesPage({
                                     <LienPiece ligneId={l.id}>
                                       {l.transaction.merchant || l.transaction.name || "Transaction"}
                                     </LienPiece>
-                                    {Array.isArray(l.transaction.files) && l.transaction.files.length === 0 && (
-                                      <span className="text-xs text-muted-foreground">(sans justificatif)</span>
-                                    )}
+                                    <span className="text-xs text-muted-foreground">
+                                      {Array.isArray(l.transaction.files) && l.transaction.files.length
+                                        ? "· reçu joint"
+                                        : "· validé sans ticket"}
+                                    </span>
                                   </span>
                                 ) : c.length ? (
                                   c.slice(0, 3).map((t) => (
