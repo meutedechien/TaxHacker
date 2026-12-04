@@ -6,7 +6,7 @@ import { MODELE_DEFAUT, nomTrie } from "@/lib/trie"
 import { Folder, FolderSync, FolderUp, Loader2 } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useState, useTransition } from "react"
-import { dossiersAction, enregistrerDossierAction, releverAction, remotesAction } from "./actions"
+import { dossiersAction, enregistrerDossierAction, releverAction, remotesAction, rangerToutAction } from "./actions"
 
 const LOCAL = "/app/data/dossiers"
 const nomRacine = (r: string) => (r === LOCAL ? "Dossier local du HP" : r.replace(/:$/, ""))
@@ -215,6 +215,29 @@ export function BoutonRelever() {
       <Button type="button" variant="outline" onClick={verifier} disabled={enCours}>
         {enCours ? <Loader2 className="h-4 w-4 animate-spin" /> : <FolderSync className="h-4 w-4" />}
         {enCours ? "Vérification…" : "Vérifier le dossier d'import maintenant"}
+      </Button>
+      {message && <p className="whitespace-pre-line text-sm text-muted-foreground">{message}</p>}
+    </div>
+  )
+}
+
+export function BoutonTrier() {
+  const [message, setMessage] = useState("")
+  const [enCours, demarrer] = useTransition()
+  const trier = () =>
+    demarrer(async () => {
+      const r = await rangerToutAction()
+      if (!r.ok) return setMessage("✖ " + r.erreur)
+      setMessage(
+        (r.ranges ? `✔ ${r.ranges} pièce(s) rangée(s) et renommée(s)` : "✔ Tout était déjà rangé") +
+          (r.erreurs.length ? "\n✖ " + r.erreurs.join("\n✖ ") : "")
+      )
+    })
+  return (
+    <div className="space-y-2">
+      <Button type="button" variant="outline" onClick={trier} disabled={enCours}>
+        {enCours ? <Loader2 className="h-4 w-4 animate-spin" /> : <FolderSync className="h-4 w-4" />}
+        {enCours ? "Rangement… (Google peut être lent)" : "Trier maintenant les pièces déjà validées"}
       </Button>
       {message && <p className="whitespace-pre-line text-sm text-muted-foreground">{message}</p>}
     </div>

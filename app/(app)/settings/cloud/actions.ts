@@ -1,7 +1,7 @@
 "use server"
 
 import { getCurrentUser } from "@/lib/auth"
-import { listerDossiers, listerRemotes, releverEntree } from "@/lib/cloud"
+import { listerDossiers, listerRemotes, rangerTout, releverEntree } from "@/lib/cloud"
 import { updateSettings } from "@/models/settings"
 import { revalidatePath } from "next/cache"
 
@@ -46,5 +46,15 @@ export async function releverAction() {
     return { ok: true as const, ...r }
   } catch (e) {
     return { ok: false as const, erreur: e instanceof Error ? e.message : String(e) }
+  }
+}
+
+// Range d'un coup les pièces validées avant le choix du dossier Trié.
+export async function rangerToutAction() {
+  const user = await getCurrentUser()
+  try {
+    return { ok: true as const, ...(await rangerTout(user)) }
+  } catch (e) {
+    return erreur(e)
   }
 }

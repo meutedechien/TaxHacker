@@ -5,6 +5,7 @@
 // Accès (une fois par compte) : RCLONE_CONFIG=/app/data/rclone/rclone.conf.
 import { analyserFichier } from "@/ai/analyze-file"
 import { prisma } from "@/lib/db"
+import { fullPathForFile } from "@/lib/files"
 import { MODELE_DEFAUT, nomTrie } from "@/lib/trie"
 import { ingestUnsortedFile } from "@/lib/uploads"
 import { getSettings, updateSettings } from "@/models/settings"
@@ -17,7 +18,11 @@ const exec = promisify(execFile)
 const EXTENSIONS = [".pdf", ".jpg", ".jpeg", ".png", ".webp", ".heic", ".tif", ".tiff"]
 
 async function rclone(args: string[]) {
-  const { stdout } = await exec("rclone", args, { timeout: 5 * 60_000, maxBuffer: 100 * 1024 * 1024, encoding: "buffer" })
+  const { stdout } = await exec("rclone", args, {
+    timeout: 5 * 60_000,
+    maxBuffer: 100 * 1024 * 1024,
+    encoding: "buffer",
+  })
   return stdout
 }
 
@@ -39,10 +44,14 @@ export async function listerDossiers(chemin: string): Promise<string[]> {
   return liste
 }
 
-const joindre = (dossier: string, nom: string) => (dossier.endsWith(":") ? dossier + nom : `${dossier.replace(/\/$/, "")}/${nom}`)
+const joindre = (dossier: string, nom: string) =>
+  dossier.endsWith(":") ? dossier + nom : `${dossier.replace(/\/$/, "")}/${nom}`
 
 // Relève le dossier d'entrée : importe les nouveaux fichiers puis les analyse un par un.
-export async function releverEntree(user: User, analyseEnFond = false): Promise<{ importes: number; refus: string[]; ignores: number }> {
+export async function releverEntree(
+  user: User,
+  analyseEnFond = false
+): Promise<{ importes: number; refus: string[]; ignores: number }> {
   const settings = await getSettings(user.id)
   const entree = settings.cloud_entree
   if (!entree) return { importes: 0, refus: [], ignores: 0 }
@@ -52,7 +61,14 @@ export async function releverEntree(user: User, analyseEnFond = false): Promise<
   // le dossier Trié (et ses années) n'est jamais réimporté, même s'il est sous le dossier d'entrée
   const motif = (settings.cloud_trie || "").replace(/\/$/, "")
   const trie = motif
-    ? new RegExp("^" + motif.replace(/[.*+?^$()|[\]\\]/g, "\\$&").replace("\\{annee\\}", "\\d{4}").replace("{annee}", "\\d{4}") + "/")
+    ? new RegExp(
+        "^" +
+          motif
+            .replace(/[.*+?^$()|[\]\\]/g, "\\$&")
+            .replace("\\{annee\\}", "\\d{4}")
+            .replace("{annee}", "\\d{4}") +
+          "/"
+      )
     : null
   const items = (
     JSON.parse((await rclone(["lsjson", "--files-only", ...(sous ? ["-R"] : []), entree])).toString()) as {
@@ -67,7 +83,13 @@ export async function releverEntree(user: User, analyseEnFond = false): Promise<
   for (const it of items) {
     // nom sans extension (« Botane ») : on se fie au type annoncé par le Drive et on ajoute l'extension
     const ext = path.extname(it.Name).toLowerCase()
-    const extMime = { "application/pdf": ".pdf", "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "image/heic": ".heic" }[it.MimeType]
+    const extMime = {
+      "application/pdf": ".pdf",
+      "image/jpeg": ".jpg",
+      "image/png": ".png",
+      "image/webp": ".webp",
+      "image/heic": ".heic",
+    }[it.MimeType]
     if (!EXTENSIONS.includes(ext) && !extMime) continue
     const nomFichier = EXTENSIONS.includes(ext) ? it.Name : it.Name + extMime
     const source = joindre(entree, it.Path)
@@ -81,7 +103,9 @@ export async function releverEntree(user: User, analyseEnFond = false): Promise<
     }
     try {
       const buffer = await rclone(["cat", source])
-      nouveaux.push(await ingestUnsortedFile(user, { buffer, filename: nomFichier, mimetype: it.MimeType, metadata: { source } }))
+      nouveaux.push(
+        await ingestUnsortedFile(user, { buffer, filename: nomFichier, mimetype: it.MimeType, metadata: { source } })
+      )
     } catch (e) {
       refus.push(e instanceof Error ? e.message : String(e))
       vus.push(source)
@@ -111,6 +135,32 @@ export async function envoyerTrie(userId: string, fullPath: string, file: File, 
   )
   const dest = joindre(settings.cloud_trie.replace("{annee}", annee), nom)
   await rclone(["copyto", fullPath, dest])
-  const source = (file.metadata as Record<string, unknown> | null)?.source
-  if (typeof source === "string") await rclone(["deletefile", source])
+  const meta = (file.metadata as Record<string, unknown> | null) ?? {}
+  if (typeof meta.source === "string") await rclone(["deletefile", meta.source]).catch(() => {})
+  // marque la pièce comme rangée : « Trier maintenant » ne la recopie pas
+  await prisma.file.update({ where: { id: file.id }, data: { metadata: { ...meta, trie: dest } } })
+}
+
+// « Trier maintenant » : range les pièces déjà validées qui ne sont pas encore dans le dossier Trié.
+export async function rangerTout(user: User): Promise<{ ranges: number; erreurs: string[] }> {
+  const settings = await getSettings(user.id)
+  if (!settings.cloud_trie) return { ranges: 0, erreurs: ["Aucun dossier de rangement choisi"] }
+  const transactions = await prisma.transaction.findMany({ where: { userId: user.id } })
+  const fichiers = await prisma.file.findMany({ where: { userId: user.id, isReviewed: true } })
+  const parId = new Map(fichiers.map((f) => [f.id, f]))
+  let ranges = 0
+  const erreurs: string[] = []
+  for (const t of transactions) {
+    for (const id of (t.files as string[]) ?? []) {
+      const f = parId.get(id)
+      if (!f || (f.metadata as Record<string, unknown> | null)?.trie) continue
+      try {
+        await envoyerTrie(user.id, fullPathForFile(user, f), f, t)
+        ranges++
+      } catch (e) {
+        erreurs.push(`${f.filename} : ${e instanceof Error ? e.message.slice(0, 150) : e}`)
+      }
+    }
+  }
+  return { ranges, erreurs }
 }

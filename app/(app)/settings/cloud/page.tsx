@@ -2,7 +2,7 @@ import { SettingsPageHeader } from "@/components/settings/page-header"
 import { getCurrentUser } from "@/lib/auth"
 import { MODELE_DEFAUT } from "@/lib/trie"
 import { getSettings } from "@/models/settings"
-import { BoutonRelever, ChoixDossier, ModeleNom, SousDossiers } from "./choix-dossier"
+import { BoutonRelever, BoutonTrier, ChoixDossier, ModeleNom, SousDossiers } from "./choix-dossier"
 
 export default async function DossiersSettingsPage() {
   const user = await getCurrentUser()
@@ -31,6 +31,7 @@ export default async function DossiersSettingsPage() {
           valeur={settings.cloud_trie || ""}
         />
         <ModeleNom valeur={settings.cloud_nom || MODELE_DEFAUT} />
+        {settings.cloud_trie && <BoutonTrier />}
       </section>
     </div>
   )
