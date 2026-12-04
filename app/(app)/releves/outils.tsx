@@ -149,7 +149,7 @@ export function LigneDepot({
       data-depot
       data-mois={mois}
       data-recherche={recherche ? sansAccents(recherche) : undefined}
-      className={`border-t align-top ${survol ? "bg-primary/10 outline-2 outline-dashed outline-primary" : valide ? "bg-green-50 dark:bg-green-950/30" : ""}`}
+      className={`border-t align-top ${survol ? "bg-primary/10 outline-2 outline-dashed outline-primary" : valide ? "bg-green-100 dark:bg-green-900/40 [&>td:first-child]:shadow-[inset_5px_0_0_#15803d]" : ""}`}
       onDragOver={(e) => {
         if (!e.dataTransfer.types.includes("Files")) return
         e.preventDefault()
@@ -212,7 +212,7 @@ export function EnteteMois({
     <tr
       data-entete-mois={mois}
       data-replie={replie || undefined}
-      className={`border-y-2 border-foreground/15 ${valide ? "bg-green-100 dark:bg-green-950/50" : "bg-foreground/[0.08]"}`}
+      className={`border-y-2 border-foreground/15 ${valide ? "bg-green-200 dark:bg-green-900/60" : "bg-foreground/[0.08]"}`}
     >
       <td colSpan={colonnes} className="px-2 py-3">
         <div className="flex flex-wrap items-center gap-3">
