@@ -85,15 +85,6 @@ const styles = StyleSheet.create({
     marginBottom: 30,
     position: "relative",
   },
-  gradientBackground: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    height: "120px",
-    backgroundColor: "#eef2ff",
-    opacity: 0.8,
-  },
   headerContent: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -119,10 +110,11 @@ const styles = StyleSheet.create({
     color: "#666666",
   },
   contact: {
-    fontSize: 10,
+    fontSize: 9,
+    lineHeight: 1.4,
     color: "#374151",
     textAlign: "right",
-    marginTop: 8,
+    marginTop: 16,
   },
   objet: {
     fontSize: 15,
@@ -309,7 +301,6 @@ export function InvoicePDF({ data }: { data: InvoiceFormData }): ReactElement {
   return (
     <Document>
       <Page size="A4" style={data.qrBillImage ? [styles.page, { paddingBottom: 300 }] : styles.page}>
-        <View style={styles.gradientBackground} />
 
         {/* Header */}
         <View style={styles.header}>

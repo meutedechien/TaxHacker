@@ -21,7 +21,7 @@ export async function selfHostedGetStartedAction(formData: FormData) {
   let logo: string | undefined
   const fichierLogo = formData.get("businessLogo")
   if (fichierLogo instanceof File && fichierLogo.size > 0) {
-    const chemin = await uploadStaticImage(user, fichierLogo, "businessLogo.png", 500, 500)
+    const chemin = await uploadStaticImage(user, fichierLogo, "businessLogo.png", 1500, 1500)
     logo = `/files/static/${path.basename(chemin)}`
   }
   await updateUser(user.id, {
