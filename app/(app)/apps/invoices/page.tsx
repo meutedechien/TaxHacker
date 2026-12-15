@@ -21,6 +21,7 @@ export type DevisEnregistre = {
 export type InvoiceAppData = {
   templates: InvoiceTemplate[]
   devis?: DevisEnregistre[]
+  clients?: string[] // carnet : texte complet « Pour / Facturé à », mémorisé à chaque enregistrement
 }
 
 export default async function InvoicesApp() {

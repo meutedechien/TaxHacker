@@ -61,6 +61,19 @@ export async function enregistrerDevisAction(devis: DevisEnregistre) {
   return { success: true }
 }
 
+// Carnet de clients : ajoute (ou remonte en tête) un client, ou l'oublie. Même client = même première ligne.
+export async function carnetClientAction(texte: string, oublier = false) {
+  const user = await getCurrentUser()
+  const t = texte.trim()
+  if (!t) return { success: false }
+  const appData = ((await getAppData(user, "invoices")) as InvoiceAppData | null) || { templates: [] }
+  const cle = (c: string) => c.split("\n")[0].trim().toLowerCase()
+  const autres = (appData.clients || []).filter((c) => cle(c) !== cle(t))
+  await setAppData(user, "invoices", { ...appData, clients: oublier ? autres : [t, ...autres] })
+  revalidatePath("/apps/invoices")
+  return { success: true }
+}
+
 export async function modifierDevisAction(id: string, changement: { facture?: string; supprimer?: boolean }) {
   const user = await getCurrentUser()
   const appData = (await getAppData(user, "invoices")) as InvoiceAppData | null

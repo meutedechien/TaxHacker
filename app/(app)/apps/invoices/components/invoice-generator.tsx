@@ -15,6 +15,7 @@ import {
   deleteTemplateAction,
   enregistrerDevisAction,
   modifierDevisAction,
+  carnetClientAction,
   generateInvoicePDF,
   saveInvoiceAsTransactionAction,
 } from "../actions"
@@ -251,6 +252,7 @@ export function InvoiceGenerator({
         return
       }
       const result = await saveInvoiceAsTransactionAction(withQr, false, sens)
+      if (result.success && sens === "recette") await carnetClientAction(formData.billTo)
       if (result.success && result.data?.id) {
         console.log("SUCCESS! REDIRECTING TO TRANSACTION", result.data?.id)
         startTransition(() => {
@@ -270,6 +272,7 @@ export function InvoiceGenerator({
   const enregistrerDevis = async () => {
     setIsSavingTransaction(true)
     const id = devisId || `devis_${Date.now().toString(36)}`
+    await carnetClientAction(formData.billTo)
     await enregistrerDevisAction({
       id,
       numero: formData.invoiceNumber,
@@ -393,7 +396,17 @@ export function InvoiceGenerator({
 
       {vue === "editeur" && (
         <div className="flex flex-row flex-wrap justify-start items-start gap-4">
-          <InvoicePage invoiceData={formData} dispatch={dispatch} currencies={currencies} />
+          <InvoicePage
+            invoiceData={formData}
+            dispatch={dispatch}
+            currencies={currencies}
+            clients={appData?.clients}
+            onOublierClient={async (t) => {
+              if (!confirm("Retirer ce client du carnet ?")) return
+              await carnetClientAction(t, true)
+              router.refresh()
+            }}
+          />
 
           {/* Generate PDF Button */}
           <div className="flex flex-col gap-4">
