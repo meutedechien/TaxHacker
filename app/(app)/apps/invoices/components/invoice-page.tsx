@@ -82,8 +82,6 @@ interface InvoicePageProps {
   invoiceData: InvoiceFormData
   dispatch: React.Dispatch<InvoiceFormAction>
   currencies: Currency[]
-  clients?: string[]
-  onOublierClient?: (texte: string) => void
 }
 
 // Memoized row for invoice items
@@ -270,7 +268,7 @@ const FeeRow = memo(function FeeRow({
   )
 })
 
-export function InvoicePage({ invoiceData, dispatch, currencies, clients = [], onOublierClient }: InvoicePageProps) {
+export function InvoicePage({ invoiceData, dispatch, currencies }: InvoicePageProps) {
   const addItem = useCallback(() => dispatch({ type: "ADD_ITEM" }), [dispatch])
   const removeItem = useCallback((index: number) => dispatch({ type: "REMOVE_ITEM", index }), [dispatch])
   const updateItem = useCallback(
@@ -387,34 +385,6 @@ export function InvoicePage({ invoiceData, dispatch, currencies, clients = [], o
             onChange={(e) => dispatch({ type: "UPDATE_FIELD", field: "billToLabel", value: e.target.value })}
             className="text-xs sm:text-sm font-medium"
           />
-          {clients.length > 0 && (
-            <div className="flex items-center gap-1">
-              <select
-                className="w-full rounded-md border bg-background px-2 py-1 text-sm"
-                value=""
-                onChange={(e) =>
-                  e.target.value && dispatch({ type: "UPDATE_FIELD", field: "billTo", value: e.target.value })
-                }
-              >
-                <option value="">📇 Choisir dans le carnet…</option>
-                {clients.map((c) => (
-                  <option key={c} value={c}>
-                    {c.split("\n").slice(0, 2).join(" · ")}
-                  </option>
-                ))}
-              </select>
-              {onOublierClient && clients.includes(invoiceData.billTo.trim()) && (
-                <button
-                  type="button"
-                  title="Retirer ce client du carnet"
-                  className="px-1 text-sm text-muted-foreground hover:text-foreground"
-                  onClick={() => onOublierClient(invoiceData.billTo)}
-                >
-                  ✖
-                </button>
-              )}
-            </div>
-          )}
           <FormTextarea
             value={invoiceData.billTo}
             onChange={(e) => dispatch({ type: "UPDATE_FIELD", field: "billTo", value: e.target.value })}

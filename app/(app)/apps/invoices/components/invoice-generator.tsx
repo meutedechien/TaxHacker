@@ -398,17 +398,7 @@ export function InvoiceGenerator({
 
       {vue === "editeur" && (
         <div className="flex flex-row flex-wrap justify-start items-start gap-4">
-          <InvoicePage
-            invoiceData={formData}
-            dispatch={dispatch}
-            currencies={currencies}
-            clients={appData?.clients}
-            onOublierClient={async (t) => {
-              if (!confirm("Retirer ce client du carnet ?")) return
-              await carnetClientAction(t, true)
-              router.refresh()
-            }}
-          />
+          <InvoicePage invoiceData={formData} dispatch={dispatch} currencies={currencies} />
 
           {/* Generate PDF Button */}
           <div className="flex flex-col gap-4">
@@ -425,7 +415,53 @@ export function InvoiceGenerator({
                 </>
               )}
             </Button>
-            <div className="flex max-w-56 flex-col gap-1 rounded-md border p-3 text-sm">
+            <div className="flex w-56 flex-col gap-1 rounded-md border p-3 text-sm">
+              <span className="font-medium">📇 Carnet d’adresses</span>
+              {(appData?.clients || []).length === 0 && (
+                <span className="text-xs text-muted-foreground">Vide. Les adresses s’ajoutent à l’enregistrement.</span>
+              )}
+              {(appData?.clients || []).map((c) => {
+                const choisi = c === formData.billTo.trim()
+                return (
+                  <span key={c} className="flex items-center justify-between gap-1">
+                    <button
+                      type="button"
+                      title={c}
+                      className={`truncate text-left hover:underline ${choisi ? "font-semibold" : ""}`}
+                      onClick={() => dispatch({ type: "UPDATE_FIELD", field: "billTo", value: c })}
+                    >
+                      {choisi ? "✔ " : "› "}
+                      {c.split("\n")[0]}
+                    </button>
+                    <button
+                      type="button"
+                      title="Retirer du carnet"
+                      className="text-muted-foreground hover:text-foreground"
+                      onClick={async () => {
+                        if (!confirm(`Retirer « ${c.split("\n")[0]} » du carnet ?`)) return
+                        await carnetClientAction(c, true)
+                        router.refresh()
+                      }}
+                    >
+                      ✖
+                    </button>
+                  </span>
+                )
+              })}
+              {formData.billTo.trim() && !(appData?.clients || []).includes(formData.billTo.trim()) && (
+                <button
+                  type="button"
+                  className="mt-1 text-left text-muted-foreground underline"
+                  onClick={async () => {
+                    await carnetClientAction(formData.billTo)
+                    router.refresh()
+                  }}
+                >
+                  + Enregistrer « {formData.billTo.split("\n")[0]} »
+                </button>
+              )}
+            </div>
+            <div className="flex w-56 flex-col gap-1 rounded-md border p-3 text-sm">
               <span className="font-medium">📎 Annexes (pages après la facture)</span>
               {(formData.pieces || []).map((p, i) => (
                 <span key={i} className="flex items-center justify-between gap-2">

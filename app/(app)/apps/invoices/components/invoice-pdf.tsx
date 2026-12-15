@@ -301,7 +301,6 @@ export function InvoicePDF({ data }: { data: InvoiceFormData }): ReactElement {
   return (
     <Document>
       <Page size="A4" style={data.qrBillImage ? [styles.page, { paddingBottom: 300 }] : styles.page}>
-
         {/* Header */}
         <View style={styles.header}>
           <View style={styles.headerContent}>
