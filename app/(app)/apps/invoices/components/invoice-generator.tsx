@@ -125,6 +125,7 @@ export function InvoiceGenerator({
   const [sens, setSens] = useState<"recette" | "note_de_frais">("recette")
   const [devisId, setDevisId] = useState<string | null>(null) // devis rouvert depuis le registre
   const [message, setMessage] = useState("")
+  const [vue, setVue] = useState<"editeur" | "registre">("editeur")
 
   const router = useRouter()
 
@@ -285,6 +286,7 @@ export function InvoiceGenerator({
 
   const ouvrirDevis = (d: DevisEnregistre) => {
     setSelectedTemplate("Devis")
+    setVue("editeur")
     setDevisId(d.id)
     setMessage("")
     dispatch({ type: "SET_FORM", payload: d.formData })
@@ -312,6 +314,7 @@ export function InvoiceGenerator({
       },
     })
     setSelectedTemplate(templates[0].name)
+    setVue("editeur")
     setDevisId(null)
     setSens("recette")
     setMessage(`Facture créée depuis le devis ${d.numero} : vérifie, puis télécharge ou enregistre-la.`)
@@ -322,148 +325,189 @@ export function InvoiceGenerator({
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Templates Section */}
-      <div className="py-4 flex overflow-x-auto gap-2">
-        {templates.map((template) => (
-          <div key={template.name} className="relative group">
+      {/* Choix : facture, devis ou registre */}
+      <div className="flex flex-wrap gap-2 pt-4">
+        {[
+          { cle: "Par défaut", label: "📄 Créer une facture" },
+          { cle: "Devis", label: "📝 Créer un devis" },
+        ].map((b) => {
+          const actif = vue === "editeur" && selectedTemplate === b.cle && !devisId
+          return (
             <Button
-              variant={selectedTemplate === template.name ? "default" : "outline"}
-              className={`
+              key={b.cle}
+              size="lg"
+              variant={actif ? "default" : "outline"}
+              className="text-base"
+              onClick={() => {
+                setVue("editeur")
+                handleTemplateSelect(b.cle)
+              }}
+            >
+              {actif && "✔ "}
+              {b.label}
+            </Button>
+          )
+        })}
+        <Button
+          size="lg"
+          variant={vue === "registre" ? "default" : "outline"}
+          className="text-base"
+          onClick={() => setVue("registre")}
+        >
+          {vue === "registre" && "✔ "}📋 Registre des devis ({appData?.devis?.length || 0})
+        </Button>
+      </div>
+
+      {/* Mes modèles */}
+      {vue === "editeur" && templates.some((t) => t.id) && (
+        <div className="flex overflow-x-auto gap-2 items-center">
+          <span className="text-sm text-muted-foreground">Mes modèles :</span>
+          {templates
+            .filter((t) => t.id)
+            .map((template) => (
+              <div key={template.name} className="relative group">
+                <Button
+                  variant={selectedTemplate === template.name ? "default" : "outline"}
+                  className={`
                   whitespace-nowrap p-4
                   ${selectedTemplate === template.name ? "bg-black hover:bg-gray-900" : "border-gray-300 text-gray-700 hover:bg-gray-100"}
                 `}
-              onClick={() => handleTemplateSelect(template.name)}
-            >
-              {template.name}
-            </Button>
-            {template.id && (
-              <Button
-                variant="destructive"
-                size="icon"
-                className="absolute -top-2 -right-2 h-5 w-5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
-                onClick={(e) => handleDeleteTemplate(template.id, e)}
-              >
-                <X className="h-3 w-3" />
-              </Button>
-            )}
-          </div>
-        ))}
-      </div>
-
-      <div className="flex flex-row flex-wrap justify-start items-start gap-4">
-        <InvoicePage invoiceData={formData} dispatch={dispatch} currencies={currencies} />
-
-        {/* Generate PDF Button */}
-        <div className="flex flex-col gap-4">
-          <Button onClick={handleGeneratePDF} disabled={isPdfLoading}>
-            {isPdfLoading ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Génération…
-              </>
-            ) : (
-              <>
-                <FileDown className="mr-2" />
-                Télécharger le PDF
-              </>
-            )}
-          </Button>
-          <Button variant="secondary" onClick={() => setIsTemplateDialogOpen(true)}>
-            <TextSelect />
-            Créer un modèle
-          </Button>
-          {formData.devis ? (
-            <Button variant="secondary" onClick={enregistrerDevis} disabled={isSavingTransaction}>
-              <FileText className="mr-2" />
-              {devisId ? "Mettre à jour le devis" : "Enregistrer le devis"}
-            </Button>
-          ) : (
-            <div className="flex flex-col gap-2 rounded-md border p-3 text-sm">
-              <span className="font-medium">Enregistrer comme transaction :</span>
-              <label className="flex items-center gap-2">
-                <input type="radio" checked={sens === "recette"} onChange={() => setSens("recette")} />▼ Facture à un
-                client (recette)
-              </label>
-              <label className="flex items-center gap-2">
-                <input type="radio" checked={sens === "note_de_frais"} onChange={() => setSens("note_de_frais")} />▲
-                Note de frais à l’association (à rembourser)
-              </label>
-              <Button variant="secondary" onClick={handleSaveAsTransaction} disabled={isSavingTransaction}>
-                {isSavingTransaction ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Enregistrement…
-                  </>
-                ) : (
-                  <>
-                    <Save className="mr-2" />
-                    Enregistrer
-                  </>
+                  onClick={() => handleTemplateSelect(template.name)}
+                >
+                  {template.name}
+                </Button>
+                {template.id && (
+                  <Button
+                    variant="destructive"
+                    size="icon"
+                    className="absolute -top-2 -right-2 h-5 w-5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                    onClick={(e) => handleDeleteTemplate(template.id, e)}
+                  >
+                    <X className="h-3 w-3" />
+                  </Button>
                 )}
-              </Button>
-            </div>
-          )}
-          {message && <p className="max-w-56 text-sm text-muted-foreground">{message}</p>}
+              </div>
+            ))}
         </div>
-      </div>
+      )}
+
+      {vue === "editeur" && (
+        <div className="flex flex-row flex-wrap justify-start items-start gap-4">
+          <InvoicePage invoiceData={formData} dispatch={dispatch} currencies={currencies} />
+
+          {/* Generate PDF Button */}
+          <div className="flex flex-col gap-4">
+            <Button onClick={handleGeneratePDF} disabled={isPdfLoading}>
+              {isPdfLoading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Génération…
+                </>
+              ) : (
+                <>
+                  <FileDown className="mr-2" />
+                  Télécharger le PDF
+                </>
+              )}
+            </Button>
+            <Button variant="secondary" onClick={() => setIsTemplateDialogOpen(true)}>
+              <TextSelect />
+              Créer un modèle
+            </Button>
+            {formData.devis ? (
+              <Button variant="secondary" onClick={enregistrerDevis} disabled={isSavingTransaction}>
+                <FileText className="mr-2" />
+                {devisId ? "Mettre à jour le devis" : "Enregistrer le devis"}
+              </Button>
+            ) : (
+              <div className="flex flex-col gap-2 rounded-md border p-3 text-sm">
+                <span className="font-medium">Enregistrer comme transaction :</span>
+                <label className="flex items-center gap-2">
+                  <input type="radio" checked={sens === "recette"} onChange={() => setSens("recette")} />▼ Facture à un
+                  client (recette)
+                </label>
+                <label className="flex items-center gap-2">
+                  <input type="radio" checked={sens === "note_de_frais"} onChange={() => setSens("note_de_frais")} />▲
+                  Note de frais à l’association (à rembourser)
+                </label>
+                <Button variant="secondary" onClick={handleSaveAsTransaction} disabled={isSavingTransaction}>
+                  {isSavingTransaction ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Enregistrement…
+                    </>
+                  ) : (
+                    <>
+                      <Save className="mr-2" />
+                      Enregistrer
+                    </>
+                  )}
+                </Button>
+              </div>
+            )}
+            {message && <p className="max-w-56 text-sm text-muted-foreground">{message}</p>}
+          </div>
+        </div>
+      )}
 
       {/* Registre des devis */}
-      <section className="flex flex-col gap-2">
-        <h3 className="text-xl font-bold">Registre des devis</h3>
-        {!appData?.devis?.length ? (
-          <p className="text-sm text-muted-foreground">
-            Aucun devis enregistré. Choisis le modèle « Devis » en haut, puis « Enregistrer le devis ».
-          </p>
-        ) : (
-          <table className="w-full max-w-4xl text-sm">
-            <thead className="text-left text-muted-foreground">
-              <tr>
-                <th className="p-2">N°</th>
-                <th className="p-2">Client</th>
-                <th className="p-2">Date</th>
-                <th className="p-2 text-right">Total</th>
-                <th className="p-2">État</th>
-                <th className="p-2"></th>
-              </tr>
-            </thead>
-            <tbody>
-              {appData.devis.map((d) => (
-                <tr key={d.id} className={`border-t ${devisId === d.id ? "bg-muted" : ""}`}>
-                  <td className="p-2 font-medium">{d.numero}</td>
-                  <td className="p-2">{d.client}</td>
-                  <td className="p-2">{format(new Date(d.date), "dd.MM.yyyy")}</td>
-                  <td className="p-2 text-right">{formatCurrency(d.total * 100, d.formData.currency)}</td>
-                  <td className="p-2">
-                    {d.facture ? `✔ facturé le ${format(new Date(d.facture), "dd.MM.yyyy")}` : "○ en attente"}
-                  </td>
-                  <td className="p-2">
-                    <span className="flex flex-wrap justify-end gap-2">
-                      <Button size="sm" variant="outline" onClick={() => ouvrirDevis(d)}>
-                        Ouvrir
-                      </Button>
-                      <Button size="sm" onClick={() => transformerEnFacture(d)}>
-                        <Receipt /> Transformer en facture
-                      </Button>
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        title="Supprimer ce devis"
-                        onClick={async () => {
-                          if (!confirm(`Supprimer le devis ${d.numero} du registre ?`)) return
-                          await modifierDevisAction(d.id, { supprimer: true })
-                          router.refresh()
-                        }}
-                      >
-                        <X />
-                      </Button>
-                    </span>
-                  </td>
+      {vue === "registre" && (
+        <section className="flex flex-col gap-2">
+          {!appData?.devis?.length ? (
+            <p className="text-sm text-muted-foreground">
+              Aucun devis enregistré. Clique « 📝 Créer un devis », puis « Enregistrer le devis ».
+            </p>
+          ) : (
+            <table className="w-full max-w-4xl text-sm">
+              <thead className="text-left text-muted-foreground">
+                <tr>
+                  <th className="p-2">N°</th>
+                  <th className="p-2">Client</th>
+                  <th className="p-2">Date</th>
+                  <th className="p-2 text-right">Total</th>
+                  <th className="p-2">État</th>
+                  <th className="p-2"></th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </section>
+              </thead>
+              <tbody>
+                {appData.devis.map((d) => (
+                  <tr key={d.id} className={`border-t ${devisId === d.id ? "bg-muted" : ""}`}>
+                    <td className="p-2 font-medium">{d.numero}</td>
+                    <td className="p-2">{d.client}</td>
+                    <td className="p-2">{format(new Date(d.date), "dd.MM.yyyy")}</td>
+                    <td className="p-2 text-right">{formatCurrency(d.total * 100, d.formData.currency)}</td>
+                    <td className="p-2">
+                      {d.facture ? `✔ facturé le ${format(new Date(d.facture), "dd.MM.yyyy")}` : "○ en attente"}
+                    </td>
+                    <td className="p-2">
+                      <span className="flex flex-wrap justify-end gap-2">
+                        <Button size="sm" variant="outline" onClick={() => ouvrirDevis(d)}>
+                          Ouvrir
+                        </Button>
+                        <Button size="sm" onClick={() => transformerEnFacture(d)}>
+                          <Receipt /> Transformer en facture
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          title="Supprimer ce devis"
+                          onClick={async () => {
+                            if (!confirm(`Supprimer le devis ${d.numero} du registre ?`)) return
+                            await modifierDevisAction(d.id, { supprimer: true })
+                            router.refresh()
+                          }}
+                        >
+                          <X />
+                        </Button>
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </section>
+      )}
 
       {/* New Template Dialog */}
       <Dialog open={isTemplateDialogOpen} onOpenChange={setIsTemplateDialogOpen}>
