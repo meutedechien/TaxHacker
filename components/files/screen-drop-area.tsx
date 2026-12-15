@@ -69,7 +69,13 @@ export default function ScreenDropArea({ children }: { children: React.ReactNode
 
   const handleDrop = useCallback(
     async (e: React.DragEvent<HTMLDivElement>) => {
-      if (pageAvecDepots(e)) return
+      if (pageAvecDepots(e)) {
+        // lâché sur une zone (ligne de relevé, annexes) : elle s'en occupe ; à côté : « À trier », comme ailleurs
+        if ((e.target as Element | null)?.closest?.("[data-depot]")) return
+        const fichiers = Array.from(e.dataTransfer?.files ?? [])
+        if (fichiers.length > 0) await envoyer(fichiers, false)
+        return
+      }
       e.preventDefault()
       e.stopPropagation()
 

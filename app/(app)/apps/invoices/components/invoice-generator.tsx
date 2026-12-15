@@ -128,6 +128,21 @@ export function InvoiceGenerator({
   const [devisId, setDevisId] = useState<string | null>(null) // devis rouvert depuis le registre
   const [message, setMessage] = useState("")
   const [ajoutPiece, setAjoutPiece] = useState(false)
+  const [survolAnnexe, setSurvolAnnexe] = useState(false)
+  const ajouterPieces = async (fichiers: File[]) => {
+    if (!fichiers.length) return
+    setAjoutPiece(true)
+    const nouvelles = []
+    for (const f of fichiers) {
+      const fd = new FormData()
+      fd.append("fichier", f)
+      const r = await preparerPieceAction(fd)
+      if ("erreur" in r) setMessage("✖ " + r.erreur)
+      else nouvelles.push(r)
+    }
+    dispatch({ type: "UPDATE_FIELD", field: "pieces", value: [...(formData.pieces || []), ...nouvelles] })
+    setAjoutPiece(false)
+  }
   const [vue, setVue] = useState<"editeur" | "registre">("editeur")
 
   const router = useRouter()
@@ -461,7 +476,21 @@ export function InvoiceGenerator({
                 </button>
               )}
             </div>
-            <div className="flex w-56 flex-col gap-1 rounded-md border p-3 text-sm">
+            <div
+              data-depot
+              className={`flex w-56 flex-col gap-1 rounded-md border p-3 text-sm ${survolAnnexe ? "border-2 border-dashed border-primary bg-primary/10" : ""}`}
+              onDragOver={(e) => {
+                if (!e.dataTransfer.types.includes("Files")) return
+                e.preventDefault()
+                setSurvolAnnexe(true)
+              }}
+              onDragLeave={() => setSurvolAnnexe(false)}
+              onDrop={(e) => {
+                e.preventDefault()
+                setSurvolAnnexe(false)
+                ajouterPieces(Array.from(e.dataTransfer.files))
+              }}
+            >
               <span className="font-medium">📎 Annexes (pages après la facture)</span>
               {(formData.pieces || []).map((p, i) => (
                 <span key={i} className="flex items-center justify-between gap-2">
@@ -484,31 +513,17 @@ export function InvoiceGenerator({
                 </span>
               ))}
               <label className="cursor-pointer text-muted-foreground underline">
-                {ajoutPiece ? "Préparation…" : "+ Joindre un ticket ou un PDF"}
+                {ajoutPiece ? "Préparation…" : "+ Joindre (ou glisser ici) un ticket ou un PDF"}
                 <input
                   type="file"
                   multiple
                   accept="application/pdf,image/*"
                   className="hidden"
                   disabled={ajoutPiece}
-                  onChange={async (e) => {
+                  onChange={(e) => {
                     const fichiers = Array.from(e.target.files || [])
                     e.target.value = ""
-                    setAjoutPiece(true)
-                    const nouvelles = []
-                    for (const f of fichiers) {
-                      const fd = new FormData()
-                      fd.append("fichier", f)
-                      const r = await preparerPieceAction(fd)
-                      if ("erreur" in r) setMessage("✖ " + r.erreur)
-                      else nouvelles.push(r)
-                    }
-                    dispatch({
-                      type: "UPDATE_FIELD",
-                      field: "pieces",
-                      value: [...(formData.pieces || []), ...nouvelles],
-                    })
-                    setAjoutPiece(false)
+                    ajouterPieces(fichiers)
                   }}
                 />
               </label>
