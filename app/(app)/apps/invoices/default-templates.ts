@@ -20,7 +20,10 @@ export default function defaultTemplates(user: User, settings: SettingsMap): Inv
     date: format(new Date(), "yyyy-MM-dd"),
     dueDate: format(addDays(new Date(), 30), "yyyy-MM-dd"),
     currency: settings.default_currency || "CHF",
-    companyDetails: `${user.businessName}\n${user.businessAddress || ""}`,
+    companyDetails: [user.businessName, user.businessAddress, settings.business_contact]
+      .map((l) => l?.trim())
+      .filter(Boolean)
+      .join("\n"),
     companyDetailsLabel: "Facturé par",
     billTo: "",
     billToLabel: "Facturé à",
@@ -47,7 +50,6 @@ export default function defaultTemplates(user: User, settings: SettingsMap): Inv
     title: "DEVIS",
     invoiceNumber: "D-" + numeroParDefaut(),
     companyDetailsLabel: "Établi par",
-    companyDetails: [defaultTemplate.companyDetails.trim(), settings.business_contact].filter(Boolean).join("\n"),
     billToLabel: "Pour",
     dueDateLabel: "Valable jusqu’au",
     notes: "Devis sans engagement, valable 30 jours.\nBon pour accord (date et signature) :",
