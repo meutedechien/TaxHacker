@@ -456,7 +456,7 @@ export function InvoicePDF({ data }: { data: InvoiceFormData }): ReactElement {
               {p.pages.length > 1 ? ` (${j + 1}/${p.pages.length})` : ""} · {p.nom}
             </Text>
             {/* eslint-disable-next-line jsx-a11y/alt-text -- react-pdf's Image has no alt prop */}
-            <Image src={src} style={{ flex: 1, objectFit: "contain" }} />
+            <Image src={src} style={{ width: "100%", height: 750, objectFit: "contain" }} />
           </Page>
         ))
       )}
