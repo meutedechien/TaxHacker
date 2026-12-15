@@ -117,6 +117,9 @@ export async function saveProfileAction(
     businessLogo: businessLogoUrl,
   })
 
+  const contact = formData.get("business_contact")
+  if (typeof contact === "string") await updateSettings(user.id, "business_contact", contact.trim())
+
   revalidatePath("/settings/profile")
   return { success: true }
 }

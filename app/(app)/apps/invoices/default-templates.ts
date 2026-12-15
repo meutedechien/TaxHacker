@@ -47,6 +47,7 @@ export default function defaultTemplates(user: User, settings: SettingsMap): Inv
     title: "DEVIS",
     invoiceNumber: "D-" + numeroParDefaut(),
     companyDetailsLabel: "Établi par",
+    companyDetails: [defaultTemplate.companyDetails.trim(), settings.business_contact].filter(Boolean).join("\n"),
     billToLabel: "Pour",
     dueDateLabel: "Valable jusqu’au",
     notes: "Devis sans engagement, valable 30 jours.\nBon pour accord (date et signature) :",

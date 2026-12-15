@@ -9,7 +9,7 @@ import { User } from "@/prisma/client"
 import { CircleCheckBig } from "lucide-react"
 import { useActionState } from "react"
 
-export default function ProfileSettingsForm({ user }: { user: User }) {
+export default function ProfileSettingsForm({ user, contact }: { user: User; contact: string }) {
   const [saveState, saveAction, pending] = useActionState(saveProfileAction, null)
 
   return (
@@ -55,6 +55,12 @@ export default function ProfileSettingsForm({ user }: { user: User }) {
             name="businessAddress"
             placeholder="Rue, NPA, ville, pays, n° TVA"
             defaultValue={user.businessAddress ?? ""}
+          />
+          <FormTextarea
+            title="Contact (sur les devis)"
+            name="business_contact"
+            placeholder="Nom, e-mail, téléphone"
+            defaultValue={contact}
           />
           <FormTextarea
             title="Coordonnées bancaires"
