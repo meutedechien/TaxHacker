@@ -20,11 +20,12 @@ export default function defaultTemplates(user: User, settings: SettingsMap): Inv
     date: format(new Date(), "yyyy-MM-dd"),
     dueDate: format(addDays(new Date(), 30), "yyyy-MM-dd"),
     currency: settings.default_currency || "CHF",
-    companyDetails: [user.businessName, user.businessAddress, settings.business_contact]
+    companyDetails: [user.businessName, user.businessAddress]
       .map((l) => l?.trim())
       .filter(Boolean)
       .join("\n"),
     companyDetailsLabel: "Facturé par",
+    contact: settings.business_contact || "",
     billTo: "",
     billToLabel: "Facturé à",
     items: [{ name: "", subtitle: "", showSubtitle: false, quantity: 1, unitPrice: 0, subtotal: 0 }],

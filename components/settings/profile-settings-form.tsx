@@ -57,7 +57,7 @@ export default function ProfileSettingsForm({ user, contact }: { user: User; con
             defaultValue={user.businessAddress ?? ""}
           />
           <FormTextarea
-            title="Contact"
+            title="Contact (à droite sous le logo)"
             name="business_contact"
             placeholder="Nom, e-mail, téléphone"
             defaultValue={contact}

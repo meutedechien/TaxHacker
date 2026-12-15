@@ -118,6 +118,12 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: "#666666",
   },
+  contact: {
+    fontSize: 10,
+    color: "#374151",
+    textAlign: "right",
+    marginTop: 8,
+  },
   objet: {
     fontSize: 15,
     fontWeight: "semibold",
@@ -313,10 +319,15 @@ export function InvoicePDF({ data }: { data: InvoiceFormData }): ReactElement {
               <Text style={styles.subtitle}>{data.invoiceNumber}</Text>
               {data.objet ? <Text style={styles.objet}>{data.objet}</Text> : null}
             </View>
-            {data.businessLogo && (
-              <View style={styles.headerRight}>
-                {/* eslint-disable-next-line jsx-a11y/alt-text -- react-pdf's Image has no alt prop, this isn't an HTML img */}
-                <Image src={data.businessLogo} style={styles.logo} />
+            {(data.businessLogo || data.contact) && (
+              <View style={{ width: 180, alignItems: "flex-end" }}>
+                {data.businessLogo && (
+                  <View style={styles.headerRight}>
+                    {/* eslint-disable-next-line jsx-a11y/alt-text -- react-pdf's Image has no alt prop, this isn't an HTML img */}
+                    <Image src={data.businessLogo} style={styles.logo} />
+                  </View>
+                )}
+                {data.contact ? <Text style={styles.contact}>{data.contact}</Text> : null}
               </View>
             )}
           </View>

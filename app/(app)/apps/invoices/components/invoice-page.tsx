@@ -33,6 +33,7 @@ export interface InvoiceFormData {
   devis?: boolean // devis : pas de QR-facture, pas de banque, enregistré au registre des devis
   businessLogo: string | null
   invoiceNumber: string
+  contact?: string // nom, e-mail… à droite sous le logo
   objet?: string // titre du devis ou de la facture (nom du projet), sous le numéro
   date: string
   dueDate: string
@@ -335,7 +336,7 @@ export function InvoicePage({ invoiceData, dispatch, currencies }: InvoicePagePr
           />
         </div>
 
-        <div className="flex flex-row items-center justify-end mt-4 sm:mt-0">
+        <div className="flex flex-col items-end gap-2 mt-4 sm:mt-0">
           <FormAvatar
             name="businessLogo"
             className="w-[120px] h-[60px] sm:w-[220px] sm:h-[100px]"
@@ -349,6 +350,13 @@ export function InvoicePage({ invoiceData, dispatch, currencies }: InvoicePagePr
                 dispatch({ type: "UPDATE_FIELD", field: "businessLogo", value: null })
               }
             }}
+          />
+          <FormTextarea
+            rows={2}
+            value={invoiceData.contact ?? ""}
+            onChange={(e) => dispatch({ type: "UPDATE_FIELD", field: "contact", value: e.target.value })}
+            className="min-h-0 w-[220px] py-1 text-right text-xs md:text-xs"
+            placeholder="Contact : nom, e-mail (facultatif)"
           />
         </div>
       </div>
