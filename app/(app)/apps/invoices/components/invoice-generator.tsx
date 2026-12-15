@@ -272,7 +272,7 @@ export function InvoiceGenerator({
     await enregistrerDevisAction({
       id,
       numero: formData.invoiceNumber,
-      client: formData.billTo.split("\n")[0] || "—",
+      client: (formData.billTo.split("\n")[0] || "—") + (formData.objet ? " · " + formData.objet : ""),
       date: formData.date,
       total: totalDe(formData),
       formData,

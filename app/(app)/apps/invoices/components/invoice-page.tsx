@@ -33,6 +33,7 @@ export interface InvoiceFormData {
   devis?: boolean // devis : pas de QR-facture, pas de banque, enregistré au registre des devis
   businessLogo: string | null
   invoiceNumber: string
+  objet?: string // titre du devis ou de la facture (nom du projet), sous le numéro
   date: string
   dueDate: string
   currency: string
@@ -123,16 +124,18 @@ const ItemRow = memo(function ItemRow({
                 className="text-xs text-gray-400 hover:text-gray-800 mt-1 ml-1"
                 onClick={() => onChange(index, "showSubtitle", true)}
               >
-                + Ajouter une description
+                + Ajouter des compléments
               </button>
             ) : (
-              <FormInput
-                type="text"
+              <FormTextarea
+                rows={1}
                 value={item.subtitle}
                 onChange={(e) => onChange(index, "subtitle", e.target.value)}
-                className="w-full mt-1 text-xs text-muted-foreground"
+                className="mt-1 min-h-0 w-full py-1 text-xs text-muted-foreground md:text-xs"
                 placeholder={
-                  item.unite === "km" ? "Date, départ → destination (facultatif)" : "Description détaillée (facultatif)"
+                  item.unite === "km"
+                    ? "Date, départ → destination (facultatif)"
+                    : "Compléments (facultatif) — Entrée = nouvelle ligne"
                 }
               />
             )}
@@ -323,6 +326,12 @@ export function InvoicePage({ invoiceData, dispatch, currencies }: InvoicePagePr
             value={invoiceData.invoiceNumber}
             onChange={(e) => dispatch({ type: "UPDATE_FIELD", field: "invoiceNumber", value: e.target.value })}
             className="w-full sm:w-[200px] font-medium"
+          />
+          <FormInput
+            placeholder="Objet ou nom du projet (facultatif)"
+            value={invoiceData.objet ?? ""}
+            onChange={(e) => dispatch({ type: "UPDATE_FIELD", field: "objet", value: e.target.value })}
+            className="w-full text-lg font-semibold"
           />
         </div>
 

@@ -102,7 +102,7 @@ export async function saveInvoiceAsTransactionAction(
 
     // Create transaction
     const rawTransactionData: TransactionData = {
-      name: `${sens === "note_de_frais" ? "Note de frais" : "Facture"} n° ${formData.invoiceNumber || "sans numéro"}`,
+      name: `${sens === "note_de_frais" ? "Note de frais" : "Facture"} n° ${formData.invoiceNumber || "sans numéro"}${formData.objet ? " · " + formData.objet : ""}`,
       merchant: `${(sens === "note_de_frais" ? formData.companyDetails : formData.billTo).split("\n")[0]}`,
       total: totalAmount * 100,
       currencyCode: formData.currency,

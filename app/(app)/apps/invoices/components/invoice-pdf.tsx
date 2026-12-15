@@ -118,6 +118,12 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: "#666666",
   },
+  objet: {
+    fontSize: 15,
+    fontWeight: "semibold",
+    marginTop: 8,
+    color: "#000000",
+  },
   logo: {
     width: "100%",
     height: "100%",
@@ -305,6 +311,7 @@ export function InvoicePDF({ data }: { data: InvoiceFormData }): ReactElement {
             <View style={styles.headerLeft}>
               <Text style={styles.title}>{data.title}</Text>
               <Text style={styles.subtitle}>{data.invoiceNumber}</Text>
+              {data.objet ? <Text style={styles.objet}>{data.objet}</Text> : null}
             </View>
             {data.businessLogo && (
               <View style={styles.headerRight}>
