@@ -16,6 +16,7 @@ import {
   enregistrerDevisAction,
   modifierDevisAction,
   preparerPieceAction,
+  lirePieceAction,
   carnetClientAction,
   generateInvoicePDF,
   saveInvoiceAsTransactionAction,
@@ -140,8 +141,34 @@ export function InvoiceGenerator({
       if ("erreur" in r) setMessage("✖ " + r.erreur)
       else nouvelles.push(r)
     }
+    // lecture IA : fournisseur, date, total, résumé (sans IA : l'annexe reste, sans proposition)
+    for (const p of nouvelles) {
+      const l = await lirePieceAction(p.pages)
+      if (!("erreur" in l)) Object.assign(p, l)
+    }
     dispatch({ type: "UPDATE_FIELD", field: "pieces", value: [...(formData.pieces || []), ...nouvelles] })
     setAjoutPiece(false)
+  }
+  const ligneDepuisPiece = (i: number) => {
+    const p = formData.pieces![i]
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(p.date || "") ? format(new Date(p.date!), "dd.MM.yyyy") : ""
+    dispatch({
+      type: "SET_FORM",
+      payload: {
+        ...formData,
+        items: [
+          ...formData.items.filter((it) => it.name || it.unitPrice),
+          {
+            name: `${p.fournisseur || "Achat"} (voir annexe ${i + 1})`,
+            subtitle: [p.resume, date].filter(Boolean).join(" · "),
+            showSubtitle: true,
+            quantity: 1,
+            unitPrice: p.total || 0,
+            subtotal: p.total || 0,
+          },
+        ],
+      },
+    })
   }
   const [vue, setVue] = useState<"editeur" | "registre">("editeur")
 
@@ -413,7 +440,25 @@ export function InvoiceGenerator({
 
       {vue === "editeur" && (
         <div className="flex flex-row flex-wrap justify-start items-start gap-4">
-          <InvoicePage invoiceData={formData} dispatch={dispatch} currencies={currencies} />
+          <div className="flex flex-col">
+            <InvoicePage invoiceData={formData} dispatch={dispatch} currencies={currencies} />
+            {(formData.pieces || []).map((p, i) =>
+              p.pages.map((src, j) => (
+                <div
+                  key={`${i}-${j}`}
+                  id={j === 0 ? `annexe-${i + 1}` : undefined}
+                  className="mb-8 w-full max-w-[794px] bg-white p-8 shadow-lg sm:w-[794px]"
+                >
+                  <p className="mb-2 text-xs text-gray-500">
+                    Annexe {i + 1}
+                    {p.pages.length > 1 ? ` (${j + 1}/${p.pages.length})` : ""} · {p.nom}
+                  </p>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- data URL */}
+                  <img src={src} alt={`Annexe ${i + 1}`} className="mx-auto max-h-[1000px] object-contain" />
+                </div>
+              ))
+            )}
+          </div>
 
           {/* Generate PDF Button */}
           <div className="flex flex-col gap-4">
@@ -493,27 +538,38 @@ export function InvoiceGenerator({
             >
               <span className="font-medium">📎 Annexes (pages après la facture)</span>
               {(formData.pieces || []).map((p, i) => (
-                <span key={i} className="flex items-center justify-between gap-2">
-                  <span className="truncate">
-                    {i + 1}. {p.nom} ({p.pages.length} p.)
+                <span key={i} className="flex flex-col gap-1 border-t pt-1">
+                  <span className="flex items-center justify-between gap-2">
+                    <a href={`#annexe-${i + 1}`} className="truncate hover:underline" title="Voir l’annexe">
+                      {i + 1}. {p.nom} ({p.pages.length} p.)
+                    </a>
+                    <button
+                      type="button"
+                      title="Retirer cette annexe"
+                      onClick={() =>
+                        dispatch({
+                          type: "UPDATE_FIELD",
+                          field: "pieces",
+                          value: formData.pieces!.filter((_, k) => k !== i),
+                        })
+                      }
+                    >
+                      ✖
+                    </button>
                   </span>
-                  <button
-                    type="button"
-                    title="Retirer cette annexe"
-                    onClick={() =>
-                      dispatch({
-                        type: "UPDATE_FIELD",
-                        field: "pieces",
-                        value: formData.pieces!.filter((_, k) => k !== i),
-                      })
-                    }
-                  >
-                    ✖
+                  {p.fournisseur && (
+                    <span className="text-xs text-muted-foreground">
+                      {p.fournisseur} · {p.total?.toFixed(2)}
+                      {p.resume ? ` · ${p.resume}` : ""}
+                    </span>
+                  )}
+                  <button type="button" className="text-left text-xs underline" onClick={() => ligneDepuisPiece(i)}>
+                    + En faire une ligne de la facture
                   </button>
                 </span>
               ))}
               <label className="cursor-pointer text-muted-foreground underline">
-                {ajoutPiece ? "Préparation…" : "+ Joindre (ou glisser ici) un ticket ou un PDF"}
+                {ajoutPiece ? "Préparation et lecture…" : "+ Joindre (ou glisser ici) un ticket ou un PDF"}
                 <input
                   type="file"
                   multiple

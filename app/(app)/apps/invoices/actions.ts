@@ -9,6 +9,8 @@ import {
   safePathJoin,
 } from "@/lib/files"
 import { prisma } from "@/lib/db"
+import { requestLLM } from "@/ai/providers/llmProvider"
+import { getLLMSettings, getSettings } from "@/models/settings"
 import { getAppData, setAppData } from "@/models/apps"
 import { createFile } from "@/models/files"
 import {
@@ -71,6 +73,43 @@ export async function preparerPieceAction(
     return { nom: f.name, pages: [await jpeg(buffer)] }
   } catch (e) {
     return { erreur: `${f.name} : ${e instanceof Error ? e.message : e}` }
+  }
+}
+
+// Lecture IA d'une annexe : fournisseur, date, total et résumé d'une ligne, pour en faire une ligne de facture
+export async function lirePieceAction(
+  pages: string[]
+): Promise<{ fournisseur: string; date: string; total: number; resume: string } | { erreur: string }> {
+  const user = await getCurrentUser()
+  const r = await requestLLM(getLLMSettings(await getSettings(user.id)), {
+    prompt:
+      "Voici un ticket de caisse ou une facture. Réponds en français. fournisseur : nom du magasin ou du fournisseur. " +
+      "date : date d'achat au format AAAA-MM-JJ. total : montant total payé (nombre). " +
+      "resume : une phrase courte qui dit ce qui a été acheté (ex. « Vis, chevilles et pinceaux »), sans prix.",
+    schema: {
+      type: "object",
+      properties: {
+        fournisseur: { type: "string" },
+        date: { type: "string" },
+        total: { type: "number" },
+        resume: { type: "string" },
+      },
+      required: ["fournisseur", "date", "total", "resume"],
+      additionalProperties: false,
+    },
+    attachments: pages.slice(0, 2).map((p, i) => ({
+      filename: `page${i + 1}.jpg`,
+      contentType: "image/jpeg",
+      base64: p.replace(/^data:[^,]+,/, ""),
+    })),
+  })
+  if (r.error) return { erreur: r.error }
+  const o = r.output as Record<string, unknown>
+  return {
+    fournisseur: String(o.fournisseur ?? ""),
+    date: String(o.date ?? ""),
+    total: Number(o.total) || 0,
+    resume: String(o.resume ?? ""),
   }
 }
 
