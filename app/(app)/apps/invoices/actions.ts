@@ -23,6 +23,8 @@ import { randomUUID } from "crypto"
 import { mkdir, writeFile } from "fs/promises"
 import { revalidatePath } from "next/cache"
 import path from "path"
+import { fromBuffer } from "pdf2pic"
+import sharp from "sharp"
 import { createElement } from "react"
 import { InvoiceFormData } from "./components/invoice-page"
 import { InvoicePDF } from "./components/invoice-pdf"
@@ -33,6 +35,43 @@ export async function generateInvoicePDF(data: InvoiceFormData): Promise<Uint8Ar
   const pdfElement = createElement(InvoicePDF, { data })
   const buffer = await renderToBuffer(pdfElement as unknown as React.ReactElement<Record<string, never>>)
   return new Uint8Array(buffer)
+}
+
+// Annexe d'une facture : ticket (image) ou PDF → une image JPEG par page, en data URL
+export async function preparerPieceAction(
+  form: FormData
+): Promise<{ nom: string; pages: string[] } | { erreur: string }> {
+  await getCurrentUser()
+  const f = form.get("fichier")
+  if (!(f instanceof File)) return { erreur: "Aucun fichier" }
+  const buffer = Buffer.from(await f.arrayBuffer())
+  const jpeg = async (b: Buffer) =>
+    "data:image/jpeg;base64," +
+    (
+      await sharp(b)
+        .rotate()
+        .resize(1400, 2000, { fit: "inside", withoutEnlargement: true })
+        .flatten({ background: "#fff" })
+        .jpeg({ quality: 80 })
+        .toBuffer()
+    ).toString("base64")
+  try {
+    if (f.type === "application/pdf" || f.name.toLowerCase().endsWith(".pdf")) {
+      const conv = fromBuffer(buffer, {
+        density: 150,
+        format: "png",
+        width: 1240,
+        height: 1754,
+        preserveAspectRatio: true,
+      })
+      const res = await conv.bulk(-1, { responseType: "buffer" })
+      const pages = await Promise.all(res.filter((r) => r.buffer).map((r) => jpeg(r.buffer as Buffer)))
+      return { nom: f.name, pages }
+    }
+    return { nom: f.name, pages: [await jpeg(buffer)] }
+  } catch (e) {
+    return { erreur: `${f.name} : ${e instanceof Error ? e.message : e}` }
+  }
 }
 
 export async function addNewTemplateAction(user: User, template: InvoiceTemplate) {

@@ -23,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { template: `%s · ${nom}`, default: `Comptabilité · ${nom}` },
     description: config.app.description,
-    icons: { icon: { url: "/logo/logo.svg", type: "image/svg+xml" }, apple: "/apple-touch-icon.png" },
+    icons: { icon: { url: "/icone-ticket.svg", type: "image/svg+xml" }, apple: "/apple-touch-icon.png" },
     manifest: "/site.webmanifest",
   }
 }

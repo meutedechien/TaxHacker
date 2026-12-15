@@ -10,8 +10,8 @@ export const metadata: Metadata = {
   },
   description: config.app.description,
   icons: {
-    icon: "/favicon.ico",
-    shortcut: "/favicon.ico",
+    icon: { url: "/icone-ticket.svg", type: "image/svg+xml" },
+    shortcut: "/icone-ticket.svg",
     apple: "/apple-touch-icon.png",
   },
   manifest: "/site.webmanifest",

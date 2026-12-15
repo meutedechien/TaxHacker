@@ -15,6 +15,7 @@ import {
   deleteTemplateAction,
   enregistrerDevisAction,
   modifierDevisAction,
+  preparerPieceAction,
   carnetClientAction,
   generateInvoicePDF,
   saveInvoiceAsTransactionAction,
@@ -126,6 +127,7 @@ export function InvoiceGenerator({
   const [sens, setSens] = useState<"recette" | "note_de_frais">("recette")
   const [devisId, setDevisId] = useState<string | null>(null) // devis rouvert depuis le registre
   const [message, setMessage] = useState("")
+  const [ajoutPiece, setAjoutPiece] = useState(false)
   const [vue, setVue] = useState<"editeur" | "registre">("editeur")
 
   const router = useRouter()
@@ -423,6 +425,58 @@ export function InvoiceGenerator({
                 </>
               )}
             </Button>
+            <div className="flex max-w-56 flex-col gap-1 rounded-md border p-3 text-sm">
+              <span className="font-medium">📎 Annexes (pages après la facture)</span>
+              {(formData.pieces || []).map((p, i) => (
+                <span key={i} className="flex items-center justify-between gap-2">
+                  <span className="truncate">
+                    {i + 1}. {p.nom} ({p.pages.length} p.)
+                  </span>
+                  <button
+                    type="button"
+                    title="Retirer cette annexe"
+                    onClick={() =>
+                      dispatch({
+                        type: "UPDATE_FIELD",
+                        field: "pieces",
+                        value: formData.pieces!.filter((_, k) => k !== i),
+                      })
+                    }
+                  >
+                    ✖
+                  </button>
+                </span>
+              ))}
+              <label className="cursor-pointer text-muted-foreground underline">
+                {ajoutPiece ? "Préparation…" : "+ Joindre un ticket ou un PDF"}
+                <input
+                  type="file"
+                  multiple
+                  accept="application/pdf,image/*"
+                  className="hidden"
+                  disabled={ajoutPiece}
+                  onChange={async (e) => {
+                    const fichiers = Array.from(e.target.files || [])
+                    e.target.value = ""
+                    setAjoutPiece(true)
+                    const nouvelles = []
+                    for (const f of fichiers) {
+                      const fd = new FormData()
+                      fd.append("fichier", f)
+                      const r = await preparerPieceAction(fd)
+                      if ("erreur" in r) setMessage("✖ " + r.erreur)
+                      else nouvelles.push(r)
+                    }
+                    dispatch({
+                      type: "UPDATE_FIELD",
+                      field: "pieces",
+                      value: [...(formData.pieces || []), ...nouvelles],
+                    })
+                    setAjoutPiece(false)
+                  }}
+                />
+              </label>
+            </div>
             <Button variant="secondary" onClick={() => setIsTemplateDialogOpen(true)}>
               <TextSelect />
               Créer un modèle

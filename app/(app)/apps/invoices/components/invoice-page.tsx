@@ -33,6 +33,7 @@ export interface InvoiceFormData {
   devis?: boolean // devis : pas de QR-facture, pas de banque, enregistré au registre des devis
   businessLogo: string | null
   invoiceNumber: string
+  pieces?: { nom: string; pages: string[] }[] // annexes (tickets, PDF) : une image JPEG par page, après la facture
   contact?: string // nom, e-mail… à droite sous le logo
   objet?: string // titre du devis ou de la facture (nom du projet), sous le numéro
   date: string
@@ -64,7 +65,7 @@ export interface InvoiceFormData {
 
 export type InvoiceFormAction =
   | { type: "SET_FORM"; payload: InvoiceFormData }
-  | { type: "UPDATE_FIELD"; field: string; value: string | number | boolean | null }
+  | { type: "UPDATE_FIELD"; field: string; value: string | number | boolean | null | InvoiceFormData["pieces"] }
   | { type: "ADD_ITEM" }
   | { type: "ADD_KM" }
   | { type: "UPDATE_ITEM"; index: number; field: string; value: string | number | boolean }

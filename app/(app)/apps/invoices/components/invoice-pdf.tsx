@@ -448,6 +448,18 @@ export function InvoicePDF({ data }: { data: InvoiceFormData }): ReactElement {
           />
         )}
       </Page>
+      {(data.pieces || []).flatMap((p, i) =>
+        p.pages.map((src, j) => (
+          <Page key={`${i}-${j}`} size="A4" style={{ padding: 30 }}>
+            <Text style={{ fontSize: 10, color: "#6B7280", marginBottom: 8 }}>
+              Annexe {i + 1}
+              {p.pages.length > 1 ? ` (${j + 1}/${p.pages.length})` : ""} · {p.nom}
+            </Text>
+            {/* eslint-disable-next-line jsx-a11y/alt-text -- react-pdf's Image has no alt prop */}
+            <Image src={src} style={{ flex: 1, objectFit: "contain" }} />
+          </Page>
+        ))
+      )}
     </Document>
   )
 }
