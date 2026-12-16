@@ -5,7 +5,8 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { formatCurrency } from "@/lib/utils"
 import { ChevronLeft, ChevronRight, ExternalLink, Sparkles } from "lucide-react"
 import Link from "next/link"
-import { useEffect, useState, useTransition } from "react"
+import { useRouter } from "next/navigation"
+import { useEffect, useRef, useState, useTransition } from "react"
 import { uploadTransactionFilesAction } from "../transactions/actions"
 import { analyserLigneAction, deposerSurLigneAction, enregistrerLigneAction } from "./actions"
 
@@ -54,11 +55,15 @@ export function LienPiece({
 export function Visionneuse({ pieces, categories, projets }: { pieces: Piece[]; categories: Choix; projets: Choix }) {
   const [id, setId] = useState<string | null>(null)
   const i = pieces.findIndex((p) => p.cle === id)
-  const p = i < 0 ? null : pieces[i]
+  // pendant le rechargement après un dépôt, la ligne peut manquer un instant : on garde la dernière vue
+  const derniere = useRef<Piece | null>(null)
+  if (i >= 0) derniere.current = pieces[i]
+  const p = i >= 0 ? pieces[i] : id && derniere.current?.cle === id ? derniere.current : null
   const aller = (d: number) => pieces.length && setId(pieces[(i + d + pieces.length) % pieces.length].cle)
   const [enCours, demarrer] = useTransition()
   const [message, setMessage] = useState("")
   const [survol, setSurvol] = useState(false)
+  const router = useRouter()
 
   useEffect(() => {
     const ouvrir = (e: Event) => setId((e as CustomEvent<string>).detail)
@@ -83,6 +88,14 @@ export function Visionneuse({ pieces, categories, projets }: { pieces: Piece[]; 
   ) =>
     demarrer(async () => {
       setMessage(texte)
+      // la ligne va changer de statut (ticket joint, transaction créée) : elle reste dans le tableau filtré et dans la fenêtre
+      if (p?.ligneId) {
+        const u = new URL(window.location.href)
+        if (u.searchParams.get("garde") !== p.ligneId) {
+          u.searchParams.set("garde", p.ligneId)
+          router.replace(u.pathname + u.search, { scroll: false })
+        }
+      }
       try {
         const r = await f()
         setMessage(r.ok || r.success ? "" : "Erreur : " + (r.erreur || r.error || "inconnue"))

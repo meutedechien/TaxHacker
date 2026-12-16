@@ -36,6 +36,7 @@ export default async function RelevesPage({
     ouvert?: string
     mois?: string
     q?: string
+    garde?: string // ligne ouverte dans la fenêtre : reste visible même si elle ne correspond plus au filtre
   }>
 }) {
   const {
@@ -46,6 +47,7 @@ export default async function RelevesPage({
     ouvert,
     mois: rangerMois = "1",
     q = "",
+    garde,
   } = await searchParams
   const user = await getCurrentUser()
   // tickets validés après l'import (ou relevé importé après les tickets) : lie ceux qui n'ont qu'une ligne possible
@@ -79,7 +81,7 @@ export default async function RelevesPage({
               : l.date.getTime()
   const signe = sens === "asc" ? 1 : -1
   const visibles = compte_
-    .filter((l) => voir === "tout" || statut(l) === voir)
+    .filter((l) => voir === "tout" || statut(l) === voir || l.id === garde)
     .sort((a, b) => {
       const x = cle(a),
         y = cle(b)
