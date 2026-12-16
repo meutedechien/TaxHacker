@@ -1,3 +1,4 @@
+import { listeCourte } from "@/models/transactions"
 import { ExportTransactionsDialog } from "@/components/export/transactions"
 import { UploadButton } from "@/components/files/upload-button"
 import { TransactionSearchAndFilters } from "@/components/transactions/filters"
@@ -54,6 +55,9 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
       categoryCode: t.categoryCode,
       projectCode: t.projectCode,
       note: t.note,
+      erreur: t.erreur,
+      erreurCorrigee: t.erreurCorrigee,
+      correctionId: t.correctionId,
       fichiers: ids(t.files).map((id) => ({ id, nom: nomFichier.get(id) || "fichier" })),
     },
   }))
@@ -85,7 +89,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
 
       <main>
         <TransactionList transactions={transactions} fields={fields} />
-        <Visionneuse pieces={pieces} categories={categories} projets={projects} />
+        <Visionneuse pieces={pieces} categories={categories} projets={projects} toutes={await listeCourte(user.id)} />
 
         {total > TRANSACTIONS_PER_PAGE && <Pagination totalItems={total} itemsPerPage={TRANSACTIONS_PER_PAGE} />}
 

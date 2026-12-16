@@ -267,3 +267,18 @@ const splitTransactionDataExtraFields = async (
 
   return { standard, extra: extra as Prisma.InputJsonValue }
 }
+
+// liste courte de toutes les transactions (menu « Corrigée par ») : « date · ▼/▲ montant · nom »
+// ponytail: toutes d'un coup ; une recherche si elles deviennent des milliers
+export async function listeCourte(userId: string) {
+  const t = await prisma.transaction.findMany({
+    where: { userId },
+    select: { id: true, issuedAt: true, name: true, total: true, currencyCode: true, type: true, correctionId: true },
+    orderBy: { issuedAt: "desc" },
+  })
+  return t.map((x) => ({
+    id: x.id,
+    correctionId: x.correctionId,
+    libelle: `${x.issuedAt ? x.issuedAt.toLocaleDateString("fr-CH") : "sans date"} · ${x.type === "income" ? "▼" : "▲"} ${((x.total || 0) / 100).toFixed(2)} ${x.currencyCode || "CHF"} · ${x.name || "sans nom"}`,
+  }))
+}

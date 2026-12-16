@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { formatCurrency } from "@/lib/utils"
 import { ChevronLeft, ChevronRight, ExternalLink, Sparkles } from "lucide-react"
 import Link from "next/link"
+import { ErreurPanel } from "@/components/transactions/erreur"
 import { useRouter } from "next/navigation"
 import { useEffect, useRef, useState, useTransition } from "react"
 import { uploadTransactionFilesAction } from "../transactions/actions"
@@ -27,6 +28,9 @@ export type Piece = {
     projectCode: string | null
     note: string | null
     fichiers: { id: string; nom: string }[]
+    erreur?: string | null
+    erreurCorrigee?: boolean
+    correctionId?: string | null
   } | null
 }
 type Choix = { code: string; name: string }[]
@@ -52,7 +56,17 @@ export function LienPiece({
   )
 }
 
-export function Visionneuse({ pieces, categories, projets }: { pieces: Piece[]; categories: Choix; projets: Choix }) {
+export function Visionneuse({
+  pieces,
+  categories,
+  projets,
+  toutes = [],
+}: {
+  pieces: Piece[]
+  categories: Choix
+  projets: Choix
+  toutes?: { id: string; libelle: string; correctionId: string | null }[]
+}) {
   const [id, setId] = useState<string | null>(null)
   const i = pieces.findIndex((p) => p.cle === id)
   // pendant le rechargement après un dépôt, la ligne peut manquer un instant : on garde la dernière vue
@@ -256,6 +270,19 @@ export function Visionneuse({ pieces, categories, projets }: { pieces: Piece[]; 
                   {message}
                 </p>
               </form>
+              {t && (
+                <div className="sm:col-span-2">
+                  <ErreurPanel
+                    key={t.id}
+                    transactionId={t.id}
+                    erreur={t.erreur ?? null}
+                    corrigee={!!t.erreurCorrigee}
+                    correctionId={t.correctionId ?? null}
+                    autres={toutes.filter((x) => x.id !== t.id)}
+                    corrige={toutes.filter((x) => x.correctionId === t.id)}
+                  />
+                </div>
+              )}
             </div>
             <div className="flex items-center gap-2">
               <Button

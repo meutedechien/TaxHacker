@@ -1,3 +1,4 @@
+import { listeCourte } from "@/models/transactions"
 import { getCurrentUser } from "@/lib/auth"
 import { formatCurrency } from "@/lib/utils"
 import { lireRegles, rapprochement, regleTouche, pointerAuto } from "@/models/releves"
@@ -122,6 +123,9 @@ export default async function RelevesPage({
             categoryCode: t.categoryCode,
             projectCode: t.projectCode,
             note: t.note,
+            erreur: t.erreur,
+            erreurCorrigee: t.erreurCorrigee,
+            correctionId: t.correctionId,
             fichiers: ids(t.files).map((id) => ({ id, nom: nomFichier.get(id) || "fichier" })),
           }
         : null,
@@ -375,7 +379,7 @@ export default async function RelevesPage({
             </table>
           </div>
           <BarreSelection categories={categories} />
-          <Visionneuse pieces={pieces} categories={categories} projets={projets} />
+          <Visionneuse pieces={pieces} categories={categories} projets={projets} toutes={await listeCourte(user.id)} />
           {visibles.length === 500 && (
             <p className="text-sm text-muted-foreground">Affichage limité aux 500 premières lignes.</p>
           )}
