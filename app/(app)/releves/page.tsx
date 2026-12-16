@@ -325,6 +325,11 @@ export default async function RelevesPage({
                                     <LienPiece ligneId={l.id}>
                                       {l.transaction.merchant || l.transaction.name || "Transaction"}
                                     </LienPiece>
+                                    {l.transaction.erreur !== null && (
+                                      <span className="text-xs" title={l.transaction.erreur || "Erreur signalée"}>
+                                        {l.transaction.erreurCorrigee ? "✔ erreur rectifiée" : "⚠ erreur"}
+                                      </span>
+                                    )}
                                     <span className="text-xs text-muted-foreground">
                                       {Array.isArray(l.transaction.files) && l.transaction.files.length
                                         ? "· reçu joint"

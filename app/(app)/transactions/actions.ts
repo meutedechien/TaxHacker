@@ -257,3 +257,23 @@ export async function updateFieldVisibilityAction(fieldCode: string, isVisible: 
     return { success: false, error: "Impossible de changer l’affichage du champ" }
   }
 }
+
+// erreur signalée sur une transaction : commentaire (null = pas d'erreur), rectifiée, transaction qui la corrige
+export async function erreurAction(
+  transactionId: string,
+  d: { erreur: string | null; corrigee: boolean; correctionId: string | null }
+) {
+  const user = await getCurrentUser()
+  await prisma.transaction.updateMany({
+    where: { id: transactionId, userId: user.id },
+    data: {
+      erreur: d.erreur === null ? null : d.erreur.trim(),
+      erreurCorrigee: d.erreur !== null && d.corrigee,
+      correctionId: d.erreur !== null && d.correctionId ? d.correctionId : null,
+    },
+  })
+  revalidatePath("/transactions")
+  revalidatePath(`/transactions/${transactionId}`)
+  revalidatePath("/releves")
+  return { ok: true }
+}

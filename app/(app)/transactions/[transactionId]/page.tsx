@@ -1,6 +1,9 @@
 import { FormTextarea } from "@/components/forms/simple"
 import TransactionEditForm from "@/components/transactions/edit"
 import TransactionFiles from "@/components/transactions/transaction-files"
+import { ErreurPanel } from "@/components/transactions/erreur"
+import { prisma } from "@/lib/db"
+import { formatCurrency } from "@/lib/utils"
 import { Card } from "@/components/ui/card"
 import { getCurrentUser } from "@/lib/auth"
 import { incompleteTransactionFields } from "@/lib/stats"
@@ -29,6 +32,14 @@ export default async function TransactionPage({ params }: { params: Promise<{ tr
   const fields = await getFields(user.id)
   const projects = await getProjects(user.id)
   const incompleteFields = incompleteTransactionFields(fields, transaction)
+  // ponytail: liste complète des transactions dans le menu ; recherche si elles deviennent des milliers
+  const toutes = await prisma.transaction.findMany({
+    where: { userId: user.id, id: { not: transactionId } },
+    select: { id: true, issuedAt: true, name: true, total: true, currencyCode: true, type: true, correctionId: true },
+    orderBy: { issuedAt: "desc" },
+  })
+  const libelle = (t: (typeof toutes)[number]) =>
+    `${t.issuedAt ? t.issuedAt.toLocaleDateString("fr-CH") : "sans date"} · ${t.type === "income" ? "▼" : "▲"} ${formatCurrency(t.total || 0, t.currencyCode || "CHF")} · ${t.name || "sans nom"}`
 
   return (
     <div className="flex flex-wrap flex-row items-start justify-center gap-4 max-w-6xl">
@@ -48,6 +59,17 @@ export default async function TransactionPage({ params }: { params: Promise<{ tr
           </div>
         )}
         <div className="w-full p-5">
+          <ErreurPanel
+            transactionId={transaction.id}
+            erreur={transaction.erreur}
+            corrigee={transaction.erreurCorrigee}
+            correctionId={transaction.correctionId}
+            autres={toutes.map((t) => ({ id: t.id, libelle: libelle(t) }))}
+            corrige={toutes
+              .filter((t) => t.correctionId === transaction.id)
+              .map((t) => ({ id: t.id, libelle: libelle(t) }))}
+          />
+          <div className="h-4" />
           <TransactionEditForm
             transaction={transaction}
             categories={categories}

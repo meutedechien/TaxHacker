@@ -32,6 +32,13 @@ export const standardFieldRenderers: Record<string, FieldRenderer> = {
     code: "name",
     classes: "font-medium min-w-[120px] max-w-[300px] overflow-hidden",
     sortable: true,
+    // ⚠ erreur signalée, ✔ erreur rectifiée (forme, pas seulement couleur)
+    formatValue: (t) => (
+      <>
+        {t.erreur !== null && <span title={t.erreur || "Erreur signalée"}>{t.erreurCorrigee ? "✔ " : "⚠ "}</span>}
+        {t.name}
+      </>
+    ),
   },
   merchant: {
     name: "Fournisseur",
