@@ -330,8 +330,11 @@ export default async function RelevesPage({
                                       {l.transaction.merchant || l.transaction.name || "Transaction"}
                                     </LienPiece>
                                     {l.transaction.erreur !== null && (
-                                      <span className="text-xs" title={l.transaction.erreur || "Erreur signalée"}>
-                                        {l.transaction.erreurCorrigee ? "✔ erreur rectifiée" : "⚠ erreur"}
+                                      <span
+                                        className="cursor-help whitespace-nowrap text-xs"
+                                        title={`${l.transaction.erreurCorrigee ? "Erreur rectifiée" : "Erreur signalée"}${l.transaction.erreur ? ` : ${l.transaction.erreur}` : ""}`}
+                                      >
+                                        {l.transaction.erreurCorrigee ? "⚠✔" : "⚠"}
                                       </span>
                                     )}
                                     <span className="text-xs text-muted-foreground">
