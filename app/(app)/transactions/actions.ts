@@ -1,5 +1,6 @@
 "use server"
 
+import { messageErreur } from "@/lib/utils"
 import { transactionFormSchema } from "@/forms/transactions"
 import { ActionState } from "@/lib/actions"
 import { getCurrentUser, isSubscriptionExpired } from "@/lib/auth"
@@ -38,7 +39,7 @@ export async function createTransactionAction(
     const validatedForm = transactionFormSchema.safeParse(Object.fromEntries(formData.entries()))
 
     if (!validatedForm.success) {
-      return { success: false, error: validatedForm.error.message }
+      return { success: false, error: messageErreur(validatedForm.error) }
     }
 
     const forceSave = formData.get("forceSave") === "true"
@@ -67,7 +68,7 @@ export async function createTransactionAction(
     return { success: true, data: newTransaction }
   } catch (error) {
     console.error("Failed to create transaction:", error)
-    return { success: false, error: "Impossible de créer la transaction" }
+    return { success: false, error: "Impossible de créer la transaction : " + messageErreur(error) }
   }
 }
 
@@ -81,7 +82,7 @@ export async function saveTransactionAction(
     const validatedForm = transactionFormSchema.safeParse(Object.fromEntries(formData.entries()))
 
     if (!validatedForm.success) {
-      return { success: false, error: validatedForm.error.message }
+      return { success: false, error: messageErreur(validatedForm.error) }
     }
 
     let transaction = await updateTransaction(transactionId, user.id, validatedForm.data)
@@ -98,7 +99,7 @@ export async function saveTransactionAction(
     return { success: true, data: transaction }
   } catch (error) {
     console.error("Failed to update transaction:", error)
-    return { success: false, error: "Impossible d’enregistrer la transaction" }
+    return { success: false, error: "Impossible d’enregistrer la transaction : " + messageErreur(error) }
   }
 }
 
@@ -118,7 +119,7 @@ export async function deleteTransactionAction(
     return { success: true, data: transaction }
   } catch (error) {
     console.error("Failed to delete transaction:", error)
-    return { success: false, error: "Impossible de supprimer la transaction" }
+    return { success: false, error: "Impossible de supprimer la transaction : " + messageErreur(error) }
   }
 }
 
@@ -228,7 +229,7 @@ export async function uploadTransactionFilesAction(formData: FormData): Promise<
     return { success: true }
   } catch (error) {
     console.error("Upload error:", error)
-    return { success: false, error: `Envoi du fichier raté : ${error}` }
+    return { success: false, error: `Envoi du fichier raté : ${messageErreur(error)}` }
   }
 }
 
@@ -240,7 +241,7 @@ export async function bulkDeleteTransactionsAction(transactionIds: string[]) {
     return { success: true }
   } catch (error) {
     console.error("Failed to delete transactions:", error)
-    return { success: false, error: "Impossible de supprimer les transactions" }
+    return { success: false, error: "Impossible de supprimer les transactions : " + messageErreur(error) }
   }
 }
 

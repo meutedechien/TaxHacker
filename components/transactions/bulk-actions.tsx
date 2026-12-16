@@ -1,5 +1,6 @@
 "use client"
 
+import { messageErreur } from "@/lib/utils"
 import { bulkDeleteTransactionsAction } from "@/app/(app)/transactions/actions"
 import { Button } from "@/components/ui/button"
 import { Trash2 } from "lucide-react"
@@ -26,7 +27,7 @@ export function BulkActionsMenu({ selectedIds, onActionComplete }: BulkActionsMe
       onActionComplete?.()
     } catch (error) {
       console.error("Failed to delete transactions:", error)
-      alert(`Suppression impossible : ${error}`)
+      alert(`Suppression impossible : ${messageErreur(error)}`)
     } finally {
       setIsLoading(false)
     }

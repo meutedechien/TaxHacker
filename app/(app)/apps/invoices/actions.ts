@@ -1,5 +1,6 @@
 "use server"
 
+import { messageErreur } from "@/lib/utils"
 import * as React from "react"
 import { getCurrentUser, isSubscriptionExpired } from "@/lib/auth"
 import {
@@ -361,7 +362,7 @@ export async function saveInvoiceAsTransactionAction(
     console.error("Failed to save invoice as transaction:", error)
     return {
       success: false,
-      error: `Facture non enregistrée : ${error}`,
+      error: `Facture non enregistrée : ${messageErreur(error)}`,
     }
   }
 }

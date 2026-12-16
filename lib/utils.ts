@@ -3,7 +3,27 @@ import { fr } from "date-fns/locale"
 import { clsx, type ClassValue } from "clsx"
 import slugify from "slugify"
 import { twMerge } from "tailwind-merge"
-import { violet, tomato, red, crimson, pink, plum, purple, indigo, blue, sky, cyan, teal, mint, grass, lime, yellow, amber, orange, brown } from "@radix-ui/colors"
+import {
+  violet,
+  tomato,
+  red,
+  crimson,
+  pink,
+  plum,
+  purple,
+  indigo,
+  blue,
+  sky,
+  cyan,
+  teal,
+  mint,
+  grass,
+  lime,
+  yellow,
+  amber,
+  orange,
+  brown,
+} from "@radix-ui/colors"
 
 // Dates en français partout (format "PPP", "MMM d"…)
 setDefaultOptions({ locale: fr })
@@ -165,4 +185,29 @@ export function formatPeriodLabel(period: string, date: Date): string {
       year: "numeric",
     })
   }
+}
+
+// Erreur technique (base de données, validation, disque…) → phrase compréhensible
+export function messageErreur(e: unknown): string {
+  const err = e as { code?: string; message?: string; issues?: { path: PropertyKey[]; message: string }[] }
+  const brut = err?.message ?? String(e)
+  if (err?.issues?.length)
+    return err.issues.map((i) => (i.path.length ? `« ${i.path.join(".")} » : ${i.message}` : i.message)).join(" ; ")
+  if (err?.code === "P2003" || /foreign key/i.test(brut)) {
+    if (/category/.test(brut)) return "la catégorie est vide ou n’existe plus : choisis-en une dans la liste"
+    if (/project/.test(brut)) return "le projet est vide ou n’existe plus : choisis-en un dans la liste"
+    if (/membre/.test(brut)) return "le membre choisi n’existe plus"
+    return "un élément lié (catégorie, projet…) n’existe plus ou est utilisé ailleurs"
+  }
+  if (err?.code === "P2002") return "cet élément existe déjà (même code ou même nom)"
+  if (err?.code === "P2025") return "élément introuvable : il a peut-être été supprimé, recharge la page"
+  if (err?.code === "ENOSPC") return "le disque du serveur est plein"
+  if (err?.code === "ENOENT") return "fichier introuvable sur le serveur"
+  if (/fetch failed|ECONNREFUSED|ETIMEDOUT/i.test(brut)) return "le service ne répond pas, réessaie dans un moment"
+  // sinon : la dernière ligne utile, sans la pile technique
+  const lignes = brut
+    .split("\n")
+    .map((l) => l.trim())
+    .filter((l) => l && !l.startsWith("at ") && !/invocation:?$/.test(l))
+  return (lignes[lignes.length - 1] || "erreur inconnue").slice(0, 200)
 }

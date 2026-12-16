@@ -1,5 +1,6 @@
 "use server"
 
+import { messageErreur } from "@/lib/utils"
 import { prisma } from "@/lib/db"
 import { envoyerTrie } from "@/lib/cloud"
 
@@ -36,7 +37,7 @@ export async function saveFileAsTransactionAction(
     const validatedForm = transactionFormSchema.safeParse(Object.fromEntries(formData.entries()))
 
     if (!validatedForm.success) {
-      return { success: false, error: validatedForm.error.message }
+      return { success: false, error: messageErreur(validatedForm.error) }
     }
 
     // Get the file record
@@ -104,7 +105,7 @@ export async function saveFileAsTransactionAction(
     return { success: true, data: transaction }
   } catch (error) {
     console.error("Failed to save transaction:", error)
-    return { success: false, error: `Enregistrement impossible : ${error}` }
+    return { success: false, error: `Enregistrement impossible : ${messageErreur(error)}` }
   }
 }
 
@@ -195,7 +196,7 @@ export async function splitFileIntoItemsAction(
     return { success: true }
   } catch (error) {
     console.error("Failed to split file into items:", error)
-    return { success: false, error: `Séparation impossible : ${error}` }
+    return { success: false, error: `Séparation impossible : ${messageErreur(error)}` }
   }
 }
 

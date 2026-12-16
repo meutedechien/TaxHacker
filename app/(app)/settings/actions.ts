@@ -13,7 +13,7 @@ import { ActionState } from "@/lib/actions"
 import { getCurrentUser } from "@/lib/auth"
 import config from "@/lib/config"
 import { uploadStaticImage } from "@/lib/uploads"
-import { codeFromName, randomHexColor } from "@/lib/utils"
+import { codeFromName, randomHexColor, messageErreur } from "@/lib/utils"
 import { createCategory, deleteCategory, updateCategory } from "@/models/categories"
 import { createCurrency, deleteCurrency, updateCurrency } from "@/models/currencies"
 import { createField, deleteField, updateField } from "@/models/fields"
@@ -34,7 +34,7 @@ export async function saveSettingsAction(
   const validatedForm = settingsFormSchema.safeParse(Object.fromEntries(formData))
 
   if (!validatedForm.success) {
-    return { success: false, error: validatedForm.error.message }
+    return { success: false, error: messageErreur(validatedForm.error) }
   }
 
   for (const key in validatedForm.data) {
@@ -76,7 +76,7 @@ export async function saveProfileAction(
   const validatedForm = userFormSchema.safeParse(Object.fromEntries(formData))
 
   if (!validatedForm.success) {
-    return { success: false, error: validatedForm.error.message }
+    return { success: false, error: messageErreur(validatedForm.error) }
   }
 
   // Upload avatar
@@ -129,7 +129,7 @@ export async function addProjectAction(data: Prisma.ProjectCreateInput) {
   const validatedForm = projectFormSchema.safeParse(data)
 
   if (!validatedForm.success) {
-    return { success: false, error: validatedForm.error.message }
+    return { success: false, error: messageErreur(validatedForm.error) }
   }
 
   const project = await createProject(user.id, {
@@ -149,7 +149,7 @@ export async function editProjectAction(code: string, data: Prisma.ProjectUpdate
   const validatedForm = projectFormSchema.safeParse(data)
 
   if (!validatedForm.success) {
-    return { success: false, error: validatedForm.error.message }
+    return { success: false, error: messageErreur(validatedForm.error) }
   }
 
   const project = await updateProject(user.id, code, {
@@ -179,7 +179,7 @@ export async function addCurrencyAction(data: Prisma.CurrencyCreateInput) {
   const validatedForm = currencyFormSchema.safeParse(data)
 
   if (!validatedForm.success) {
-    return { success: false, error: validatedForm.error.message }
+    return { success: false, error: messageErreur(validatedForm.error) }
   }
 
   const currency = await createCurrency(user.id, {
@@ -196,7 +196,7 @@ export async function editCurrencyAction(code: string, data: Prisma.CurrencyUpda
   const validatedForm = currencyFormSchema.safeParse(data)
 
   if (!validatedForm.success) {
-    return { success: false, error: validatedForm.error.message }
+    return { success: false, error: messageErreur(validatedForm.error) }
   }
 
   const currency = await updateCurrency(user.id, code, { name: validatedForm.data.name })
@@ -220,7 +220,7 @@ export async function addCategoryAction(data: Prisma.CategoryCreateInput) {
   const validatedForm = categoryFormSchema.safeParse(data)
 
   if (!validatedForm.success) {
-    return { success: false, error: validatedForm.error.message }
+    return { success: false, error: messageErreur(validatedForm.error) }
   }
 
   const code = codeFromName(validatedForm.data.name)
@@ -252,7 +252,7 @@ export async function editCategoryAction(code: string, data: Prisma.CategoryUpda
   const validatedForm = categoryFormSchema.safeParse(data)
 
   if (!validatedForm.success) {
-    return { success: false, error: validatedForm.error.message }
+    return { success: false, error: messageErreur(validatedForm.error) }
   }
 
   const category = await updateCategory(user.id, code, {
@@ -283,7 +283,7 @@ export async function addFieldAction(data: Prisma.FieldCreateInput) {
   const validatedForm = fieldFormSchema.safeParse(data)
 
   if (!validatedForm.success) {
-    return { success: false, error: validatedForm.error.message }
+    return { success: false, error: messageErreur(validatedForm.error) }
   }
 
   const field = await createField(user.id, {
@@ -306,7 +306,7 @@ export async function editFieldAction(code: string, data: Prisma.FieldUpdateInpu
   const validatedForm = fieldFormSchema.safeParse(data)
 
   if (!validatedForm.success) {
-    return { success: false, error: validatedForm.error.message }
+    return { success: false, error: messageErreur(validatedForm.error) }
   }
 
   const field = await updateField(user.id, code, {

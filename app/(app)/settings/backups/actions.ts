@@ -1,5 +1,6 @@
 "use server"
 
+import { messageErreur } from "@/lib/utils"
 import { ActionState } from "@/lib/actions"
 import { getCurrentUser } from "@/lib/auth"
 import { prisma } from "@/lib/db"
@@ -44,7 +45,7 @@ export async function restoreBackupAction(
     const fileData = Buffer.from(fileBuffer)
     zip = await JSZip.loadAsync(fileData)
   } catch (error) {
-    return { success: false, error: "Archive ZIP illisible : " + (error as Error).message }
+    return { success: false, error: "Archive ZIP illisible : " + messageErreur(error) }
   }
 
   // Check metadata and start restoring
@@ -173,7 +174,7 @@ export async function restoreBackupAction(
       console.error("Error restoring uploaded files:", error)
       return {
         success: false,
-        error: `Erreur en restaurant les pièces jointes : ${error instanceof Error ? error.message : String(error)}`,
+        error: `Erreur en restaurant les pièces jointes : ${messageErreur(error)}`,
       }
     }
 
@@ -182,7 +183,7 @@ export async function restoreBackupAction(
     console.error("Error restoring from backup:", error)
     return {
       success: false,
-      error: `Erreur de restauration : ${error instanceof Error ? error.message : String(error)}`,
+      error: `Erreur de restauration : ${messageErreur(error)}`,
     }
   }
 }
