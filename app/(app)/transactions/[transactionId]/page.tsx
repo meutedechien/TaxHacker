@@ -30,7 +30,8 @@ export default async function TransactionPage({ params }: { params: Promise<{ tr
   const fields = await getFields(user.id)
   const projects = await getProjects(user.id)
   const incompleteFields = incompleteTransactionFields(fields, transaction)
-  const toutes = (await listeCourte(user.id)).filter((t) => t.id !== transactionId)
+  const liste = await listeCourte(user.id)
+  const toutes = liste.filter((t) => t.id !== transactionId)
 
   return (
     <div className="flex flex-wrap flex-row items-start justify-center gap-4 max-w-6xl">
@@ -56,6 +57,7 @@ export default async function TransactionPage({ params }: { params: Promise<{ tr
             corrigee={transaction.erreurCorrigee}
             correctionId={transaction.correctionId}
             autres={toutes}
+            moi={liste.find((t) => t.id === transactionId)}
             corrige={toutes.filter((t) => t.correctionId === transaction.id)}
           />
           <div className="h-4" />

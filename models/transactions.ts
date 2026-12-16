@@ -279,6 +279,8 @@ export async function listeCourte(userId: string) {
   return t.map((x) => ({
     id: x.id,
     correctionId: x.correctionId,
+    total: x.total || 0,
+    date: x.issuedAt ? x.issuedAt.toISOString() : null,
     libelle: `${x.issuedAt ? x.issuedAt.toLocaleDateString("fr-CH") : "sans date"} · ${x.type === "income" ? "▼" : "▲"} ${((x.total || 0) / 100).toFixed(2)} ${x.currencyCode || "CHF"} · ${x.name || "sans nom"}`,
   }))
 }

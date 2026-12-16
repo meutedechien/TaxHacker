@@ -65,7 +65,7 @@ export function Visionneuse({
   pieces: Piece[]
   categories: Choix
   projets: Choix
-  toutes?: { id: string; libelle: string; correctionId: string | null }[]
+  toutes?: { id: string; libelle: string; correctionId: string | null; total: number; date: string | null }[]
 }) {
   const [id, setId] = useState<string | null>(null)
   const i = pieces.findIndex((p) => p.cle === id)
@@ -279,6 +279,14 @@ export function Visionneuse({
                   corrigee={!!t?.erreurCorrigee}
                   correctionId={t?.correctionId ?? null}
                   autres={toutes.filter((x) => x.id !== t?.id)}
+                  moi={
+                    toutes.find((x) => x.id === t?.id) ?? {
+                      id: p.cle,
+                      libelle: "",
+                      total: Math.abs(p.montant),
+                      date: p.date,
+                    }
+                  }
                   corrige={t ? toutes.filter((x) => x.correctionId === t.id) : []}
                 />
               </div>

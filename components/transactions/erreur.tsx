@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { useState, useTransition } from "react"
 
-type Autre = { id: string; libelle: string }
+type Autre = { id: string; libelle: string; total?: number; date?: string | null }
 
 // ⚠ Erreur : signaler une erreur, la commenter, la lier à la transaction qui la corrige, la marquer rectifiée
 export function ErreurPanel({
@@ -16,6 +16,7 @@ export function ErreurPanel({
   correctionId,
   autres,
   corrige,
+  moi,
 }: {
   transactionId: string | null // null : ligne du relevé pas encore transformée en transaction
   ligneId?: string | null
@@ -24,12 +25,30 @@ export function ErreurPanel({
   correctionId: string | null
   autres: Autre[] // transactions qu'on peut choisir comme correction
   corrige: Autre[] // transactions dont celle-ci est la correction
+  moi?: Autre // celle-ci (montant, date) pour proposer les corrections probables
 }) {
   const [actif, setActif] = useState(erreur !== null)
   const [texte, setTexte] = useState(erreur || "")
   const [ok, setOk] = useState(corrigee)
   const [lien, setLien] = useState(correctionId || "")
   const [message, setMessage] = useState("")
+  const [recherche, setRecherche] = useState("")
+  const choisie = autres.find((a) => a.id === lien)
+  // même montant (au centime), à moins de 90 jours de celle-ci
+  const ici = moi
+  const suggestions = autres
+    .filter(
+      (a) =>
+        ici?.total &&
+        a.total === ici.total &&
+        a.date &&
+        ici.date &&
+        Math.abs(new Date(a.date).getTime() - new Date(ici.date).getTime()) < 90 * 86400000
+    )
+    .slice(0, 5)
+  // chaque mot tapé doit se trouver dans « date · montant · nom » (sans tenir compte des majuscules)
+  const mots = recherche.toLowerCase().split(/\s+/).filter(Boolean)
+  const trouvees = autres.filter((a) => mots.every((m) => a.libelle.toLowerCase().includes(m))).slice(0, 30)
   const [enCours, demarrer] = useTransition()
   const enregistrer = (signalee = actif) =>
     demarrer(async () => {
@@ -77,21 +96,59 @@ export function ErreurPanel({
             value={texte}
             onChange={(e) => setTexte(e.target.value)}
           />
-          <label className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1">
             Corrigée par la transaction :
-            <select
-              className="rounded-md border bg-background p-2"
-              value={lien}
-              onChange={(e) => setLien(e.target.value)}
-            >
-              <option value="">— aucune (pas encore, ou pas besoin) —</option>
-              {autres.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.libelle}
-                </option>
-              ))}
-            </select>
-          </label>
+            {choisie ? (
+              <span className="flex items-center gap-2 rounded-md border p-2">
+                ✔ <span className="flex-1">{choisie.libelle}</span>
+                <button type="button" title="Retirer" onClick={() => setLien("")}>
+                  ✖
+                </button>
+              </span>
+            ) : (
+              <>
+                {suggestions.length > 0 && (
+                  <span className="flex flex-col gap-1">
+                    <span className="text-xs text-muted-foreground">Même montant, à moins de 3 mois :</span>
+                    {suggestions.map((a) => (
+                      <button
+                        key={a.id}
+                        type="button"
+                        className="text-left hover:underline"
+                        onClick={() => setLien(a.id)}
+                      >
+                        › {a.libelle}
+                      </button>
+                    ))}
+                  </span>
+                )}
+                <input
+                  className="rounded-md border bg-background p-2"
+                  placeholder="Chercher : montant, nom ou date (ex. 115, Natural, 03.2025)"
+                  value={recherche}
+                  onChange={(e) => setRecherche(e.target.value)}
+                />
+                {recherche.trim() && (
+                  <span className="flex max-h-48 flex-col gap-1 overflow-y-auto">
+                    {trouvees.length === 0 && <span className="text-muted-foreground">Rien trouvé</span>}
+                    {trouvees.map((a) => (
+                      <button
+                        key={a.id}
+                        type="button"
+                        className="text-left hover:underline"
+                        onClick={() => {
+                          setLien(a.id)
+                          setRecherche("")
+                        }}
+                      >
+                        › {a.libelle}
+                      </button>
+                    ))}
+                  </span>
+                )}
+              </>
+            )}
+          </div>
           {lien && (
             <Link href={`/transactions/${lien}`} className="underline">
               › Voir la transaction de correction
