@@ -8,6 +8,7 @@ import { useState } from "react"
 
 export function FilePreview({ file }: { file: File }) {
   const [isEnlarged, setIsEnlarged] = useState(false)
+  const [pages, setPages] = useState(1)
 
   const fileSize =
     file.metadata && typeof file.metadata === "object" && "size" in file.metadata ? Number(file.metadata.size) : 0
@@ -22,15 +23,30 @@ export function FilePreview({ file }: { file: File }) {
             width={300}
             height={400}
             loading="lazy"
-            className={`${
-              isEnlarged
-                ? "fixed inset-0 z-50 m-auto w-screen h-screen object-contain cursor-zoom-out"
-                : "w-full h-full object-contain cursor-zoom-in"
-            }`}
-            onClick={() => setIsEnlarged(!isEnlarged)}
+            className="w-full h-full object-contain cursor-zoom-in"
+            onClick={() => setIsEnlarged(true)}
           />
           {isEnlarged && (
-            <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40" onClick={() => setIsEnlarged(false)} />
+            // toutes les pages l'une sous l'autre ; la page suivante n'apparaît que si la précédente existe
+            <div
+              className="fixed inset-0 z-50 flex cursor-zoom-out flex-col items-center gap-4 overflow-y-auto bg-black/60 p-4 backdrop-blur-sm"
+              onClick={() => setIsEnlarged(false)}
+            >
+              {Array.from({ length: pages }, (_, i) => (
+                <figure key={i} className="flex flex-col items-center gap-1">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- pages de l'aperçu, chargées à la suite */}
+                  <img
+                    src={`/files/preview/${file.id}?page=${i + 1}`}
+                    alt={`${file.filename}, page ${i + 1}`}
+                    className="max-w-[95vw] bg-white object-contain"
+                    style={{ maxHeight: "92vh" }}
+                    onLoad={() => setPages((n) => (n === i + 1 && n < 20 ? n + 1 : n))}
+                    onError={(e) => (e.currentTarget.parentElement!.style.display = "none")}
+                  />
+                  <figcaption className="text-xs text-white">Page {i + 1}</figcaption>
+                </figure>
+              ))}
+            </div>
           )}
         </div>
         <div className="flex flex-col gap-2 mt-2 overflow-hidden">

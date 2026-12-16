@@ -3,6 +3,8 @@
 import * as React from "react"
 import { getCurrentUser, isSubscriptionExpired } from "@/lib/auth"
 import {
+  fullPathForFile,
+  getUserPreviewsDirectory,
   getTransactionFileUploadPath,
   getUserUploadsDirectory,
   isEnoughStorageToUploadFile,
@@ -22,7 +24,7 @@ import {
 import { Transaction, User } from "@/prisma/client"
 import { renderToBuffer } from "@react-pdf/renderer"
 import { randomUUID } from "crypto"
-import { mkdir, writeFile } from "fs/promises"
+import { mkdir, readdir, rm, writeFile } from "fs/promises"
 import { revalidatePath } from "next/cache"
 import path from "path"
 import { fromBuffer } from "pdf2pic"
@@ -152,15 +154,98 @@ export async function carnetClientAction(texte: string, oublier = false) {
   return { success: true }
 }
 
-export async function modifierDevisAction(id: string, changement: { facture?: string; supprimer?: boolean }) {
+export async function modifierDevisAction(
+  id: string,
+  changement: { facture?: string; supprimer?: boolean },
+  registre: "devis" | "factures" = "devis"
+) {
   const user = await getCurrentUser()
   const appData = (await getAppData(user, "invoices")) as InvoiceAppData | null
-  if (!appData?.devis) return { success: false }
+  if (!appData?.[registre]) return { success: false }
   const liste = changement.supprimer
-    ? appData.devis.filter((d) => d.id !== id)
-    : appData.devis.map((d) => (d.id === id ? { ...d, ...changement } : d))
-  await setAppData(user, "invoices", { ...appData, devis: liste })
+    ? appData[registre]!.filter((d) => d.id !== id)
+    : appData[registre]!.map((d) => (d.id === id ? { ...d, ...changement } : d))
+  await setAppData(user, "invoices", { ...appData, [registre]: liste })
   revalidatePath("/apps/invoices")
+  return { success: true }
+}
+
+const totalFacture = (f: InvoiceFormData) => {
+  const sous = f.items.reduce((s, i) => s + i.subtotal, 0)
+  const taxes = f.additionalTaxes.reduce((s, t) => s + t.amount, 0)
+  const frais = f.additionalFees.reduce((s, x) => s + x.amount, 0)
+  return (f.taxIncluded ? sous : sous + taxes) + frais
+}
+
+const nomTransaction = (f: InvoiceFormData, sens: "recette" | "note_de_frais") =>
+  `${sens === "note_de_frais" ? "Note de frais" : "Facture"} n° ${f.invoiceNumber || "sans numéro"}${f.objet ? " · " + f.objet : ""}`
+
+// registre des factures : le formulaire (sans l'image QR, refaite à chaque fois) pour pouvoir la rouvrir
+async function inscrireFacture(
+  user: User,
+  formData: InvoiceFormData,
+  transactionId: string,
+  fileId: string,
+  sens: "recette" | "note_de_frais"
+) {
+  const appData = ((await getAppData(user, "invoices")) as InvoiceAppData | null) || { templates: [] }
+  const entree: DevisEnregistre = {
+    id: transactionId,
+    numero: formData.invoiceNumber,
+    client:
+      ((sens === "note_de_frais" ? formData.companyDetails : formData.billTo).split("\n")[0] || "—") +
+      (formData.objet ? " · " + formData.objet : ""),
+    date: formData.date,
+    total: totalFacture(formData),
+    formData: { ...formData, qrBillImage: undefined },
+    transactionId,
+    fileId,
+    sens,
+  }
+  await setAppData(user, "invoices", {
+    ...appData,
+    factures: [entree, ...(appData.factures || []).filter((f) => f.id !== transactionId)],
+  })
+}
+
+// facture rouverte depuis le registre : même transaction, PDF réécrit à la même place
+export async function mettreAJourFactureAction(
+  id: string,
+  formData: InvoiceFormData,
+  sens: "recette" | "note_de_frais"
+): Promise<{ success: boolean; error?: string }> {
+  const user = await getCurrentUser()
+  const appData = (await getAppData(user, "invoices")) as InvoiceAppData | null
+  const entree = appData?.factures?.find((f) => f.id === id)
+  const file = entree?.fileId ? await prisma.file.findFirst({ where: { id: entree.fileId, userId: user.id } }) : null
+  const transaction = await prisma.transaction.findFirst({ where: { id, userId: user.id } })
+  if (!entree || !file || !transaction) return { success: false, error: "La transaction ou son PDF n’existe plus." }
+
+  const pdf = await generateInvoicePDF(formData)
+  await writeFile(fullPathForFile(user, file), pdf)
+  await prisma.file.update({
+    where: { id: file.id },
+    data: { metadata: { ...((file.metadata as object) || {}), size: pdf.length, lastModified: Date.now() } },
+  })
+  // aperçus en cache (<uuid>.<page>.<ext>) : à refaire
+  const dossier = getUserPreviewsDirectory(user)
+  const base = path.basename(file.path, path.extname(file.path)) + "."
+  for (const n of await readdir(dossier).catch(() => [] as string[]))
+    if (n.startsWith(base)) await rm(path.join(dossier, n), { force: true })
+
+  await prisma.transaction.update({
+    where: { id },
+    data: {
+      name: nomTransaction(formData, sens),
+      merchant: (sens === "note_de_frais" ? formData.companyDetails : formData.billTo).split("\n")[0],
+      total: Math.round(totalFacture(formData) * 100),
+      currencyCode: formData.currency,
+      issuedAt: new Date(formData.date),
+    },
+  })
+  await inscrireFacture(user, formData, id, file.id, sens)
+  revalidatePath("/apps/invoices")
+  revalidatePath("/transactions")
   return { success: true }
 }
 
@@ -193,7 +278,7 @@ export async function saveInvoiceAsTransactionAction(
 
     // Create transaction
     const rawTransactionData: TransactionData = {
-      name: `${sens === "note_de_frais" ? "Note de frais" : "Facture"} n° ${formData.invoiceNumber || "sans numéro"}${formData.objet ? " · " + formData.objet : ""}`,
+      name: nomTransaction(formData, sens),
       merchant: `${(sens === "note_de_frais" ? formData.companyDetails : formData.billTo).split("\n")[0]}`,
       total: totalAmount * 100,
       currencyCode: formData.currency,
@@ -267,6 +352,7 @@ export async function saveInvoiceAsTransactionAction(
 
     // Update transaction with the file ID
     await updateTransactionFiles(transaction.id, user.id, [fileRecord.id])
+    await inscrireFacture(user, formData, transaction.id, fileRecord.id, sens)
 
     revalidatePath("/transactions")
 

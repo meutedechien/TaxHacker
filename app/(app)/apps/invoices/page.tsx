@@ -16,11 +16,16 @@ export type DevisEnregistre = {
   total: number
   facture?: string // date à laquelle il a été transformé en facture
   formData: InvoiceFormData
+  // factures enregistrées : la transaction et son PDF, réécrits quand on modifie la facture
+  transactionId?: string
+  fileId?: string
+  sens?: "recette" | "note_de_frais"
 }
 
 export type InvoiceAppData = {
   templates: InvoiceTemplate[]
   devis?: DevisEnregistre[]
+  factures?: DevisEnregistre[]
   clients?: string[] // carnet : texte complet « Pour / Facturé à », mémorisé à chaque enregistrement
 }
 

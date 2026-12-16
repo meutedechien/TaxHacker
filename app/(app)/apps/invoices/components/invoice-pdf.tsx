@@ -82,31 +82,30 @@ const styles = StyleSheet.create({
     backgroundColor: "#ffffff",
   },
   header: {
-    marginBottom: 30,
     position: "relative",
   },
   headerContent: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "flex-start",
-    marginBottom: 30,
+    marginBottom: 14,
   },
   headerLeft: {
     flex: 1,
   },
   headerRight: {
-    width: 180,
-    height: 80,
+    width: 160,
+    height: 60,
     alignItems: "flex-end",
   },
   title: {
-    fontSize: 28,
-    marginBottom: 10,
+    fontSize: 22,
+    marginBottom: 4,
     fontWeight: "extrabold",
     color: "#000000",
   },
   subtitle: {
-    fontSize: 13,
+    fontSize: 11,
     color: "#666666",
   },
   contact: {
@@ -114,12 +113,12 @@ const styles = StyleSheet.create({
     lineHeight: 1.4,
     color: "#374151",
     textAlign: "right",
-    marginTop: 16,
+    marginTop: 8,
   },
   objet: {
-    fontSize: 15,
+    fontSize: 13,
     fontWeight: "semibold",
-    marginTop: 8,
+    marginTop: 4,
     color: "#000000",
   },
   logo: {
@@ -130,54 +129,44 @@ const styles = StyleSheet.create({
   companyDetails: {
     flexDirection: "row",
     justifyContent: "space-between",
-    marginBottom: 30,
+    marginBottom: 16,
   },
   companySection: {
     flex: 1,
-    marginRight: 30,
+    marginRight: 16,
   },
   sectionLabel: {
-    fontSize: 12,
+    fontSize: 10,
     fontWeight: "bold",
-    marginBottom: 8,
+    marginBottom: 4,
     color: "#000000",
   },
   sectionContent: {
-    fontSize: 12,
+    fontSize: 10,
     lineHeight: 1.3,
     color: "#000000",
   },
-  datesAndCurrency: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "flex-end",
-    marginBottom: 30,
-  },
-  dateGroup: {
-    flexDirection: "row",
-    gap: 20,
-  },
   dateItem: {
-    marginRight: 20,
+    marginBottom: 6,
   },
   dateLabel: {
-    fontSize: 12,
+    fontSize: 10,
     fontWeight: "bold",
-    marginBottom: 8,
+    marginBottom: 2,
     color: "#000000",
   },
   dateValue: {
-    fontSize: 12,
+    fontSize: 10,
     color: "#000000",
   },
   itemsTable: {
-    marginBottom: 30,
+    marginBottom: 14,
   },
   tableHeader: {
     flexDirection: "row",
     borderBottomWidth: 1,
     borderBottomColor: "#E5E7EB",
-    paddingVertical: 8,
+    paddingVertical: 5,
     backgroundColor: "#F9FAFB",
     textTransform: "uppercase",
   },
@@ -185,7 +174,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     borderBottomWidth: 1,
     borderBottomColor: "#E5E7EB",
-    paddingVertical: 8,
+    paddingVertical: 5,
   },
   colDescription: {
     flex: 2,
@@ -207,25 +196,25 @@ const styles = StyleSheet.create({
     textAlign: "right",
   },
   colHeader: {
-    fontSize: 10,
+    fontSize: 8,
     fontWeight: "bold",
     color: "#6B7280",
   },
   colValue: {
-    fontSize: 12,
+    fontSize: 10,
     color: "#000000",
   },
   colName: {
     fontWeight: "semibold",
   },
   itemSubtitle: {
-    fontSize: 10,
+    fontSize: 8.5,
     color: "#6B7280",
     marginTop: 2,
   },
   notes: {
-    marginBottom: 30,
-    fontSize: 12,
+    marginBottom: 12,
+    fontSize: 10,
   },
   notesLabel: {
     fontWeight: "bold",
@@ -242,11 +231,11 @@ const styles = StyleSheet.create({
     marginBottom: 5,
   },
   summaryLabel: {
-    fontSize: 12,
+    fontSize: 10,
     color: "#4B5563",
   },
   summaryValue: {
-    fontSize: 12,
+    fontSize: 10,
     color: "#000000",
   },
   taxRow: {
@@ -257,18 +246,18 @@ const styles = StyleSheet.create({
   totalRow: {
     flexDirection: "row",
     justifyContent: "space-between",
-    marginTop: 10,
-    paddingTop: 10,
+    marginTop: 6,
+    paddingTop: 6,
     borderTopWidth: 1,
     borderTopColor: "#000000",
   },
   totalLabel: {
-    fontSize: 14,
+    fontSize: 12,
     fontWeight: "bold",
     color: "#000000",
   },
   totalValue: {
-    fontSize: 14,
+    fontSize: 12,
     fontWeight: "bold",
     color: "#000000",
   },
@@ -310,7 +299,7 @@ export function InvoicePDF({ data }: { data: InvoiceFormData }): ReactElement {
               {data.objet ? <Text style={styles.objet}>{data.objet}</Text> : null}
             </View>
             {(data.businessLogo || data.contact) && (
-              <View style={{ width: 180, alignItems: "flex-end" }}>
+              <View style={{ width: 160, alignItems: "flex-end" }}>
                 {data.businessLogo && (
                   <View style={styles.headerRight}>
                     {/* eslint-disable-next-line jsx-a11y/alt-text -- react-pdf's Image has no alt prop, this isn't an HTML img */}
@@ -333,11 +322,8 @@ export function InvoicePDF({ data }: { data: InvoiceFormData }): ReactElement {
             <Text style={styles.sectionLabel}>{data.billToLabel}</Text>
             <Text style={styles.sectionContent}>{data.billTo}</Text>
           </View>
-        </View>
-
-        {/* Dates and Currency */}
-        <View style={styles.datesAndCurrency}>
-          <View style={styles.dateGroup}>
+          {/* dates sur la même ligne, pour garder la facture et le QR sur une page */}
+          <View style={{ width: 100 }}>
             <View style={styles.dateItem}>
               <Text style={styles.dateLabel}>{data.issueDateLabel}</Text>
               <Text style={styles.dateValue}>{formatDate(data.date, "dd.MM.yyyy")}</Text>

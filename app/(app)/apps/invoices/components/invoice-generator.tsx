@@ -15,6 +15,7 @@ import {
   deleteTemplateAction,
   enregistrerDevisAction,
   modifierDevisAction,
+  mettreAJourFactureAction,
   preparerPieceAction,
   lirePieceAction,
   carnetClientAction,
@@ -127,6 +128,7 @@ export function InvoiceGenerator({
   const [isSavingTransaction, setIsSavingTransaction] = useState(false)
   const [sens, setSens] = useState<"recette" | "note_de_frais">("recette")
   const [devisId, setDevisId] = useState<string | null>(null) // devis rouvert depuis le registre
+  const [factureId, setFactureId] = useState<string | null>(null) // facture rouverte : sa transaction
   const [message, setMessage] = useState("")
   const [ajoutPiece, setAjoutPiece] = useState(false)
   const [survolAnnexe, setSurvolAnnexe] = useState(false)
@@ -180,6 +182,7 @@ export function InvoiceGenerator({
     if (template) {
       setSelectedTemplate(templateName)
       setDevisId(null)
+      setFactureId(null)
       setMessage("")
       dispatch({
         type: "SET_FORM",
@@ -295,6 +298,12 @@ export function InvoiceGenerator({
         alert((err as Error).message)
         return
       }
+      if (factureId) {
+        const r = await mettreAJourFactureAction(factureId, withQr, sens)
+        setMessage(r.success ? "✔ Facture mise à jour (transaction et PDF)" : "✖ " + r.error)
+        if (r.success) router.refresh()
+        return
+      }
       const result = await saveInvoiceAsTransactionAction(withQr, false, sens)
       if (result.success && sens === "recette") await carnetClientAction(formData.billTo)
       if (result.success && result.data?.id) {
@@ -331,10 +340,22 @@ export function InvoiceGenerator({
     router.refresh()
   }
 
+  const ouvrirFacture = (f: DevisEnregistre) => {
+    setSelectedTemplate("Par défaut")
+    setVue("editeur")
+    setDevisId(null)
+    setFactureId(f.id)
+    setSens(f.sens || "recette")
+    setMessage("")
+    dispatch({ type: "SET_FORM", payload: f.formData })
+    window.scrollTo({ top: 0, behavior: "smooth" })
+  }
+
   const ouvrirDevis = (d: DevisEnregistre) => {
     setSelectedTemplate("Devis")
     setVue("editeur")
     setDevisId(d.id)
+    setFactureId(null)
     setMessage("")
     dispatch({ type: "SET_FORM", payload: d.formData })
     window.scrollTo({ top: 0, behavior: "smooth" })
@@ -363,6 +384,7 @@ export function InvoiceGenerator({
     setSelectedTemplate(templates[0].name)
     setVue("editeur")
     setDevisId(null)
+    setFactureId(null)
     setSens("recette")
     setMessage(`Facture créée depuis le devis ${d.numero} : vérifie, puis télécharge ou enregistre-la.`)
     await modifierDevisAction(d.id, { facture: format(new Date(), "yyyy-MM-dd") })
@@ -378,7 +400,7 @@ export function InvoiceGenerator({
           { cle: "Par défaut", label: "📄 Créer une facture" },
           { cle: "Devis", label: "📝 Créer un devis" },
         ].map((b) => {
-          const actif = vue === "editeur" && selectedTemplate === b.cle && !devisId
+          const actif = vue === "editeur" && selectedTemplate === b.cle && !devisId && !factureId
           return (
             <Button
               key={b.cle}
@@ -401,7 +423,8 @@ export function InvoiceGenerator({
           className="text-base"
           onClick={() => setVue("registre")}
         >
-          {vue === "registre" && "✔ "}📋 Registre des devis ({appData?.devis?.length || 0})
+          {vue === "registre" && "✔ "}📋 Registre ({appData?.factures?.length || 0} factures ·{" "}
+          {appData?.devis?.length || 0} devis)
         </Button>
       </div>
 
@@ -613,7 +636,7 @@ export function InvoiceGenerator({
                   ) : (
                     <>
                       <Save className="mr-2" />
-                      Enregistrer
+                      {factureId ? "Mettre à jour la facture" : "Enregistrer"}
                     </>
                   )}
                 </Button>
@@ -624,9 +647,69 @@ export function InvoiceGenerator({
         </div>
       )}
 
+      {/* Registre des factures */}
+      {vue === "registre" && (
+        <section className="flex flex-col gap-2">
+          <h3 className="text-lg font-semibold">Factures</h3>
+          {!appData?.factures?.length ? (
+            <p className="text-sm text-muted-foreground">
+              Aucune facture enregistrée ici (celles d’avant cette mise à jour n’y sont pas).
+            </p>
+          ) : (
+            <table className="w-full max-w-4xl text-sm">
+              <thead className="text-left text-muted-foreground">
+                <tr>
+                  <th className="p-2">N°</th>
+                  <th className="p-2">Client</th>
+                  <th className="p-2">Date</th>
+                  <th className="p-2 text-right">Total</th>
+                  <th className="p-2"></th>
+                </tr>
+              </thead>
+              <tbody>
+                {appData.factures.map((f) => (
+                  <tr key={f.id} className={`border-t ${factureId === f.id ? "bg-muted" : ""}`}>
+                    <td className="p-2 font-medium">
+                      {f.sens === "note_de_frais" ? "▲ " : "▼ "}
+                      {f.numero}
+                    </td>
+                    <td className="p-2">{f.client}</td>
+                    <td className="p-2">{format(new Date(f.date), "dd.MM.yyyy")}</td>
+                    <td className="p-2 text-right">{formatCurrency(f.total * 100, f.formData.currency)}</td>
+                    <td className="p-2">
+                      <span className="flex flex-wrap justify-end gap-2">
+                        <Button size="sm" variant="outline" onClick={() => ouvrirFacture(f)}>
+                          Ouvrir et modifier
+                        </Button>
+                        <Button size="sm" variant="ghost" onClick={() => router.push(`/transactions/${f.id}`)}>
+                          › Transaction
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          title="Retirer du registre (la transaction reste)"
+                          onClick={async () => {
+                            if (!confirm(`Retirer la facture ${f.numero} du registre ? La transaction reste.`)) return
+                            await modifierDevisAction(f.id, { supprimer: true }, "factures")
+                            router.refresh()
+                          }}
+                        >
+                          <X />
+                        </Button>
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </section>
+      )}
+
       {/* Registre des devis */}
       {vue === "registre" && (
         <section className="flex flex-col gap-2">
+          <h3 className="text-lg font-semibold">Devis</h3>
           {!appData?.devis?.length ? (
             <p className="text-sm text-muted-foreground">
               Aucun devis enregistré. Clique « 📝 Créer un devis », puis « Enregistrer le devis ».

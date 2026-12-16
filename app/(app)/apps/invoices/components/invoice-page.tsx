@@ -159,7 +159,8 @@ const ItemRow = memo(function ItemRow({
             type="number"
             min="0"
             step={item.unite ? "0.1" : "1"}
-            value={item.quantity}
+            value={item.quantity || ""}
+            placeholder="0"
             onChange={(e) => onChange(index, "quantity", Number(e.target.value))}
             className="w-full text-right"
             required
@@ -170,7 +171,8 @@ const ItemRow = memo(function ItemRow({
           <FormInput
             type="number"
             step="0.01"
-            value={item.unitPrice}
+            value={item.unitPrice || ""}
+            placeholder="0"
             onChange={(e) => onChange(index, "unitPrice", Number(e.target.value))}
             className="w-full text-right"
             required
@@ -312,13 +314,13 @@ export function InvoicePage({ invoiceData, dispatch, currencies }: InvoicePagePr
       {/* Gradient Background */}
 
       {/* Invoice Header */}
-      <div className="flex flex-col sm:flex-row gap-4 sm:gap-8 justify-between items-start mb-8 relative">
+      <div className="flex flex-col sm:flex-row gap-4 sm:gap-8 justify-between items-start mb-4 relative">
         <div className="w-full flex flex-col space-y-2">
           <ShadyFormInput
             type="text"
             value={invoiceData.title}
             onChange={(e) => dispatch({ type: "UPDATE_FIELD", field: "title", value: e.target.value })}
-            className="text-2xl sm:text-4xl font-extrabold"
+            className="text-2xl sm:text-3xl font-extrabold"
             placeholder="FACTURE"
             required
           />
@@ -339,7 +341,7 @@ export function InvoicePage({ invoiceData, dispatch, currencies }: InvoicePagePr
         <div className="flex flex-col items-end gap-2 mt-4 sm:mt-0">
           <FormAvatar
             name="businessLogo"
-            className="w-[120px] h-[60px] sm:w-[220px] sm:h-[100px]"
+            className="w-[120px] h-[60px] sm:w-[200px] sm:h-[75px]"
             defaultValue={invoiceData.businessLogo || ""}
             onChange={(e) => {
               const file = e.target.files?.[0]
@@ -362,7 +364,7 @@ export function InvoicePage({ invoiceData, dispatch, currencies }: InvoicePagePr
       </div>
 
       {/* Company and Bill To */}
-      <div className="relative grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-8 mb-8">
+      <div className="relative grid grid-cols-1 sm:grid-cols-[1fr_1fr_150px] gap-4 sm:gap-6 mb-6">
         <div className="flex flex-col gap-1">
           <ShadyFormInput
             type="text"
@@ -393,11 +395,8 @@ export function InvoicePage({ invoiceData, dispatch, currencies }: InvoicePagePr
             required
           />
         </div>
-      </div>
-
-      <div className="relative flex flex-col sm:flex-row items-start sm:items-end justify-between mb-8 gap-4">
-        <div className="flex flex-row items-center gap-4 w-full sm:w-auto">
-          <div className="flex flex-col gap-1 w-full">
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-1">
             <ShadyFormInput
               type="text"
               value={invoiceData.issueDateLabel}
@@ -408,12 +407,10 @@ export function InvoicePage({ invoiceData, dispatch, currencies }: InvoicePagePr
               type="date"
               value={invoiceData.date}
               onChange={(e) => dispatch({ type: "UPDATE_FIELD", field: "date", value: e.target.value })}
-              className="w-full border-b border-gray-300 py-1"
               required
             />
           </div>
-
-          <div className="flex flex-col gap-1 w-full">
+          <div className="flex flex-col gap-1">
             <ShadyFormInput
               type="text"
               value={invoiceData.dueDateLabel}
@@ -427,9 +424,6 @@ export function InvoicePage({ invoiceData, dispatch, currencies }: InvoicePagePr
               required
             />
           </div>
-        </div>
-
-        <div className="w-full sm:w-auto flex justify-end">
           <FormSelectCurrency
             currencies={currencies}
             value={invoiceData.currency}
