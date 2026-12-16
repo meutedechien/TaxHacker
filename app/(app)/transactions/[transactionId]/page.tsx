@@ -51,15 +51,17 @@ export default async function TransactionPage({ params }: { params: Promise<{ tr
           </div>
         )}
         <div className="w-full p-5">
-          <ErreurPanel
-            transactionId={transaction.id}
-            erreur={transaction.erreur}
-            corrigee={transaction.erreurCorrigee}
-            correctionId={transaction.correctionId}
-            autres={toutes}
-            moi={liste.find((t) => t.id === transactionId)}
-            corrige={toutes.filter((t) => t.correctionId === transaction.id)}
-          />
+          <div className="flex flex-wrap items-center gap-2">
+            <ErreurPanel
+              transactionId={transaction.id}
+              erreur={transaction.erreur}
+              corrigee={transaction.erreurCorrigee}
+              correctionId={transaction.correctionId}
+              autres={toutes}
+              moi={liste.find((t) => t.id === transactionId)}
+              corrige={toutes.filter((t) => t.correctionId === transaction.id)}
+            />
+          </div>
           <div className="h-4" />
           <TransactionEditForm
             transaction={transaction}

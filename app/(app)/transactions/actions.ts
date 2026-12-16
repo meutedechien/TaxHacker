@@ -270,6 +270,8 @@ export async function erreurAction(
   if (!transactionId && ligneId)
     transactionId = await transactionDepuisLigne(user.id, ligneId, "erreur signalée depuis le relevé")
   if (!transactionId) return { ok: false }
+  if (d.correctionId?.startsWith("ligne:"))
+    d.correctionId = await transactionDepuisLigne(user.id, d.correctionId.slice(6), "correction d'une erreur")
   const avant = await prisma.transaction.findFirst({ where: { id: transactionId, userId: user.id } })
   if (!avant) return { ok: false }
   if (d.erreur !== null && !(await prisma.category.findFirst({ where: { userId: user.id, code: "erreur" } })))

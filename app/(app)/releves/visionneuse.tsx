@@ -270,28 +270,8 @@ export function Visionneuse({
                   {message}
                 </p>
               </form>
-              <div className="sm:col-span-2">
-                <ErreurPanel
-                  key={p.cle + (t?.id ?? "")}
-                  transactionId={t?.id ?? null}
-                  ligneId={p.ligneId}
-                  erreur={t?.erreur ?? null}
-                  corrigee={!!t?.erreurCorrigee}
-                  correctionId={t?.correctionId ?? null}
-                  autres={toutes.filter((x) => x.id !== t?.id)}
-                  moi={
-                    toutes.find((x) => x.id === t?.id) ?? {
-                      id: p.cle,
-                      libelle: "",
-                      total: Math.abs(p.montant),
-                      date: p.date,
-                    }
-                  }
-                  corrige={t ? toutes.filter((x) => x.correctionId === t.id) : []}
-                />
-              </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Button
                 variant="outline"
                 size="icon"
@@ -310,6 +290,24 @@ export function Visionneuse({
               >
                 <ChevronRight />
               </Button>
+              <ErreurPanel
+                key={p.cle + (t?.id ?? "")}
+                transactionId={t?.id ?? null}
+                ligneId={p.ligneId}
+                erreur={t?.erreur ?? null}
+                corrigee={!!t?.erreurCorrigee}
+                correctionId={t?.correctionId ?? null}
+                autres={toutes.filter((x) => x.id !== t?.id && x.id !== `ligne:${p.ligneId}`)}
+                moi={
+                  toutes.find((x) => x.id === t?.id) ?? {
+                    id: p.cle,
+                    libelle: "",
+                    total: Math.abs(p.montant),
+                    date: p.date,
+                  }
+                }
+                corrige={t ? toutes.filter((x) => x.correctionId === t.id) : []}
+              />
               {t && (
                 <Link
                   href={`/transactions/${t.id}`}

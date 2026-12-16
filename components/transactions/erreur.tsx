@@ -27,7 +27,6 @@ export function ErreurPanel({
   corrige: Autre[] // transactions dont celle-ci est la correction
   moi?: Autre // celle-ci (montant, date) pour proposer les corrections probables
 }) {
-  const [actif, setActif] = useState(erreur !== null)
   const [texte, setTexte] = useState(erreur || "")
   const [ok, setOk] = useState(corrigee)
   const [lien, setLien] = useState(correctionId || "")
@@ -50,7 +49,7 @@ export function ErreurPanel({
   const mots = recherche.toLowerCase().split(/\s+/).filter(Boolean)
   const trouvees = autres.filter((a) => mots.every((m) => a.libelle.toLowerCase().includes(m))).slice(0, 30)
   const [enCours, demarrer] = useTransition()
-  const enregistrer = (signalee = actif) =>
+  const enregistrer = (signalee: boolean) =>
     demarrer(async () => {
       await erreurAction(
         transactionId,
@@ -60,44 +59,38 @@ export function ErreurPanel({
       setMessage("✔ Enregistré")
     })
 
+  const [ouvert, setOuvert] = useState(false)
+  const etat = erreur === null ? "! Erreur" : corrigee ? "✔ Erreur rectifiée" : "⚠ Erreur"
+
   return (
-    <div className="flex w-full flex-col gap-2 rounded-md border p-4 text-sm">
-      {corrige.map((c) => (
-        <p key={c.id}>
-          ↩ Corrige l’erreur de :{" "}
-          <Link href={`/transactions/${c.id}`} className="underline">
-            {c.libelle}
-          </Link>
-        </p>
-      ))}
-      <label className="flex items-center gap-2 font-medium">
-        <input
-          type="checkbox"
-          className="h-4 w-4"
-          checked={actif}
-          onChange={(e) => {
-            setActif(e.target.checked)
-            if (!e.target.checked && erreur !== null) enregistrer(false)
-          }}
-        />
-        ⚠ Cette transaction contient une erreur
-      </label>
-      {actif && (
-        <span className="text-xs text-muted-foreground">
-          À l’enregistrement : catégorie « ⚠ Erreur », sans projet. Explique l’erreur et choisis la transaction qui la
-          répare.
-        </span>
-      )}
-      {actif && (
-        <>
+    <>
+      <button
+        type="button"
+        className="text-xs text-muted-foreground hover:text-foreground hover:underline"
+        title="Signaler ou corriger une erreur sur cette transaction"
+        onClick={() => setOuvert(!ouvert)}
+      >
+        {etat}
+        {corrige.length > 0 && " · ↩ corrige une erreur"}
+      </button>
+      {ouvert && (
+        <div className="order-last flex w-full basis-full flex-col gap-2 rounded-md border p-3 text-xs">
+          {corrige.map((c) => (
+            <p key={c.id}>
+              ↩ Corrige l’erreur de :{" "}
+              <Link href={`/transactions/${c.id}`} className="underline">
+                {c.libelle}
+              </Link>
+            </p>
+          ))}
           <textarea
-            className="min-h-16 rounded-md border bg-background p-2"
-            placeholder="Quelle erreur ? Ex. « Transfert fait deux fois pour le même ticket Natural Goods »"
+            className="min-h-12 rounded-md border bg-background p-2"
+            placeholder="Quelle erreur ? Ex. « Transfert fait deux fois pour le même ticket »"
             value={texte}
             onChange={(e) => setTexte(e.target.value)}
           />
           <div className="flex flex-col gap-1">
-            Corrigée par la transaction :
+            Corrigée par :
             {choisie ? (
               <span className="flex items-center gap-2 rounded-md border p-2">
                 ✔ <span className="flex-1">{choisie.libelle}</span>
@@ -107,29 +100,19 @@ export function ErreurPanel({
               </span>
             ) : (
               <>
-                {suggestions.length > 0 && (
-                  <span className="flex flex-col gap-1">
-                    <span className="text-xs text-muted-foreground">Même montant, à moins de 3 mois :</span>
-                    {suggestions.map((a) => (
-                      <button
-                        key={a.id}
-                        type="button"
-                        className="text-left hover:underline"
-                        onClick={() => setLien(a.id)}
-                      >
-                        › {a.libelle}
-                      </button>
-                    ))}
-                  </span>
-                )}
+                {suggestions.map((a) => (
+                  <button key={a.id} type="button" className="text-left hover:underline" onClick={() => setLien(a.id)}>
+                    › {a.libelle}
+                  </button>
+                ))}
                 <input
                   className="rounded-md border bg-background p-2"
-                  placeholder="Chercher : montant, nom ou date (ex. 115, Natural, 03.2025)"
+                  placeholder="Chercher : montant, nom ou date (ex. 2000, Transfert, 12.2024)"
                   value={recherche}
                   onChange={(e) => setRecherche(e.target.value)}
                 />
                 {recherche.trim() && (
-                  <span className="flex max-h-48 flex-col gap-1 overflow-y-auto">
+                  <span className="flex max-h-40 flex-col gap-1 overflow-y-auto">
                     {trouvees.length === 0 && <span className="text-muted-foreground">Rien trouvé</span>}
                     {trouvees.map((a) => (
                       <button
@@ -149,23 +132,23 @@ export function ErreurPanel({
               </>
             )}
           </div>
-          {lien && (
-            <Link href={`/transactions/${lien}`} className="underline">
-              › Voir la transaction de correction
-            </Link>
-          )}
           <label className="flex items-center gap-2">
             <input type="checkbox" className="h-4 w-4" checked={ok} onChange={(e) => setOk(e.target.checked)} />✔ Erreur
             rectifiée
           </label>
-          <span className="flex items-center gap-3">
-            <Button type="button" size="sm" variant="secondary" disabled={enCours} onClick={() => enregistrer()}>
+          <span className="flex flex-wrap items-center gap-3">
+            <Button type="button" size="sm" variant="secondary" disabled={enCours} onClick={() => enregistrer(true)}>
               Enregistrer l’erreur
             </Button>
+            {erreur !== null && (
+              <button type="button" className="underline" disabled={enCours} onClick={() => enregistrer(false)}>
+                Retirer l’erreur
+              </button>
+            )}
             {message && <span className="text-muted-foreground">{message}</span>}
           </span>
-        </>
+        </div>
       )}
-    </div>
+    </>
   )
 }

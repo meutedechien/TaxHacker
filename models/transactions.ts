@@ -270,17 +270,30 @@ const splitTransactionDataExtraFields = async (
 
 // liste courte de toutes les transactions (menu « Corrigée par ») : « date · ▼/▲ montant · nom »
 // ponytail: toutes d'un coup ; une recherche si elles deviennent des milliers
+// lignes du relevé sans transaction aussi (id « ligne:<id> ») : la transaction est créée si on la choisit
 export async function listeCourte(userId: string) {
   const t = await prisma.transaction.findMany({
     where: { userId },
     select: { id: true, issuedAt: true, name: true, total: true, currencyCode: true, type: true, correctionId: true },
     orderBy: { issuedAt: "desc" },
   })
-  return t.map((x) => ({
+  const lignes = await prisma.ligneBancaire.findMany({
+    where: { userId, transactionId: null },
+    select: { id: true, date: true, montant: true, devise: true, libelle: true },
+  })
+  const deLignes = lignes.map((l) => ({
+    id: `ligne:${l.id}`,
+    correctionId: null as string | null,
+    total: Math.abs(l.montant),
+    date: l.date.toISOString(),
+    libelle: `${l.date.toLocaleDateString("fr-CH")} · ${l.montant < 0 ? "▲" : "▼"} ${(Math.abs(l.montant) / 100).toFixed(2)} ${l.devise} · ${l.libelle} (relevé)`,
+  }))
+  const deTx = t.map((x) => ({
     id: x.id,
     correctionId: x.correctionId,
     total: x.total || 0,
     date: x.issuedAt ? x.issuedAt.toISOString() : null,
     libelle: `${x.issuedAt ? x.issuedAt.toLocaleDateString("fr-CH") : "sans date"} · ${x.type === "income" ? "▼" : "▲"} ${((x.total || 0) / 100).toFixed(2)} ${x.currencyCode || "CHF"} · ${x.name || "sans nom"}`,
   }))
+  return [...deTx, ...deLignes].sort((a, b) => (b.date || "").localeCompare(a.date || ""))
 }
