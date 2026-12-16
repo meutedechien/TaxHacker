@@ -270,19 +270,18 @@ export function Visionneuse({
                   {message}
                 </p>
               </form>
-              {t && (
-                <div className="sm:col-span-2">
-                  <ErreurPanel
-                    key={t.id}
-                    transactionId={t.id}
-                    erreur={t.erreur ?? null}
-                    corrigee={!!t.erreurCorrigee}
-                    correctionId={t.correctionId ?? null}
-                    autres={toutes.filter((x) => x.id !== t.id)}
-                    corrige={toutes.filter((x) => x.correctionId === t.id)}
-                  />
-                </div>
-              )}
+              <div className="sm:col-span-2">
+                <ErreurPanel
+                  key={p.cle + (t?.id ?? "")}
+                  transactionId={t?.id ?? null}
+                  ligneId={p.ligneId}
+                  erreur={t?.erreur ?? null}
+                  corrigee={!!t?.erreurCorrigee}
+                  correctionId={t?.correctionId ?? null}
+                  autres={toutes.filter((x) => x.id !== t?.id)}
+                  corrige={t ? toutes.filter((x) => x.correctionId === t.id) : []}
+                />
+              </div>
             </div>
             <div className="flex items-center gap-2">
               <Button

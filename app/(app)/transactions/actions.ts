@@ -26,6 +26,7 @@ import { updateUser } from "@/models/users"
 import { prisma } from "@/lib/db"
 import { Transaction } from "@/prisma/client"
 import { randomUUID } from "crypto"
+import { transactionDepuisLigne } from "@/models/releves"
 import { mkdir, writeFile } from "fs/promises"
 import { revalidatePath } from "next/cache"
 import path from "path"
@@ -259,17 +260,33 @@ export async function updateFieldVisibilityAction(fieldCode: string, isVisible: 
 }
 
 // erreur signalée sur une transaction : commentaire (null = pas d'erreur), rectifiée, transaction qui la corrige
+// ligne du relevé sans transaction : on la crée d'abord. Erreur signalée → catégorie « ⚠ Erreur » (créée au besoin), sans projet.
 export async function erreurAction(
-  transactionId: string,
-  d: { erreur: string | null; corrigee: boolean; correctionId: string | null }
+  transactionId: string | null,
+  d: { erreur: string | null; corrigee: boolean; correctionId: string | null },
+  ligneId: string | null = null
 ) {
   const user = await getCurrentUser()
-  await prisma.transaction.updateMany({
-    where: { id: transactionId, userId: user.id },
+  if (!transactionId && ligneId)
+    transactionId = await transactionDepuisLigne(user.id, ligneId, "erreur signalée depuis le relevé")
+  if (!transactionId) return { ok: false }
+  const avant = await prisma.transaction.findFirst({ where: { id: transactionId, userId: user.id } })
+  if (!avant) return { ok: false }
+  if (d.erreur !== null && !(await prisma.category.findFirst({ where: { userId: user.id, code: "erreur" } })))
+    await prisma.category.create({
+      data: { id: randomUUID(), userId: user.id, code: "erreur", name: "⚠ Erreur", color: "#000000" },
+    })
+  await prisma.transaction.update({
+    where: { id: transactionId },
     data: {
       erreur: d.erreur === null ? null : d.erreur.trim(),
       erreurCorrigee: d.erreur !== null && d.corrigee,
       correctionId: d.erreur !== null && d.correctionId ? d.correctionId : null,
+      ...(d.erreur !== null
+        ? { categoryCode: "erreur", projectCode: null }
+        : avant.categoryCode === "erreur"
+          ? { categoryCode: null }
+          : {}),
     },
   })
   revalidatePath("/transactions")

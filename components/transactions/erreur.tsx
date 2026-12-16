@@ -10,13 +10,15 @@ type Autre = { id: string; libelle: string }
 // ⚠ Erreur : signaler une erreur, la commenter, la lier à la transaction qui la corrige, la marquer rectifiée
 export function ErreurPanel({
   transactionId,
+  ligneId = null,
   erreur,
   corrigee,
   correctionId,
   autres,
   corrige,
 }: {
-  transactionId: string
+  transactionId: string | null // null : ligne du relevé pas encore transformée en transaction
+  ligneId?: string | null
   erreur: string | null
   corrigee: boolean
   correctionId: string | null
@@ -31,7 +33,11 @@ export function ErreurPanel({
   const [enCours, demarrer] = useTransition()
   const enregistrer = (signalee = actif) =>
     demarrer(async () => {
-      await erreurAction(transactionId, { erreur: signalee ? texte : null, corrigee: ok, correctionId: lien || null })
+      await erreurAction(
+        transactionId,
+        { erreur: signalee ? texte : null, corrigee: ok, correctionId: lien || null },
+        ligneId
+      )
       setMessage("✔ Enregistré")
     })
 
@@ -57,6 +63,12 @@ export function ErreurPanel({
         />
         ⚠ Cette transaction contient une erreur
       </label>
+      {actif && (
+        <span className="text-xs text-muted-foreground">
+          À l’enregistrement : catégorie « ⚠ Erreur », sans projet. Explique l’erreur et choisis la transaction qui la
+          répare.
+        </span>
+      )}
       {actif && (
         <>
           <textarea
