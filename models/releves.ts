@@ -53,7 +53,7 @@ export async function rapprochement(userId: string) {
   const lignes = await prisma.ligneBancaire.findMany({
     where: { userId },
     orderBy: [{ date: "desc" }, { montant: "asc" }],
-    include: { transaction: { select: { id: true, name: true, merchant: true, files: true } } },
+    include: { transaction: { select: { id: true, name: true, merchant: true, files: true, erreur: true, erreurCorrigee: true } } },
   })
   const libres = lignes.filter((l) => !l.transactionId)
   const candidates = new Map<
