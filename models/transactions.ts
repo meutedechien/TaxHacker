@@ -168,7 +168,12 @@ async function sansCodesInconnus<T extends { categoryCode?: unknown; projectCode
       ? prisma.project.findFirst({ where: { userId, code: d.projectCode }, select: { id: true } })
       : true,
   ])
-  return { ...d, ...(!cat && { categoryCode: null }), ...(!proj && { projectCode: null }) }
+  // "" (liste laissée vide) viole aussi la clé étrangère : vide = aucun
+  return {
+    ...d,
+    ...((!cat || d.categoryCode === "") && { categoryCode: null }),
+    ...((!proj || d.projectCode === "") && { projectCode: null }),
+  }
 }
 
 export const createTransaction = async (userId: string, data: TransactionData): Promise<Transaction> => {
