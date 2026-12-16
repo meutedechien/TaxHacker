@@ -218,7 +218,22 @@ export function InvoiceGenerator({
       // Create a temporary link element
       const link = document.createElement("a")
       link.href = url
-      link.download = `${formData.devis ? "devis" : "facture"}-${formData.invoiceNumber || "sans-numero"}.pdf`
+      // ex. facture-20261216-0834-CLS SA-entretien immeuble.pdf
+      const morceau = (t: string, max: number) =>
+        t
+          .replace(/[\\/:*?"<>|\r\n]+/g, " ")
+          .trim()
+          .slice(0, max)
+          .trim()
+      link.download =
+        [
+          formData.devis ? "devis" : "facture",
+          formData.invoiceNumber || "sans-numero",
+          morceau(formData.billTo.split("\n")[0], 30),
+          morceau(formData.objet || formData.items[0]?.name || "", 40),
+        ]
+          .filter(Boolean)
+          .join("-") + ".pdf"
 
       // Append the link to the document, click it, and remove it
       document.body.appendChild(link)
