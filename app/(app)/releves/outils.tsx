@@ -17,25 +17,45 @@ import Link from "next/link"
 export function FormulaireImport({ comptes }: { comptes: string[] }) {
   const [enCours, demarrer] = useTransition()
   const [message, setMessage] = useState("")
+  const [survol, setSurvol] = useState(false)
+  const envoyer = (fd: FormData) =>
+    demarrer(async () => {
+      setMessage("")
+      const r = await importerReleveAction(fd)
+      setMessage(
+        r.ok
+          ? (r.nouvelles
+              ? `✔ ${r.nouvelles} ligne(s) ajoutée(s) sur ${r.lues} lue(s)`
+              : `Rien de nouveau : les ${r.lues} ligne(s) étaient déjà là`) +
+              ` (${r.fichiers} fichier${r.fichiers > 1 ? "s" : ""}).` +
+              (r.regles ? `\n✔ ${r.regles} ligne(s) validée(s) par les règles automatiques.` : "") +
+              (r.refus.length ? "\n✖ " + r.refus.join("\n✖ ") : "")
+          : `✖ ${r.erreur}`
+      )
+    })
   return (
     <form
-      className="flex flex-wrap items-end gap-4 rounded-md border p-5"
-      action={(fd) =>
-        demarrer(async () => {
-          setMessage("")
-          const r = await importerReleveAction(fd)
-          setMessage(
-            r.ok
-              ? (r.nouvelles
-                  ? `✔ ${r.nouvelles} ligne(s) ajoutée(s) sur ${r.lues} lue(s)`
-                  : `Rien de nouveau : les ${r.lues} ligne(s) étaient déjà là`) +
-                  ` (${r.fichiers} fichier${r.fichiers > 1 ? "s" : ""}).` +
-                  (r.regles ? `\n✔ ${r.regles} ligne(s) validée(s) par les règles automatiques.` : "") +
-                  (r.refus.length ? "\n✖ " + r.refus.join("\n✖ ") : "")
-              : `✖ ${r.erreur}`
-          )
-        })
-      }
+      className={`flex flex-wrap items-end gap-4 rounded-md border p-5 ${survol ? "bg-primary/10 outline-2 outline-dashed outline-primary" : ""}`}
+      action={envoyer}
+      title="Glisse tes relevés (CSV ou XML) dans ce cadre pour les importer"
+      onDragOver={(e) => {
+        if (!e.dataTransfer.types.includes("Files")) return
+        e.preventDefault()
+        setSurvol(true)
+      }}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node)) setSurvol(false)
+      }}
+      onDrop={(e) => {
+        e.preventDefault()
+        setSurvol(false)
+        // même envoi que le bouton, avec le compte choisi et les fichiers glissés
+        const fd = new FormData(e.currentTarget)
+        fd.delete("fichiers")
+        fd.delete("dossier")
+        for (const f of e.dataTransfer.files) fd.append("fichiers", f)
+        envoyer(fd)
+      }}
     >
       <label className="flex flex-col gap-1 text-sm">
         Compte
@@ -53,7 +73,7 @@ export function FormulaireImport({ comptes }: { comptes: string[] }) {
         </datalist>
       </label>
       <label className="flex flex-col gap-1 text-sm">
-        Fichiers (CSV ou camt.053 XML)
+        Fichiers (CSV ou camt.053 XML) — ou glisse-les ici
         <input name="fichiers" type="file" multiple accept=".csv,.xml,.txt,text/csv,application/xml,text/xml" />
       </label>
       <label className="flex flex-col gap-1 text-sm">
